@@ -95,10 +95,12 @@ main {
     #0A0A14;
 }
 
+/* ---- Franja negra con el título de cada sección ---- */
+.franja { padding: clamp(18px, 1.9cqw, 28px) var(--margen); background: var(--negro); text-align: center; font-weight: 600; font-size: clamp(24px, 2.7cqw, 40px); line-height: 1.15; letter-spacing: -.045em; }
+
 /* ---- Últimas publicaciones ---- */
-.publicaciones { display: flex; flex-direction: column; gap: clamp(32px, 3.4cqw, 52px); padding: clamp(56px, 6cqw, 96px) var(--margen) clamp(64px, 7cqw, 112px); scroll-margin-top: 60px; }
-.publicaciones h2 { font-weight: 600; font-size: clamp(30px, 4.1cqw, 60px); line-height: 1.05; letter-spacing: -.05em; }
-.lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px 28px; }
+.publicaciones { scroll-margin-top: 44px; }
+.lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px 28px; padding: clamp(32px, 3.6cqw, 56px) var(--margen) clamp(56px, 6cqw, 96px); }
 .post { min-width: 0; }
 .post a { display: flex; flex-direction: column; gap: 14px; }
 .post a:hover { text-decoration: none; }
@@ -121,10 +123,9 @@ main {
 }
 
 /* ---- ¿Por dónde quieres empezar? ---- */
-.empezar { display: flex; flex-direction: column; gap: clamp(26px, 2.6cqw, 40px); padding: clamp(52px, 5.4cqw, 84px) var(--margen); border-top: 1px solid var(--linea); }
-.empezar h2 { font-weight: 600; font-size: clamp(24px, 2.2cqw, 32px); line-height: 1.15; letter-spacing: -.04em; }
-.temas { display: grid; grid-template-columns: minmax(0, 1fr); }
+.temas { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 var(--margen) clamp(28px, 4cqw, 64px); }
 .tema { display: flex; flex-direction: column; gap: 8px; padding: 24px 0; border-top: 1px solid var(--linea); }
+.tema:first-child { border-top: 0; }
 .tema:hover { text-decoration: none; }
 .tema b { position: relative; align-self: flex-start; padding-bottom: .18em; font-family: var(--titulares); font-weight: 600; font-size: clamp(27px, 2.75cqw, 42px); line-height: 1.15; letter-spacing: -.045em; }
 .tema b::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: url(../img/cmb.webp) center/700px; transform: scaleX(0); transform-origin: left; transition: transform .35s ease-out; }
@@ -157,8 +158,9 @@ main {
   .entrada { grid-area: 3/1; padding: 32px 32px 0 0; }
   .hueco { grid-area: 1/2/5/3; align-self: center; width: var(--circulo); }
   .lente { clip-path: circle(calc(var(--circulo) / 2) at calc(77% - var(--margen)) 50%); }
-  .temas { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 40px; border-top: 1px solid var(--linea); }
-  .tema { padding: 32px 0 8px; border-top: 0; }
+  .temas { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 40px; }
+  .publicaciones { scroll-margin-top: 72px; }
+  .tema { padding: clamp(40px, 4cqw, 60px) 0 0; border-top: 0; }
 }
 @container (min-width: 1000px) {
   .lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }

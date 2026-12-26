@@ -1,0 +1,17 @@
+Options -Indexes
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+  # Pruebas (prev.beyondthecmb.com): que Google no la muestre
+  SetEnvIf Host "^prev\." ES_PREV
+  Header set X-Robots-Tag "noindex, nofollow" env=ES_PREV
+
+  # HTML, estilos y código: se comprueba siempre si hay versión nueva
+  <FilesMatch "\.(html|css|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Fuentes e imágenes: se guardan en el navegador
+  <FilesMatch "\.(woff2|webp|jpg|png|svg)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>

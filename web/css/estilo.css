@@ -96,7 +96,7 @@ main {
 }
 
 /* ---- Franja negra con el título de cada sección ---- */
-.franja { padding: clamp(18px, 1.9cqw, 28px) var(--margen); background: var(--negro); text-align: center; font-weight: 600; font-size: clamp(24px, 2.7cqw, 40px); line-height: 1.15; letter-spacing: -.045em; }
+.franja { padding: clamp(18px, 1.9cqw, 28px) var(--margen); background: var(--negro); font-weight: 600; font-size: clamp(24px, 2.7cqw, 40px); line-height: 1.15; letter-spacing: -.045em; }
 
 /* ---- Últimas publicaciones ---- */
 .publicaciones { scroll-margin-top: 44px; }

@@ -17,11 +17,12 @@
 :root {
   --negro: #050507;
   --blanco: #FFFFFF;
-  --gris: #C9C7D1;
+  --gris: #E6E4EC;
+  --linea: rgba(255, 255, 255, .25);
+  --mancha-azul: rgba(0, 112, 222, .75);
+  --mancha-naranja: rgba(205, 80, 12, .65);
   --lila: #8466FF;
-  --lila-oscuro: #5A36D6;
-  --crema: #F5EFE4;
-  --gris-oscuro: #3B3846;
+  --lila-claro: #D5C8FF;
   --titulares: Unbounded, 'Arial Black', sans-serif;
   --texto: 'Instrument Sans', Arial, sans-serif;
   --margen: clamp(20px, 4.5cqw, 72px);
@@ -81,15 +82,20 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
   to { transform: scale(1.12) translate(2%, 2%); }
 }
 
-/* ---- Últimas publicaciones: fondo claro con la luz del plasma del círculo ---- */
-.publicaciones {
-  color: var(--negro);
+/* ---- Fondo de la página: manchas difuminadas con los colores del CMB ----
+   Cada mancha se repite hacia abajo cada --paso, así que cubre páginas de cualquier largo */
+main {
+  --paso: max(1500px, 118cqw);
+  --mancha: max(300px, 46cqw) max(430px, 40cqw);
   background:
-    radial-gradient(60cqw 46cqw at 100% 12%, #FFE3A8, transparent 70%),
-    radial-gradient(52cqw 44cqw at 0 45%, #DDD5FF, transparent 70%),
-    radial-gradient(60cqw 46cqw at 90% 95%, #FFD9BC, transparent 70%),
-    var(--crema);
+    radial-gradient(var(--mancha) at 0 50%, var(--mancha-azul), transparent) 0 calc(var(--paso) * .12) / 100% var(--paso),
+    radial-gradient(var(--mancha) at 100% 50%, var(--mancha-naranja), transparent) 0 calc(var(--paso) * .32) / 100% var(--paso),
+    radial-gradient(var(--mancha) at 6% 50%, var(--mancha-naranja), transparent) 0 calc(var(--paso) * .62) / 100% var(--paso),
+    radial-gradient(var(--mancha) at 96% 50%, var(--mancha-azul), transparent) 0 calc(var(--paso) * .82) / 100% var(--paso),
+    #0A0A14;
 }
+
+/* ---- Últimas publicaciones ---- */
 .publicaciones { display: flex; flex-direction: column; gap: clamp(32px, 3.4cqw, 52px); padding: clamp(56px, 6cqw, 96px) var(--margen) clamp(64px, 7cqw, 112px); scroll-margin-top: 60px; }
 .publicaciones h2 { font-weight: 600; font-size: clamp(30px, 4.1cqw, 60px); line-height: 1.05; letter-spacing: -.05em; }
 .lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px 28px; }
@@ -97,12 +103,12 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .post a { display: flex; flex-direction: column; gap: 14px; }
 .post a:hover { text-decoration: none; }
 .post a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
-.foto { position: relative; display: block; overflow: hidden; aspect-ratio: 16/9; box-shadow: 0 10px 34px rgba(60, 40, 80, .2); }
+.foto { position: relative; display: block; overflow: hidden; aspect-ratio: 16/9; }
 .foto img { width: 100%; height: 100%; object-fit: cover; }
 .foto .color { display: none; }
-.tipo { font-size: 16px; font-weight: 600; color: var(--lila-oscuro); }
+.tipo { font-size: 16px; font-weight: 600; color: var(--lila-claro); }
 .post h3 { font-weight: 600; font-size: 21px; line-height: 1.16; letter-spacing: -.04em; }
-.resumen { max-width: 36em; font-size: 17px; line-height: 1.5; color: var(--gris-oscuro); }
+.resumen { max-width: 36em; font-size: 17px; line-height: 1.5; color: var(--gris); }
 .destacado a { gap: 18px; }
 .destacado h3 { font-size: clamp(27px, 3.1cqw, 44px); }
 .destacado .resumen { font-size: 19px; }
@@ -115,18 +121,18 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 }
 
 /* ---- ¿Por dónde quieres empezar? ---- */
-.empezar { display: flex; flex-direction: column; gap: clamp(26px, 2.6cqw, 40px); padding: clamp(52px, 5.4cqw, 84px) var(--margen); background: linear-gradient(rgba(5, 5, 7, .74), rgba(5, 5, 7, .74)), url(../img/cmb.webp) center/cover; }
+.empezar { display: flex; flex-direction: column; gap: clamp(26px, 2.6cqw, 40px); padding: clamp(52px, 5.4cqw, 84px) var(--margen); border-top: 1px solid var(--linea); }
 .empezar h2 { font-weight: 600; font-size: clamp(24px, 2.2cqw, 32px); line-height: 1.15; letter-spacing: -.04em; }
 .temas { display: grid; grid-template-columns: minmax(0, 1fr); }
-.tema { display: flex; flex-direction: column; gap: 8px; padding: 24px 0; border-top: 1px solid rgba(255, 255, 255, .4); }
+.tema { display: flex; flex-direction: column; gap: 8px; padding: 24px 0; border-top: 1px solid var(--linea); }
 .tema:hover { text-decoration: none; }
 .tema b { position: relative; align-self: flex-start; padding-bottom: .18em; font-family: var(--titulares); font-weight: 600; font-size: clamp(27px, 2.75cqw, 42px); line-height: 1.15; letter-spacing: -.045em; }
 .tema b::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: url(../img/cmb.webp) center/700px; transform: scaleX(0); transform-origin: left; transition: transform .35s ease-out; }
 .tema:hover b::after, .tema:focus-visible b::after { transform: none; }
-.tema span { font-size: 18px; line-height: 1.45; }
+.tema span { font-size: 18px; line-height: 1.45; color: var(--gris); }
 
 /* ---- Pie ---- */
-.pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 32px var(--margen); }
+.pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 32px var(--margen); border-top: 1px solid var(--linea); }
 .pie .logo { font-size: 20px; }
 .redes { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .derechos { font-size: 16px; color: var(--gris); }
@@ -151,7 +157,7 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
   .entrada { grid-area: 3/1; padding: 32px 32px 0 0; }
   .hueco { grid-area: 1/2/5/3; align-self: center; width: var(--circulo); }
   .lente { clip-path: circle(calc(var(--circulo) / 2) at calc(77% - var(--margen)) 50%); }
-  .temas { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 40px; border-top: 1px solid rgba(255, 255, 255, .4); }
+  .temas { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 40px; border-top: 1px solid var(--linea); }
   .tema { padding: 32px 0 8px; border-top: 0; }
 }
 @container (min-width: 1000px) {

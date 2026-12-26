@@ -133,12 +133,15 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 }
 @container (min-width: 900px) {
   .barra { top: 0; display: flex; align-items: center; justify-content: space-between; gap: 32px; height: 72px; }
+  .menu { gap: clamp(16px, 1.9cqw, 24px); }
   .velo { background: linear-gradient(90deg, rgba(5, 5, 7, .86) 0%, rgba(5, 5, 7, .78) 34%, rgba(5, 5, 7, .12) 66%, rgba(5, 5, 7, 0) 100%); }
-  .portada { --frase: 5cqw; grid-template-columns: minmax(0, 1fr) 47cqw; grid-template-rows: 1fr auto auto 1fr; gap: 0; min-height: clamp(500px, 51cqw, 840px); padding: 28px 2cqw 28px var(--margen); }
+  /* La cabecera cabe entera en la ventana (72px es la barra) y el círculo nunca es más alto que ella */
+  .cabecera { --circulo: clamp(340px, min(37.6cqw, 100svh - 128px), 760px); }
+  .portada { --frase: calc(var(--circulo) * .108); grid-template-columns: minmax(0, 1fr) 46cqw; grid-template-rows: 1fr auto auto 1fr; gap: 0; min-height: clamp(440px, min(51cqw, 100svh - 72px), 840px); padding: 28px var(--margen); }
   .titular { grid-area: 2/1; font-size: 5.4cqw; }
   .entrada { grid-area: 3/1; padding: 32px 32px 0 0; }
-  .hueco { grid-area: 1/2/5/3; align-self: center; width: 47cqw; }
-  .lente { clip-path: circle(23.5cqw at 74.5% 50%); }
+  .hueco { grid-area: 1/2/5/3; align-self: center; width: var(--circulo); }
+  .lente { clip-path: circle(calc(var(--circulo) / 2) at calc(77% - var(--margen)) 50%); }
   .temas { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 40px; border-top: 1px solid var(--linea); }
   .tema { padding: 32px 0 8px; border-top: 0; }
 }

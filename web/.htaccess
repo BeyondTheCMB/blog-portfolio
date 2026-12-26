@@ -2,9 +2,9 @@ Options -Indexes
 ErrorDocument 404 /404.html
 
 <IfModule mod_headers.c>
-  # Pruebas (prev.beyondthecmb.com): que Google no la muestre
-  SetEnvIf Host "^prev\." ES_PREV
-  Header set X-Robots-Tag "noindex, nofollow" env=ES_PREV
+  # Pruebas (dev.beyondthecmb.com): que Google no la muestre
+  SetEnvIf Host "^dev\." ES_PRUEBA
+  Header set X-Robots-Tag "noindex, nofollow" env=ES_PRUEBA
 
   # HTML, estilos y código: se comprueba siempre si hay versión nueva
   <FilesMatch "\.(html|css|js)$">

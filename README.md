@@ -19,11 +19,11 @@ Son archivos normales de HTML, CSS y JavaScript. No hay nada que instalar ni com
 
 | Rama | Dirección | Para qué |
 | --- | --- | --- |
-| `prev` | prev.beyondthecmb.com | Ver los cambios antes de publicarlos |
-| `main` | beyondthecmb.com | La web que ve todo el mundo |
+| `claude/project-thread-lwfvut` | dev.beyondthecmb.com | Ver los cambios antes de publicarlos |
+| `main` (todavía no existe) | beyondthecmb.com | La web que verá todo el mundo |
 
-1. Los cambios entran primero en `prev`, y Hostinger actualiza la web de pruebas.
-2. Cuando están bien, se pasan de `prev` a `main` con un pull request, y Hostinger actualiza la web pública.
+1. Los cambios entran primero en `claude/project-thread-lwfvut`, y Hostinger actualiza la web de pruebas.
+2. Cuando están bien, se pasan de `claude/project-thread-lwfvut` a `main` con un pull request, y Hostinger actualiza la web pública.
 
 > **Importante:** hasta que la web nueva tenga todas las páginas, beyondthecmb.com sigue siendo el WordPress. No conectes `main` a su carpeta `public_html` antes de tiempo: Hostinger borra de la carpeta lo que no esté en el repositorio, y eso incluye el WordPress. Antes de ese día hay que hacer una copia de seguridad.
 
@@ -34,9 +34,9 @@ Las pruebas y la producción son dos webs distintas dentro de Hostinger, para qu
 | Ajuste | Pruebas | Producción (más adelante) |
 | --- | --- | --- |
 | Repositorio | `blog-portfolio` | `blog-portfolio` |
-| Rama | `prev` | `main` |
+| Rama | `claude/project-thread-lwfvut` | `main` |
 | Carpeta de origen | `web` | `web` |
-| Carpeta de destino | la de prev.beyondthecmb.com | la de beyondthecmb.com |
+| Carpeta de destino | la de dev.beyondthecmb.com | la de beyondthecmb.com |
 
 ## Ver la web en tu ordenador
 

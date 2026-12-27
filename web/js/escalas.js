@@ -1,10 +1,10 @@
-/* Escenas de «¿Por dónde quieres empezar?»: plasma, una galaxia y una taza de café.
+/* Escenas de «¿Por dónde quieres empezar?»: ondas cuánticas, una taza de café y una galaxia.
    La espiral de la galaxia y la de la leche en el café son la misma, a propósito.
-   En reposo se mueven muy despacio, y a velocidad normal la época que tiene el cursor encima
+   En reposo se mueven muy despacio, y a velocidad normal la zona que tiene el cursor encima
    (en pantallas táctiles, la que queda en el centro). */
 (() => {
-  const historia = document.querySelector('.historia');
-  if (!historia) return;
+  const escalas = document.querySelector('.escalas');
+  if (!escalas) return;
   const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
   const VUELTA = Math.PI * 2;
   const REPOSO = 0.12;          // velocidad sin cursor, respecto a la normal
@@ -77,29 +77,17 @@
   };
 
   // Rectángulos [x, y, ancho, alto] de los textos, para no pintar partículas encima
-  const medirTextos = (epoca, lienzo) => {
+  const medirTextos = (zona, lienzo) => {
     const base = lienzo.getBoundingClientRect();
-    return [...epoca.querySelectorAll('.cuando, b, .que, .entrar')].map((e) => {
+    return [...zona.querySelectorAll('.tamano, b, .que, .entrar')].map((e) => {
       const r = e.getBoundingClientRect();
       return [r.left - base.left, r.top - base.top, r.width, r.height];
     });
   };
 
-  const escenaPlasma = (epoca, lienzo) => {
-    const plasma = crearPlasma(lienzo);
-    let textos = [];
-    return {
-      medir() {
-        textos = medirTextos(epoca, lienzo);
-        plasma.sembrar(lienzo.offsetWidth, lienzo.offsetHeight);
-      },
-      pintar: (dt) => plasma.pintar(dt, textos),
-    };
-  };
-
   // Doble rendija: dos ondas que salen por la izquierda e interfieren.
   // Los puntos son electrones: aparecen al azar, pero solo donde las dos ondas se refuerzan
-  const escenaOndas = (epoca, lienzo) => {
+  const escenaOndas = (zona, lienzo) => {
     const CELDA = 5;                 // la onda se calcula cada 5 px y se suaviza al ampliarla
     const LONGITUD = 46;             // longitud de onda en píxeles
     const K = VUELTA / LONGITUD;
@@ -118,7 +106,7 @@
     return {
       medir() {
         l = preparar(lienzo);
-        textos = medirTextos(epoca, lienzo);
+        textos = medirTextos(zona, lienzo);
         campo.width = Math.ceil(l.w / CELDA);
         campo.height = Math.ceil(l.h / CELDA);
         imagen = c.createImageData(campo.width, campo.height);
@@ -159,7 +147,7 @@
     };
   };
 
-  const escenaGalaxia = (epoca, lienzo) => {
+  const escenaGalaxia = (zona, lienzo) => {
     let l, radio, imagen, estrellas = [], t = 0;
     return {
       medir() {
@@ -189,13 +177,13 @@
     };
   };
 
-  const escenaCafe = (epoca, lienzo) => {
+  const escenaCafe = (zona, lienzo) => {
     let l, radio, imagen, t = 0;
     const circulo = (g, r, color) => { g.fillStyle = color; g.beginPath(); g.arc(0, 0, r, 0, VUELTA); g.fill(); };
     return {
       medir() {
         l = preparar(lienzo);
-        radio = Math.min(l.w * 0.2, l.h * 0.22);
+        radio = Math.min(l.w * 0.15, l.h * 0.18);
         imagen = dibujarLeche(radio * 0.8);
       },
       pintar(dt) {
@@ -203,7 +191,7 @@
         const { g, w, h } = l;
         g.clearRect(0, 0, w, h);
         g.save();
-        g.translate(w - radio * 0.8, h - radio * 0.7);
+        g.translate(w - radio * 1.7, h - radio * 0.8);   // entera por los lados: a la derecha sigue Cosmos
         // Plato
         g.save();
         g.shadowColor = 'rgba(0,0,0,.45)';
@@ -237,25 +225,21 @@
     };
   };
 
-  // Prueba: dos versiones de Cuántica, la normal y ?opcion=2
-  const lila = new URLSearchParams(location.search).get('opcion') === '2';
-  historia.classList.toggle('lila', lila);
-
-  const crear = { plasma: lila ? escenaOndas : escenaPlasma, galaxia: escenaGalaxia, cafe: escenaCafe };
-  const escenas = [...historia.querySelectorAll('.epoca')].map((epoca) => {
-    const tipo = Object.keys(crear).find((c) => epoca.classList.contains(c));
-    const lienzo = epoca.querySelector('canvas');
-    const escena = { ...crear[tipo](epoca, lienzo), ritmo: REPOSO, activa: false, visible: false };
-    new IntersectionObserver((e) => { escena.visible = e[0].isIntersecting; }).observe(epoca);
+  const crear = { cuantica: escenaOndas, galaxia: escenaGalaxia, cafe: escenaCafe };
+  const escenas = [...escalas.querySelectorAll('.escala')].map((zona) => {
+    const tipo = Object.keys(crear).find((c) => zona.classList.contains(c));
+    const lienzo = zona.querySelector('canvas');
+    const escena = { ...crear[tipo](zona, lienzo), ritmo: REPOSO, activa: false, visible: false };
+    new IntersectionObserver((e) => { escena.visible = e[0].isIntersecting; }).observe(zona);
     if (matchMedia('(hover: none)').matches) {
-      new IntersectionObserver((e) => { escena.activa = e[0].isIntersecting; }, { rootMargin: '-50% 0px' }).observe(epoca);
+      new IntersectionObserver((e) => { escena.activa = e[0].isIntersecting; }, { rootMargin: '-50% 0px' }).observe(zona);
     }
-    // El lienzo no cambia de tamaño al ensancharse la época, así que esto solo salta al cambiar la ventana
+    // El lienzo no cambia de tamaño al ensancharse la zona, así que esto solo salta al cambiar la ventana
     new ResizeObserver(() => { escena.medir(); escena.pintar(0); }).observe(lienzo);
-    epoca.addEventListener('mouseenter', () => { escena.activa = true; });
-    epoca.addEventListener('mouseleave', () => { escena.activa = false; });
-    epoca.addEventListener('focus', () => { escena.activa = true; });
-    epoca.addEventListener('blur', () => { escena.activa = false; });
+    zona.addEventListener('mouseenter', () => { escena.activa = true; });
+    zona.addEventListener('mouseleave', () => { escena.activa = false; });
+    zona.addEventListener('focus', () => { escena.activa = true; });
+    zona.addEventListener('blur', () => { escena.activa = false; });
     return escena;
   });
   document.fonts?.ready.then(() => escenas.forEach((e) => { e.medir(); e.pintar(0); }));

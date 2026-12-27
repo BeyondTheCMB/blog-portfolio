@@ -124,41 +124,30 @@ main {
   .post a:hover .color, .post a:focus-visible .color { clip-path: circle(75% at 50% 50%); }
 }
 
-/* ---- ¿Por dónde quieres empezar? Historia del Universo en tres épocas ----
-   El fondo de cada época empieza con el color en que acaba la anterior: el Universo se enfría */
-.historia { display: flex; flex-direction: column; background: #0A0A18; }
-.epoca { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 236px; padding: 22px var(--margen) 26px calc(var(--margen) + 32px); }
-.epoca:hover { text-decoration: none; }
-.epoca:focus-visible { outline-offset: -6px; }
-.epoca canvas { position: absolute; z-index: -1; right: 0; bottom: 0; width: 100cqw; height: 100%; }
-.epoca.plasma { --giro: 180deg; color: var(--negro); background: linear-gradient(var(--giro), #FFFBEA 0%, #FFE9B8 55%, #FF9A3C 86%, #D9541A 100%); }
-.epoca.galaxia { padding-top: 54px; background: linear-gradient(var(--giro, 180deg), #D9541A 0%, #7A1D0C 9%, #1D0A12 30%, #0A0A18 100%); }
-.epoca.cafe { background: linear-gradient(var(--giro, 180deg), #0A0A18 0%, #0B2350 45%, #1A5FC0 100%); }
+/* ---- ¿Por dónde quieres empezar? De lo más pequeño a lo más grande ----
+   El fondo de cada zona empieza con el color en que acaba la anterior */
+.escalas { display: flex; flex-direction: column; background: #0A0A18; }
+.escala { --giro: 180deg; position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 236px; padding: 22px var(--margen) 26px calc(var(--margen) + 32px); }
+.escala:hover { text-decoration: none; }
+.escala:focus-visible { outline-offset: -6px; }
+.escala canvas { position: absolute; z-index: -1; right: 0; bottom: 0; width: 100cqw; height: 100%; }
+.escala.cuantica { color: var(--negro); background: linear-gradient(var(--giro), #CDBDFF 0%, #B7A1FF 45%, #9B7DF5 75%, #6B45D0 100%); }
+.escala.cuantica::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--giro), transparent 78%, #6B45D0 100%); }
+.escala.cafe { background: linear-gradient(var(--giro), #6B45D0 0%, #2F56CC 42%, #143C92 100%); }
+.escala.galaxia { background: linear-gradient(var(--giro), #143C92 0%, #0C1638 24%, #0A0A18 60%); }
 
-/* Línea de tiempo: vertical en móvil y horizontal en ordenador. Cada época dibuja su tramo */
-.epoca::before { content: ''; position: absolute; left: calc(var(--margen) + 5px); top: 0; bottom: 0; width: 2px; background: currentColor; }
-.epoca.plasma::before { top: 32px; }
-.cuando, .frontera { font-size: 16px; font-weight: 600; line-height: 20px; }
-.cuando { position: relative; }
-.cuando::before, .frontera::before { content: ''; position: absolute; left: -32px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: currentColor; transition: transform .3s; }
-.epoca:is(:hover, :focus-visible) .cuando::before { transform: scale(1.6); }
-/* El CMB es la frontera entre la primera época y la segunda */
-.frontera { position: absolute; top: 3px; left: calc(var(--margen) + 32px); }
-.frontera::before { background: #D9541A; border: 2px solid currentColor; }
-
-.epoca b { font-family: var(--titulares); font-weight: 600; font-size: clamp(28px, 2.6cqw, 40px); line-height: 1.06; letter-spacing: -.045em; }
+/* Línea de tamaños: vertical en móvil y horizontal en ordenador. Cada zona dibuja su tramo */
+.escala::before { content: ''; position: absolute; left: calc(var(--margen) + 5px); top: 0; bottom: 0; width: 2px; background: currentColor; }
+.escala.cuantica::before { top: 32px; }
+.tamano { position: relative; font-size: 16px; font-weight: 600; line-height: 20px; white-space: nowrap; }
+.tamano::before { content: ''; position: absolute; left: -32px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: currentColor; transition: transform .3s; }
+.escala:is(:hover, :focus-visible) .tamano::before { transform: scale(1.6); }
+.escala b { font-family: var(--titulares); font-weight: 600; font-size: clamp(28px, 2.6cqw, 40px); line-height: 1.06; letter-spacing: -.045em; }
 .que { max-width: 15em; font-size: 18px; line-height: 1.4; }
 .entrar { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding: 0 22px; border: 2px solid currentColor; border-radius: 22px; font-weight: 700; font-size: 16px; transition: background .25s, color .25s; }
-.epoca.galaxia .entrar { background: #0F0A16; }
-.epoca:is(:hover, :focus-visible) .entrar { background: var(--blanco); border-color: var(--blanco); color: var(--negro); }
-.epoca.plasma:is(:hover, :focus-visible) .entrar { background: var(--negro); border-color: var(--negro); color: var(--blanco); }
-
-/* Prueba (?opcion=2): Cuántica toda en lila, con ondas de doble rendija en vez del plasma del banner */
-.historia.lila .epoca.plasma { background: linear-gradient(var(--giro), #CDBDFF 0%, #B7A1FF 45%, #9B7DF5 75%, #6B45D0 100%); }
-.historia.lila .epoca.galaxia { background: linear-gradient(var(--giro, 180deg), #6B45D0 0%, #3B1F86 12%, #170D33 34%, #0A0A18 100%); }
-.historia.lila .epoca.plasma::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--giro), transparent 78%, #6B45D0 100%); }
-.historia.lila .frontera::before { background: #6B45D0; }
-.historia.lila .epoca.plasma:is(:hover, :focus-visible) .entrar { background: var(--lila-oscuro); border-color: var(--lila-oscuro); }
+.escala.galaxia .entrar { background: #0A0A18; }
+.escala:is(:hover, :focus-visible) .entrar { background: var(--blanco); border-color: var(--blanco); color: var(--negro); }
+.escala.cuantica:is(:hover, :focus-visible) .entrar { background: var(--lila-oscuro); border-color: var(--lila-oscuro); color: var(--blanco); }
 
 /* ---- Pie ---- */
 .pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 32px var(--margen); border-top: 1px solid var(--linea); }
@@ -177,7 +166,7 @@ main {
 }
 @container (min-width: 900px) {
   /* Las secciones van algo más estrechas que el menú y la cabecera */
-  .franja, .lista, .historia { --margen-secciones: calc((100cqw - min(78cqw, 1240px)) / 2); }
+  .franja, .lista, .escalas { --margen-secciones: calc((100cqw - min(78cqw, 1240px)) / 2); }
   .barra { top: 0; display: flex; align-items: center; justify-content: space-between; gap: 32px; height: 72px; }
   .menu { gap: clamp(16px, 1.9cqw, 24px); }
   .velo { background: linear-gradient(90deg, rgba(5, 5, 7, .86) 0%, rgba(5, 5, 7, .78) 34%, rgba(5, 5, 7, .12) 66%, rgba(5, 5, 7, 0) 100%); }
@@ -188,21 +177,20 @@ main {
   .entrada { grid-area: 3/1; padding: 32px 32px 0 0; }
   .hueco { grid-area: 1/2/5/3; align-self: center; width: var(--circulo); }
   .lente { clip-path: circle(calc(var(--circulo) / 2) at calc(77% - var(--margen)) 50%); }
-  /* En fila: al pasar el cursor, la época se ensancha y las otras dos ceden sitio */
-  .historia { flex-direction: row; height: clamp(290px, 23.5cqw, 380px); }
-  .epoca, .epoca.galaxia { --giro: 90deg; flex: none; width: 33.334%; padding: 20px 20px 26px clamp(48px, 4cqw, 70px); transition: width .5s cubic-bezier(.3, .7, .2, 1); }
-  .epoca.plasma { --giro: 90deg; padding-left: var(--margen-secciones); }
-  .epoca .que { max-width: 8.5em; }
-  .historia:has(.epoca:is(:hover, :focus-visible)) .epoca { width: 27%; }
-  .historia:has(.epoca:is(:hover, :focus-visible)) .epoca:is(:hover, :focus-visible) { width: 46%; }
-  .epoca canvas { width: 34cqw; }
-  .epoca.galaxia canvas { width: 56cqw; }
-  .epoca::before, .epoca.plasma::before { left: 0; right: 0; top: 53px; bottom: auto; width: auto; height: 2px; }
-  .epoca.plasma::before { left: var(--margen-secciones); }
-  .cuando { padding-bottom: 34px; }
-  .cuando::before, .frontera::before { left: 0; top: 28px; }
-  .frontera { left: 2px; top: 20px; }
-  .epoca.plasma canvas { left: 0; right: auto; width: 64cqw; }
+  /* En fila: al pasar el cursor, la zona se ensancha y las otras dos ceden sitio */
+  .escalas { flex-direction: row; height: clamp(290px, 23.5cqw, 380px); }
+  .escala { --giro: 90deg; flex: none; width: 33.334%; padding: 20px 20px 26px clamp(48px, 4cqw, 70px); transition: width .5s cubic-bezier(.3, .7, .2, 1); }
+  .escala.cuantica { padding-left: var(--margen-secciones); }
+  .escala .que { max-width: 8.5em; }
+  .escalas:has(.escala:is(:hover, :focus-visible)) .escala { width: 27%; }
+  .escalas:has(.escala:is(:hover, :focus-visible)) .escala:is(:hover, :focus-visible) { width: 46%; }
+  .escala canvas { width: 34cqw; }
+  .escala.galaxia canvas { width: 56cqw; }
+  .escala::before, .escala.cuantica::before { left: 0; right: 0; top: 53px; bottom: auto; width: auto; height: 2px; }
+  .escala.cuantica::before { left: var(--margen-secciones); }
+  .tamano { padding-bottom: 34px; font-size: clamp(13px, 1.27cqw, 16px); }
+  .tamano::before { left: 0; top: 28px; }
+  .escala.cuantica canvas { left: 0; right: auto; width: 64cqw; }
   .publicaciones { scroll-margin-top: 72px; }
 }
 @container (min-width: 1000px) {
@@ -216,5 +204,5 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .mueve { animation: none; }
-  .foto .color, .epoca, .entrar, .cuando::before { transition: none; }
+  .foto .color, .escala, .entrar, .tamano::before { transition: none; }
 }

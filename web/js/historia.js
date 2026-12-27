@@ -76,19 +76,86 @@
     return { g, w, h };
   };
 
+  // Rectángulos [x, y, ancho, alto] de los textos, para no pintar partículas encima
+  const medirTextos = (epoca, lienzo) => {
+    const base = lienzo.getBoundingClientRect();
+    return [...epoca.querySelectorAll('.cuando, b, .que, .entrar')].map((e) => {
+      const r = e.getBoundingClientRect();
+      return [r.left - base.left, r.top - base.top, r.width, r.height];
+    });
+  };
+
   const escenaPlasma = (epoca, lienzo) => {
     const plasma = crearPlasma(lienzo);
     let textos = [];
     return {
       medir() {
-        const base = lienzo.getBoundingClientRect();
-        textos = [...epoca.querySelectorAll('.cuando, b, .que, .entrar')].map((e) => {
-          const r = e.getBoundingClientRect();
-          return [r.left - base.left, r.top - base.top, r.width, r.height];
-        });
+        textos = medirTextos(epoca, lienzo);
         plasma.sembrar(lienzo.offsetWidth, lienzo.offsetHeight);
       },
       pintar: (dt) => plasma.pintar(dt, textos),
+    };
+  };
+
+  // Doble rendija: dos ondas que salen por la izquierda e interfieren.
+  // Los puntos son electrones: aparecen al azar, pero solo donde las dos ondas se refuerzan
+  const escenaOndas = (epoca, lienzo) => {
+    const CELDA = 5;                 // la onda se calcula cada 5 px y se suaviza al ampliarla
+    const LONGITUD = 46;             // longitud de onda en píxeles
+    const K = VUELTA / LONGITUD;
+    const campo = document.createElement('canvas');
+    const c = campo.getContext('2d');
+    let l, imagen, fases, puntos = [], textos = [], t = 0;
+    const distancias = (x, y) => [Math.hypot(x + 30, y - l.h * 0.28), Math.hypot(x + 30, y - l.h * 0.72)];
+    const sortear = (p) => {
+      for (;;) {
+        const x = azar(0, l.w), y = azar(0, l.h);
+        if (textos.some(([tx, ty, w, h]) => x > tx - 5 && x < tx + w + 5 && y > ty - 4 && y < ty + h + 4)) continue;
+        const [a, b] = distancias(x, y);
+        if (Math.random() < Math.cos(K * (a - b) / 2) ** 6) return Object.assign(p, { x, y, edad: 0, vida: azar(0.8, 2.4) });
+      }
+    };
+    return {
+      medir() {
+        l = preparar(lienzo);
+        textos = medirTextos(epoca, lienzo);
+        campo.width = Math.ceil(l.w / CELDA);
+        campo.height = Math.ceil(l.h / CELDA);
+        imagen = c.createImageData(campo.width, campo.height);
+        imagen.data.fill(255);
+        fases = new Float32Array(campo.width * campo.height * 2);
+        for (let k = 0; k < fases.length / 2; k++) {
+          const [a, b] = distancias((k % campo.width) * CELDA, Math.floor(k / campo.width) * CELDA);
+          fases[2 * k] = K * a;
+          fases[2 * k + 1] = K * b;
+        }
+        puntos = Array.from({ length: Math.round(l.w * l.h / 1500) }, () => {
+          const p = sortear({});
+          p.edad = azar(0, p.vida);
+          return p;
+        });
+      },
+      pintar(dt) {
+        t += dt;
+        const { g, w, h } = l;
+        const avance = t * 3.2;
+        for (let k = 0; k < fases.length / 2; k++) {
+          const onda = Math.cos(fases[2 * k] - avance) + Math.cos(fases[2 * k + 1] - avance);
+          imagen.data[4 * k + 3] = onda > 0 ? 42 * onda * onda : 0;
+        }
+        c.putImageData(imagen, 0, 0);
+        g.clearRect(0, 0, w, h);
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(campo, 0, 0, campo.width * CELDA, campo.height * CELDA);
+        for (const p of puntos) {
+          p.edad += dt;
+          if (p.edad > p.vida) sortear(p);
+          g.fillStyle = `rgba(74,37,196,${(0.8 * Math.sin(Math.PI * p.edad / p.vida)).toFixed(2)})`;
+          g.beginPath();
+          g.arc(p.x, p.y, 2.2, 0, VUELTA);
+          g.fill();
+        }
+      },
     };
   };
 
@@ -170,7 +237,11 @@
     };
   };
 
-  const crear = { plasma: escenaPlasma, galaxia: escenaGalaxia, cafe: escenaCafe };
+  // Prueba: dos versiones de Cuántica, la normal y ?opcion=2
+  const lila = new URLSearchParams(location.search).get('opcion') === '2';
+  historia.classList.toggle('lila', lila);
+
+  const crear = { plasma: lila ? escenaOndas : escenaPlasma, galaxia: escenaGalaxia, cafe: escenaCafe };
   const escenas = [...historia.querySelectorAll('.epoca')].map((epoca) => {
     const tipo = Object.keys(crear).find((c) => epoca.classList.contains(c));
     const lienzo = epoca.querySelector('canvas');

@@ -1,5 +1,6 @@
 /* Círculo de plasma de la cabecera: sigue al puntero y vuelve a su sitio al parar.
-   Dentro se mueven protones (rojos), electrones (azules) y fotones (ámbar). */
+   Dentro se mueven protones (rojos), electrones (azules) y fotones (ámbar).
+   Cada fotón viaja en línea recta hasta un electrón, choca con él y sale en otra dirección. */
 (() => {
   const cabecera = document.querySelector('.cabecera');
   if (!cabecera) return;
@@ -12,23 +13,89 @@
   const VUELTA = Math.PI * 2;
   const ESPERA = 2500;          // milisegundos quieto antes de volver a su sitio
   const VELOCIDAD_LUZ = 150;    // píxeles por segundo
+  const DESTELLO = 0.35;        // segundos que brilla un electrón tras un choque
 
   let ancho = 0, alto = 0, radio = 100, escala = 1;
   let x = null, y = 0;              // centro actual del círculo
   let destinoX = 0, destinoY = 0;   // hacia dónde va
   let reposoX = 0, reposoY = 0;     // su sitio cuando nadie lo mueve
   let ultimoToque = -1e9, anterior = 0, visible = true;
-  let particulas = [], fotones = [], textos = [];
+  let protones = [], electrones = [], fotones = [], textos = [];
 
   const azar = (a, b) => a + Math.random() * (b - a);
 
-  // El fotón cambia de dirección al chocar y recuerda sus últimos puntos para dibujar la estela
-  const choque = (f, avance) => {
-    f.estela.push([f.x, f.y]);
-    if (f.estela.length > 5) f.estela.shift();
-    f.angulo += azar(0.7, 2.6) * (Math.random() < 0.5 ? -1 : 1);
-    f.x += Math.cos(f.angulo) * avance;
-    f.y += Math.sin(f.angulo) * avance;
+  const dentro = (px, py) => px > 0 && py > 0 && px < ancho && py < alto;
+
+  const crear = (velocidad) => ({
+    x: azar(0, ancho), y: azar(0, alto), angulo: azar(0, VUELTA), v: velocidad,
+    destello: 0, reservado: false,
+  });
+
+  // Punto en el que el fotón alcanzará al electrón, que también se mueve en línea recta
+  const encuentro = (f, e) => {
+    const dx = e.x - f.x, dy = e.y - f.y;
+    const vx = Math.cos(e.angulo) * e.v, vy = Math.sin(e.angulo) * e.v;
+    const a = VELOCIDAD_LUZ ** 2 - e.v ** 2;
+    const b = dx * vx + dy * vy;
+    const t = (b + Math.sqrt(b * b + a * (dx * dx + dy * dy))) / a;
+    return { e, t, x: e.x + vx * t, y: e.y + vy * t };
+  };
+
+  // Elige el siguiente electrón: cercano, libre y, si se puede, con un cambio de dirección visible
+  const apuntar = (f) => {
+    const buenos = [];
+    let reserva = null;
+    for (const e of electrones) {
+      if (e.reservado || e === f.ultimo) continue;
+      const c = encuentro(f, e);
+      if (!dentro(c.x, c.y)) continue;
+      const d = c.t * VELOCIDAD_LUZ;
+      const cambio = Math.atan2(c.y - f.y, c.x - f.x) - f.angulo;
+      const giro = Math.abs(Math.atan2(Math.sin(cambio), Math.cos(cambio)));
+      if (d > 22 && d < 72 && giro > 0.6 && giro < 2.7) buenos.push(c);
+      if (d > 12 && (!reserva || c.t < reserva.t)) reserva = c;
+    }
+    const c = buenos.length ? buenos[Math.floor(azar(0, buenos.length))] : reserva;
+    f.objetivo = c ? c.e : null;
+    if (!c) return;
+    c.e.reservado = true;
+    f.angulo = Math.atan2(c.y - f.y, c.x - f.x);
+    f.resto = c.t;
+  };
+
+  const chocar = (f) => {
+    const e = f.objetivo;
+    f.x = e.x;
+    f.y = e.y;
+    f.ultimo = e;
+    f.estela.push(e);
+    if (f.estela.length > 4) f.estela.shift();
+    e.reservado = false;
+    e.destello = DESTELLO;
+    e.angulo = f.angulo + azar(-1, 1);   // el electrón retrocede empujado por el fotón
+    apuntar(f);
+  };
+
+  const avanzar = (dt) => {
+    for (const p of protones) {
+      p.angulo += azar(-2, 2) * dt;
+      p.x = (p.x + Math.cos(p.angulo) * p.v * dt + ancho) % ancho;
+      p.y = (p.y + Math.sin(p.angulo) * p.v * dt + alto) % alto;
+    }
+    for (const e of electrones) {
+      e.x += Math.cos(e.angulo) * e.v * dt;
+      e.y += Math.sin(e.angulo) * e.v * dt;
+      e.destello = Math.max(0, e.destello - dt);
+      // Al llegar al borde da la vuelta, para no saltar de un lado a otro
+      if (!e.reservado && !dentro(e.x, e.y)) e.angulo = Math.atan2(alto / 2 - e.y, ancho / 2 - e.x);
+    }
+    for (const f of fotones) {
+      if (!f.objetivo) { apuntar(f); continue; }
+      f.x += Math.cos(f.angulo) * VELOCIDAD_LUZ * dt;
+      f.y += Math.sin(f.angulo) * VELOCIDAD_LUZ * dt;
+      f.resto -= dt;
+      if (f.resto <= 0) chocar(f);
+    }
   };
 
   const medirTextos = () => {
@@ -44,54 +111,48 @@
     lienzo.width = ancho * escala;
     lienzo.height = alto * escala;
     g.setTransform(escala, 0, 0, escala, 0, 0);
-    const n = Math.round(ancho * alto / 2300);
-    particulas = Array.from({ length: n }, (_, i) => {
-      const proton = i % 2 === 1;
-      return { x: azar(0, ancho), y: azar(0, alto), proton, angulo: azar(0, VUELTA), v: proton ? azar(3, 8) : azar(18, 42) };
-    });
-    fotones = Array.from({ length: Math.round(n / 3) }, () => {
-      const f = { x: azar(0, ancho), y: azar(0, alto), angulo: azar(0, VUELTA), resto: azar(10, 70), estela: [] };
-      for (let k = 0; k < 4; k++) choque(f, azar(25, 70));
-      return f;
-    });
+    const n = Math.round(ancho * alto / 3100);
+    protones = Array.from({ length: n }, () => crear(azar(3, 8)));
+    electrones = Array.from({ length: n }, () => crear(azar(8, 20)));
+    fotones = Array.from({ length: Math.round(n * 0.36) }, () => ({
+      ...crear(VELOCIDAD_LUZ), estela: [], ultimo: null, objetivo: null, resto: 0,
+    }));
+    for (let k = 0; k < 90; k++) avanzar(1 / 30);   // para empezar con las estelas ya hechas
+  };
+
+  const bola = (px, py, r, color) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(px, py, r, 0, VUELTA);
+    g.fill();
   };
 
   const pintar = (dt) => {
+    if (dt) avanzar(dt);
     g.clearRect(0, 0, ancho, alto);
     const cerca = (o, margen) => Math.hypot(o.x - x, o.y - y) < radio + margen;
 
     g.lineWidth = 2;
     g.lineJoin = 'round';
     for (const f of fotones) {
-      f.x += Math.cos(f.angulo) * VELOCIDAD_LUZ * dt;
-      f.y += Math.sin(f.angulo) * VELOCIDAD_LUZ * dt;
-      f.resto -= VELOCIDAD_LUZ * dt;
-      if (f.resto < 0) { choque(f, 0); f.resto = azar(20, 80); }
-      if (f.x < 0 || f.y < 0 || f.x > ancho || f.y > alto) { f.x = azar(0, ancho); f.y = azar(0, alto); f.estela = []; }
       if (!cerca(f, 200)) continue;
-      const puntos = [...f.estela, [f.x, f.y]];
+      // Las esquinas de la estela son los electrones con los que ha chocado
+      const puntos = [...f.estela, f];
       for (let k = 1; k < puntos.length; k++) {
-        g.strokeStyle = `rgba(240,150,0,${(0.75 * k / puntos.length).toFixed(2)})`;
+        g.strokeStyle = `rgba(240,150,0,${(0.8 * (k / (puntos.length - 1)) ** 1.6).toFixed(2)})`;
         g.beginPath();
-        g.moveTo(...puntos[k - 1]);
-        g.lineTo(...puntos[k]);
+        g.moveTo(puntos[k - 1].x, puntos[k - 1].y);
+        g.lineTo(puntos[k].x, puntos[k].y);
         g.stroke();
       }
-      g.fillStyle = '#F59A00';
-      g.beginPath();
-      g.arc(f.x, f.y, 2.6, 0, VUELTA);
-      g.fill();
+      bola(f.x, f.y, 2.6, '#F59A00');
     }
-
-    for (const p of particulas) {
-      p.angulo += azar(-2, 2) * dt;
-      p.x = (p.x + Math.cos(p.angulo) * p.v * dt + ancho) % ancho;
-      p.y = (p.y + Math.sin(p.angulo) * p.v * dt + alto) % alto;
-      if (!cerca(p, 10)) continue;
-      g.fillStyle = p.proton ? '#FF5A3C' : '#3B5BFF';
-      g.beginPath();
-      g.arc(p.x, p.y, p.proton ? 5.5 : 3, 0, VUELTA);
-      g.fill();
+    for (const p of protones) if (cerca(p, 10)) bola(p.x, p.y, 5.5, '#FF5A3C');
+    for (const e of electrones) {
+      if (!cerca(e, 20)) continue;
+      const brillo = e.destello / DESTELLO;
+      if (brillo) bola(e.x, e.y, 4 + 8 * (1 - brillo), `rgba(245,154,0,${(0.5 * brillo).toFixed(2)})`);
+      bola(e.x, e.y, 3.6, '#3B5BFF');
     }
 
     // Borra con suavidad las partículas detrás de los textos: se dibuja fuera

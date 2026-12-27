@@ -13,6 +13,7 @@
   const VUELTA = Math.PI * 2;
   const ESPERA = 2500;          // milisegundos quieto antes de volver a su sitio
   const VELOCIDAD_LUZ = 150;    // píxeles por segundo
+  const LARGO_ESTELA = 85;      // píxeles de camino que deja ver cada fotón
   const DESTELLO = 0.35;        // segundos que brilla un electrón tras un choque
 
   let ancho = 0, alto = 0, radio = 100, escala = 1;
@@ -68,11 +69,12 @@
     f.x = e.x;
     f.y = e.y;
     f.ultimo = e;
-    f.estela.push(e);
+    f.estela.push({ x: e.x, y: e.y });
     if (f.estela.length > 4) f.estela.shift();
     e.reservado = false;
     e.destello = DESTELLO;
-    e.angulo = f.angulo + azar(-1, 1);   // el electrón retrocede empujado por el fotón
+    e.angulo = f.angulo + azar(-1, 1);   // el electrón sale empujado por el fotón
+    e.v = azar(12, 34);
     apuntar(f);
   };
 
@@ -114,7 +116,7 @@
     const n = Math.round(ancho * alto / 3100);
     protones = Array.from({ length: n }, () => crear(azar(3, 8)));
     electrones = Array.from({ length: n }, () => crear(azar(8, 20)));
-    fotones = Array.from({ length: Math.round(n * 0.36) }, () => ({
+    fotones = Array.from({ length: Math.round(n * 0.48) }, () => ({
       ...crear(VELOCIDAD_LUZ), estela: [], ultimo: null, objetivo: null, resto: 0,
     }));
     for (let k = 0; k < 90; k++) avanzar(1 / 30);   // para empezar con las estelas ya hechas
@@ -132,18 +134,27 @@
     g.clearRect(0, 0, ancho, alto);
     const cerca = (o, margen) => Math.hypot(o.x - x, o.y - y) < radio + margen;
 
-    g.lineWidth = 2;
-    g.lineJoin = 'round';
     for (const f of fotones) {
       if (!cerca(f, 200)) continue;
-      // Las esquinas de la estela son los electrones con los que ha chocado
-      const puntos = [...f.estela, f];
-      for (let k = 1; k < puntos.length; k++) {
-        g.strokeStyle = `rgba(240,150,0,${(0.8 * (k / (puntos.length - 1)) ** 1.6).toFixed(2)})`;
-        g.beginPath();
-        g.moveTo(puntos[k - 1].x, puntos[k - 1].y);
-        g.lineTo(puntos[k].x, puntos[k].y);
-        g.stroke();
+      // La estela recorre hacia atrás el camino del fotón y se apaga poco a poco
+      let desde = f, recorrido = 0;
+      for (let k = f.estela.length - 1; k >= 0 && recorrido < LARGO_ESTELA; k--) {
+        const hasta = f.estela[k];
+        const largo = Math.hypot(hasta.x - desde.x, hasta.y - desde.y);
+        const ux = (hasta.x - desde.x) / largo, uy = (hasta.y - desde.y) / largo;
+        const tramo = Math.min(largo, LARGO_ESTELA - recorrido);
+        for (let d = 0; d < tramo; d += 6) {
+          const fin = Math.min(tramo, d + 6);
+          const fuerza = 1 - (recorrido + d) / LARGO_ESTELA;
+          g.strokeStyle = `rgba(240,150,0,${(0.85 * fuerza ** 1.4).toFixed(2)})`;
+          g.lineWidth = 0.8 + 1.8 * fuerza;
+          g.beginPath();
+          g.moveTo(desde.x + ux * d, desde.y + uy * d);
+          g.lineTo(desde.x + ux * fin, desde.y + uy * fin);
+          g.stroke();
+        }
+        recorrido += largo;
+        desde = hasta;
       }
       bola(f.x, f.y, 2.6, '#F59A00');
     }

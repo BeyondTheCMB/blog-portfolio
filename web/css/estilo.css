@@ -26,6 +26,7 @@
   --titulares: Unbounded, 'Arial Black', sans-serif;
   --texto: 'Instrument Sans', Arial, sans-serif;
   --margen: clamp(20px, 4.5cqw, 72px);
+  --margen-secciones: var(--margen);
 }
 
 /* ---- Base ---- */
@@ -96,11 +97,12 @@ main {
 }
 
 /* ---- Franja negra con el título de cada sección ---- */
-.franja { padding: clamp(18px, 1.9cqw, 28px) var(--margen); background: var(--negro); font-weight: 600; font-size: clamp(24px, 2.7cqw, 40px); line-height: 1.15; letter-spacing: -.045em; }
+.franja { padding: clamp(18px, 1.9cqw, 28px) var(--margen-secciones); background: var(--negro); font-weight: 600; font-size: clamp(24px, 2.7cqw, 40px); line-height: 1.15; letter-spacing: -.045em; }
 
-/* ---- Últimas publicaciones ---- */
+/* ---- Últimas publicaciones ----
+   La primera de la lista sale en grande y con la descripción larga; las demás, con la corta */
 .publicaciones { scroll-margin-top: 44px; }
-.lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px 28px; padding: clamp(32px, 3.6cqw, 56px) var(--margen) clamp(56px, 6cqw, 96px); }
+.lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px 28px; padding: clamp(32px, 3.4cqw, 52px) var(--margen-secciones) clamp(52px, 5cqw, 84px); }
 .post { min-width: 0; }
 .post a { display: flex; flex-direction: column; gap: 14px; }
 .post a:hover { text-decoration: none; }
@@ -111,9 +113,8 @@ main {
 .tipo { font-size: 16px; font-weight: 600; color: var(--lila-claro); }
 .post h3 { font-weight: 600; font-size: 21px; line-height: 1.16; letter-spacing: -.04em; }
 .resumen { max-width: 36em; font-size: 17px; line-height: 1.5; color: var(--gris); }
-.destacado a { gap: 18px; }
-.destacado h3 { font-size: clamp(27px, 3.1cqw, 44px); }
-.destacado .resumen { font-size: 19px; }
+.post:first-child h3 { font-size: clamp(26px, 2.5cqw, 38px); }
+.post:first-child .corta, .post:not(:first-child) .larga { display: none; }
 
 /* Con ratón, la foto está algo apagada y recupera el color en un círculo */
 @media (hover: hover) {
@@ -123,7 +124,7 @@ main {
 }
 
 /* ---- ¿Por dónde quieres empezar? ---- */
-.temas { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 var(--margen) clamp(28px, 4cqw, 64px); }
+.temas { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 var(--margen-secciones) clamp(28px, 4cqw, 64px); }
 .tema { display: flex; flex-direction: column; gap: 8px; padding: 24px 0; border-top: 1px solid var(--linea); }
 .tema:first-child { border-top: 0; }
 .tema:hover { text-decoration: none; }
@@ -145,9 +146,11 @@ main {
 /* ---- Pantallas más anchas ---- */
 @container (min-width: 640px) {
   .lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .destacado { grid-column: span 2; }
+  .post:first-child { grid-column: span 2; }
 }
 @container (min-width: 900px) {
+  /* Las secciones van algo más estrechas que el menú y la cabecera */
+  .franja, .lista, .temas { --margen-secciones: calc((100cqw - min(78cqw, 1240px)) / 2); }
   .barra { top: 0; display: flex; align-items: center; justify-content: space-between; gap: 32px; height: 72px; }
   .menu { gap: clamp(16px, 1.9cqw, 24px); }
   .velo { background: linear-gradient(90deg, rgba(5, 5, 7, .86) 0%, rgba(5, 5, 7, .78) 34%, rgba(5, 5, 7, .12) 66%, rgba(5, 5, 7, 0) 100%); }
@@ -164,7 +167,11 @@ main {
 }
 @container (min-width: 1000px) {
   .lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .destacado { grid-row: span 2; }
+  .lista { gap: 36px 28px; }
+  .post:first-child { grid-row: span 2; }
+  .post h3 { font-size: 19px; }
+  .post .resumen { font-size: 16px; }
+  .post .larga { font-size: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

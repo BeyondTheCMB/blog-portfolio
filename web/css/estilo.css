@@ -22,6 +22,7 @@
   --mancha-azul: rgba(0, 112, 222, .75);
   --mancha-naranja: rgba(205, 80, 12, .65);
   --lila: #8466FF;
+  --lila-oscuro: #4A25C4;
   --lila-claro: #D5C8FF;
   --titulares: Unbounded, 'Arial Black', sans-serif;
   --texto: 'Instrument Sans', Arial, sans-serif;
@@ -124,13 +125,14 @@ main {
 }
 
 /* ---- ¿Por dónde quieres empezar? Historia del Universo en tres épocas ----
-   El fondo de cada época empieza con el color en que acaba la anterior: el Universo se enfría */
+   El fondo de cada época empieza con el color en que acaba la anterior: el Universo se enfría,
+   del violeta (lo más caliente) al naranja del CMB y a la oscuridad */
 .historia { display: flex; flex-direction: column; background: #0A0A18; }
 .epoca { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 236px; padding: 22px var(--margen) 26px calc(var(--margen) + 32px); }
 .epoca:hover { text-decoration: none; }
 .epoca:focus-visible { outline-offset: -6px; }
 .epoca canvas { position: absolute; z-index: -1; right: 0; bottom: 0; width: 100cqw; height: 100%; }
-.epoca.plasma { --giro: 180deg; color: var(--negro); background: linear-gradient(var(--giro), #FFFBEA 0%, #FFE9B8 55%, #FF9A3C 86%, #D9541A 100%); }
+.epoca.plasma { --giro: 180deg; color: var(--negro); background: linear-gradient(var(--giro), #A88DFF 0%, #DCD1FF 42%, #FFF0CF 66%, #FF9A3C 88%, #D9541A 100%); }
 .epoca.galaxia { padding-top: 54px; background: linear-gradient(var(--giro, 180deg), #D9541A 0%, #7A1D0C 9%, #1D0A12 30%, #0A0A18 100%); }
 .epoca.cafe { background: linear-gradient(var(--giro, 180deg), #0A0A18 0%, #0B2350 45%, #1A5FC0 100%); }
 
@@ -150,7 +152,7 @@ main {
 .entrar { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding: 0 22px; border: 2px solid currentColor; border-radius: 22px; font-weight: 700; font-size: 16px; transition: background .25s, color .25s; }
 .epoca.galaxia .entrar { background: #0F0A16; }
 .epoca:is(:hover, :focus-visible) .entrar { background: var(--blanco); border-color: var(--blanco); color: var(--negro); }
-.epoca.plasma:is(:hover, :focus-visible) .entrar { background: var(--negro); border-color: var(--negro); color: var(--blanco); }
+.epoca.plasma:is(:hover, :focus-visible) .entrar { background: var(--lila-oscuro); border-color: var(--lila-oscuro); color: var(--blanco); }
 
 /* ---- Pie ---- */
 .pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 32px var(--margen); border-top: 1px solid var(--linea); }
@@ -182,12 +184,11 @@ main {
   .lente { clip-path: circle(calc(var(--circulo) / 2) at calc(77% - var(--margen)) 50%); }
   /* En fila: al pasar el cursor, la época se ensancha y las otras dos ceden sitio */
   .historia { flex-direction: row; height: clamp(290px, 23.5cqw, 380px); }
-  .epoca, .epoca.galaxia { --giro: 90deg; flex: 1 1 0; min-width: 0; padding: 20px 20px 26px clamp(48px, 4cqw, 70px); transition: flex-grow .5s cubic-bezier(.3, .7, .2, 1); }
-  .epoca.plasma { --giro: 90deg; flex-grow: 1.15; padding-left: var(--margen-secciones); }
-  .epoca.cafe { flex-grow: 1.2; }
-  .epoca.cafe .que { max-width: 8.5em; }
-  .epoca:hover, .epoca:focus-visible { flex-grow: 1.55; }
-  .epoca.plasma:hover, .epoca.plasma:focus-visible, .epoca.cafe:hover, .epoca.cafe:focus-visible { flex-grow: 1.7; }
+  .epoca, .epoca.galaxia { --giro: 90deg; flex: none; width: 33.334%; padding: 20px 20px 26px clamp(48px, 4cqw, 70px); transition: width .5s cubic-bezier(.3, .7, .2, 1); }
+  .epoca.plasma { --giro: 90deg; padding-left: var(--margen-secciones); }
+  .epoca .que { max-width: 8.5em; }
+  .historia:has(.epoca:is(:hover, :focus-visible)) .epoca { width: 27%; }
+  .historia:has(.epoca:is(:hover, :focus-visible)) .epoca:is(:hover, :focus-visible) { width: 46%; }
   .epoca canvas { width: 34cqw; }
   .epoca.galaxia canvas { width: 56cqw; }
   .epoca::before, .epoca.plasma::before { left: 0; right: 0; top: 53px; bottom: auto; width: auto; height: 2px; }

@@ -1,11 +1,13 @@
 /* Escenas de «¿Por dónde quieres empezar?»: plasma, una galaxia y una taza de café.
    La espiral de la galaxia y la de la leche en el café son la misma, a propósito.
-   Solo se mueve la época que tiene el cursor encima; en pantallas táctiles, la que queda en el centro. */
+   En reposo se mueven muy despacio, y a velocidad normal la época que tiene el cursor encima
+   (en pantallas táctiles, la que queda en el centro). */
 (() => {
   const historia = document.querySelector('.historia');
   if (!historia) return;
   const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
   const VUELTA = Math.PI * 2;
+  const REPOSO = 0.12;          // velocidad sin cursor, respecto a la normal
   const azar = (a, b) => a + Math.random() * (b - a);
   const normal = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 
@@ -172,7 +174,8 @@
   const escenas = [...historia.querySelectorAll('.epoca')].map((epoca) => {
     const tipo = Object.keys(crear).find((c) => epoca.classList.contains(c));
     const lienzo = epoca.querySelector('canvas');
-    const escena = { ...crear[tipo](epoca, lienzo), ritmo: 0, activa: false };
+    const escena = { ...crear[tipo](epoca, lienzo), ritmo: REPOSO, activa: false, visible: false };
+    new IntersectionObserver((e) => { escena.visible = e[0].isIntersecting; }).observe(epoca);
     if (matchMedia('(hover: none)').matches) {
       new IntersectionObserver((e) => { escena.activa = e[0].isIntersecting; }, { rootMargin: '-50% 0px' }).observe(epoca);
     }
@@ -193,8 +196,8 @@
     anterior = t;
     if (sinMovimiento.matches) return;
     for (const e of escenas) {
-      e.ritmo += ((e.activa ? 1.5 : 0) - e.ritmo) * 0.06;   // arranca y se para con suavidad
-      if (e.ritmo < 0.01) continue;
+      e.ritmo += ((e.activa ? 1 : REPOSO) - e.ritmo) * 0.06;   // acelera y frena con suavidad
+      if (!e.visible) continue;
       e.pintar(dt * e.ritmo);
     }
   };

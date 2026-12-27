@@ -176,8 +176,8 @@ main {
   .post:first-child { grid-column: span 2; }
 }
 @container (min-width: 900px) {
-  /* Las publicaciones van algo más estrechas que el menú, la cabecera y las tres zonas de abajo */
-  .publicaciones { --margen-secciones: calc((100cqw - min(78cqw, 1240px)) / 2); }
+  /* Las dos secciones comparten margen, algo mayor que el del menú y la cabecera */
+  .publicaciones, .empezar { --margen-secciones: 7cqw; }
   .barra { top: 0; display: flex; align-items: center; justify-content: space-between; gap: 32px; height: 72px; }
   .menu { gap: clamp(16px, 1.9cqw, 24px); }
   .velo { background: linear-gradient(90deg, rgba(5, 5, 7, .86) 0%, rgba(5, 5, 7, .78) 34%, rgba(5, 5, 7, .12) 66%, rgba(5, 5, 7, 0) 100%); }
@@ -189,12 +189,9 @@ main {
   .entrada { grid-area: 3/1; padding: 32px 32px 0 0; }
   .hueco { grid-area: 1/2/5/3; align-self: center; width: var(--circulo); }
   .lente { clip-path: circle(calc(var(--circulo) / 2) at calc(77% - var(--margen)) 50%); }
-  /* En fila: al pasar el cursor, la zona se ensancha y las otras dos ceden sitio */
   .escalas { flex-direction: row; height: clamp(290px, 23.5cqw, 380px); }
-  .escala { --giro: 90deg; flex: none; width: 33.334%; padding: 20px 20px 26px var(--margen); transition: width .5s cubic-bezier(.3, .7, .2, 1); }
+  .escala { --giro: 90deg; flex: none; width: 33.334%; padding: 20px 20px 26px var(--margen-secciones); transition: width .5s cubic-bezier(.3, .7, .2, 1); }
   .escala .que { max-width: 8.5em; }
-  .escalas:has(.escala:is(:hover, :focus-visible)) .escala { width: 29%; }
-  .escalas:has(.escala:is(:hover, :focus-visible)) .escala:is(:hover, :focus-visible) { width: 42%; }
   .escala canvas { width: 34cqw; }
   .escala.galaxia canvas { width: 56cqw; }
   .escala::before, .escala.cuantica::before { left: 0; right: 0; top: 53px; bottom: auto; width: auto; height: 2px; }
@@ -205,11 +202,14 @@ main {
 }
 @container (min-width: 1000px) {
   .lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .lista { gap: 36px 28px; }
+  .lista { gap: 36px 3.4cqw; }
   .post:first-child { grid-row: span 2; }
   .post h3 { font-size: 19px; }
   .post .resumen { font-size: 16px; }
   .post .larga { font-size: 18px; }
+  /* Al pasar el cursor, la zona se ensancha y las otras dos ceden sitio */
+  .escalas:has(.escala:is(:hover, :focus-visible)) .escala { width: 30%; }
+  .escalas:has(.escala:is(:hover, :focus-visible)) .escala:is(:hover, :focus-visible) { width: 40%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

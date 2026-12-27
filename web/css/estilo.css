@@ -123,15 +123,25 @@ main {
   .post a:hover .color, .post a:focus-visible .color { clip-path: circle(75% at 50% 50%); }
 }
 
-/* ---- ¿Por dónde quieres empezar? ---- */
-.temas { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 var(--margen-secciones) clamp(28px, 4cqw, 64px); }
-.tema { display: flex; flex-direction: column; gap: 8px; padding: 24px 0; border-top: 1px solid var(--linea); }
-.tema:first-child { border-top: 0; }
-.tema:hover { text-decoration: none; }
-.tema b { position: relative; align-self: flex-start; padding-bottom: .18em; font-family: var(--titulares); font-weight: 600; font-size: clamp(27px, 2.75cqw, 42px); line-height: 1.15; letter-spacing: -.045em; }
-.tema b::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: url(../img/cmb.webp) center/700px; transform: scaleX(0); transform-origin: left; transition: transform .35s ease-out; }
-.tema:hover b::after, .tema:focus-visible b::after { transform: none; }
-.tema span { font-size: 18px; line-height: 1.45; color: var(--gris); }
+/* ---- ¿Por dónde quieres empezar? Historia del Universo en tres épocas ----
+   El fondo de cada época empieza con el color en que acaba la anterior: el Universo se enfría */
+.historia { display: flex; flex-direction: column; background: #0A0A18; }
+.epoca { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 330px; padding: 34px var(--margen) 30px; }
+.epoca:hover { text-decoration: none; }
+.epoca:focus-visible { outline-offset: -6px; }
+.epoca canvas { position: absolute; z-index: -1; right: 0; bottom: 0; width: 100cqw; height: 100%; }
+.epoca.plasma { --giro: 180deg; color: var(--negro); background: linear-gradient(var(--giro), #FFFBEA 0%, #FFE9B8 55%, #FF9A3C 86%, #D9541A 100%); }
+.epoca.galaxia { padding-top: 66px; background: linear-gradient(var(--giro, 180deg), #D9541A 0%, #7A1D0C 9%, #1D0A12 30%, #0A0A18 100%); }
+.epoca.cafe { background: linear-gradient(var(--giro, 180deg), #0A0A18 0%, #0B2350 45%, #1A5FC0 100%); }
+/* El CMB es la frontera entre la primera época y la segunda */
+.frontera { position: absolute; top: 10px; left: 0; right: 0; text-align: center; font-size: 14px; font-weight: 600; }
+.cuando { font-size: 16px; font-weight: 600; }
+.epoca b { font-family: var(--titulares); font-weight: 600; font-size: clamp(30px, 2.75cqw, 42px); line-height: 1.08; letter-spacing: -.045em; }
+.que { max-width: 15em; font-size: 18px; line-height: 1.4; }
+.entrar { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding: 0 22px; border: 2px solid currentColor; border-radius: 22px; font-weight: 700; font-size: 16px; transition: background .25s, color .25s; }
+.epoca.galaxia .entrar { background: #0F0A16; }
+.epoca:is(:hover, :focus-visible) .entrar { background: var(--blanco); border-color: var(--blanco); color: var(--negro); }
+.epoca.plasma:is(:hover, :focus-visible) .entrar { background: var(--negro); border-color: var(--negro); color: var(--blanco); }
 
 /* ---- Pie ---- */
 .pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 32px var(--margen); border-top: 1px solid var(--linea); }
@@ -150,7 +160,7 @@ main {
 }
 @container (min-width: 900px) {
   /* Las secciones van algo más estrechas que el menú y la cabecera */
-  .franja, .lista, .temas { --margen-secciones: calc((100cqw - min(78cqw, 1240px)) / 2); }
+  .franja, .lista, .historia { --margen-secciones: calc((100cqw - min(78cqw, 1240px)) / 2); }
   .barra { top: 0; display: flex; align-items: center; justify-content: space-between; gap: 32px; height: 72px; }
   .menu { gap: clamp(16px, 1.9cqw, 24px); }
   .velo { background: linear-gradient(90deg, rgba(5, 5, 7, .86) 0%, rgba(5, 5, 7, .78) 34%, rgba(5, 5, 7, .12) 66%, rgba(5, 5, 7, 0) 100%); }
@@ -161,9 +171,18 @@ main {
   .entrada { grid-area: 3/1; padding: 32px 32px 0 0; }
   .hueco { grid-area: 1/2/5/3; align-self: center; width: var(--circulo); }
   .lente { clip-path: circle(calc(var(--circulo) / 2) at calc(77% - var(--margen)) 50%); }
-  .temas { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 40px; }
+  /* En fila: al pasar el cursor, la época se ensancha y las otras dos ceden sitio */
+  .historia { flex-direction: row; height: clamp(400px, 34cqw, 560px); }
+  .epoca, .epoca.galaxia { --giro: 90deg; flex: 1 1 0; min-width: 0; padding: clamp(36px, 3.4cqw, 54px) 24px clamp(32px, 3cqw, 48px) clamp(36px, 4cqw, 70px); transition: flex-grow .5s cubic-bezier(.3, .7, .2, 1); }
+  .epoca.plasma { --giro: 90deg; flex-grow: 1.15; padding-left: var(--margen-secciones); }
+  .epoca.cafe { flex-grow: 1.2; }
+  .epoca:hover, .epoca:focus-visible { flex-grow: 1.55; }
+  .epoca.plasma:hover, .epoca.plasma:focus-visible, .epoca.cafe:hover, .epoca.cafe:focus-visible { flex-grow: 1.7; }
+  .epoca canvas { width: 34cqw; }
+  .epoca.galaxia canvas { width: 56cqw; }
+  .frontera { left: 10px; top: 0; bottom: 0; text-align: center; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .epoca.plasma canvas { left: 0; right: auto; width: 64cqw; }
   .publicaciones { scroll-margin-top: 72px; }
-  .tema { padding: clamp(40px, 4cqw, 60px) 0 0; border-top: 0; }
 }
 @container (min-width: 1000px) {
   .lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -176,5 +195,5 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .mueve { animation: none; }
-  .foto .color, .tema b::after { transition: none; }
+  .foto .color, .epoca, .entrar { transition: none; }
 }

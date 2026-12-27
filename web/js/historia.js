@@ -1,0 +1,199 @@
+/* Escenas de «¿Por dónde quieres empezar?»: plasma, una galaxia y una taza de café.
+   La espiral de la galaxia y la de la leche en el café son la misma, a propósito. */
+(() => {
+  const historia = document.querySelector('.historia');
+  if (!historia) return;
+  const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+  const VUELTA = Math.PI * 2;
+  const azar = (a, b) => a + Math.random() * (b - a);
+  const normal = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+
+  // Punto de una espiral de dos brazos: t va de 0 (centro) a 1 (borde)
+  const espiral = (t, brazo, radio, desvio = 0) => {
+    const a = brazo * Math.PI + 1.1 * Math.log(1 + 14 * t) * 2.2 + desvio;
+    return [Math.cos(a) * t * radio, Math.sin(a) * t * radio];
+  };
+
+  const ESCALA = Math.min(2, window.devicePixelRatio || 1);
+
+  // Dibuja una vez en un lienzo cuadrado aparte; después solo hay que girarlo
+  const estampa = (radio, dibujar) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = Math.ceil(radio * 2 * ESCALA);
+    const g = c.getContext('2d');
+    g.scale(ESCALA, ESCALA);
+    g.translate(radio, radio);
+    dibujar(g);
+    return c;
+  };
+
+  const dibujarGalaxia = (radio) => estampa(radio, (g) => {
+    g.globalCompositeOperation = 'lighter';
+    const luz = g.createRadialGradient(0, 0, 0, 0, 0, radio * 0.55);
+    luz.addColorStop(0, 'rgba(255,226,170,.95)');
+    luz.addColorStop(0.16, 'rgba(255,190,120,.5)');
+    luz.addColorStop(0.5, 'rgba(150,120,220,.16)');
+    luz.addColorStop(1, 'rgba(90,120,255,0)');
+    g.fillStyle = luz;
+    g.fillRect(-radio, -radio, radio * 2, radio * 2);
+    for (let i = 0; i < 4200; i++) {
+      const t = Math.random() ** 0.75 * 0.95;
+      const [x, y] = espiral(t, i % 2, radio, normal() * (i % 5 ? 0.45 : 1.5));
+      const joven = Math.random() < 0.12;
+      g.fillStyle = joven ? 'rgba(255,150,180,.8)' : t < 0.25 ? 'rgba(255,224,180,.55)' : 'rgba(175,205,255,.6)';
+      g.beginPath();
+      g.arc(x, y, joven ? azar(0.8, 1.7) : azar(0.4, 1.3), 0, VUELTA);
+      g.fill();
+    }
+  });
+
+  const dibujarLeche = (radio) => estampa(radio, (g) => {
+    g.lineCap = 'round';
+    for (const [grosor, color] of [[0.17, 'rgba(240,214,176,.16)'], [0.1, 'rgba(246,226,196,.4)'], [0.045, 'rgba(255,246,230,.9)']]) {
+      g.strokeStyle = color;
+      for (const brazo of [0, 1]) {
+        for (let k = 2; k < 60; k++) {
+          const t = k / 60;
+          g.lineWidth = radio * grosor * Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 0.7 + 0.5;
+          g.beginPath();
+          g.moveTo(...espiral(t * 0.88, brazo, radio));
+          g.lineTo(...espiral((t + 1 / 60) * 0.88, brazo, radio));
+          g.stroke();
+        }
+      }
+    }
+  });
+
+  const preparar = (lienzo) => {
+    const g = lienzo.getContext('2d');
+    const w = lienzo.offsetWidth, h = lienzo.offsetHeight;
+    lienzo.width = w * ESCALA;
+    lienzo.height = h * ESCALA;
+    g.setTransform(ESCALA, 0, 0, ESCALA, 0, 0);
+    return { g, w, h };
+  };
+
+  const escenaPlasma = (epoca, lienzo) => {
+    const plasma = crearPlasma(lienzo);
+    let textos = [];
+    return {
+      medir() {
+        const base = lienzo.getBoundingClientRect();
+        textos = [...epoca.querySelectorAll('.cuando, b, .que, .entrar')].map((e) => {
+          const r = e.getBoundingClientRect();
+          return [r.left - base.left, r.top - base.top, r.width, r.height];
+        });
+        plasma.sembrar(lienzo.offsetWidth, lienzo.offsetHeight);
+      },
+      pintar: (dt) => plasma.pintar(dt, textos),
+    };
+  };
+
+  const escenaGalaxia = (epoca, lienzo) => {
+    let l, radio, imagen, estrellas = [], t = 0;
+    return {
+      medir() {
+        l = preparar(lienzo);
+        radio = Math.min(l.w * 0.28, l.h * 0.37);
+        imagen = dibujarGalaxia(radio);
+        estrellas = Array.from({ length: Math.round(l.w * l.h / 2200) }, () => [azar(0, l.w), azar(0, l.h), azar(0.5, 1.5), azar(0, VUELTA), azar(0.6, 2)]);
+      },
+      pintar(dt) {
+        t += dt;
+        const { g, w, h } = l;
+        g.clearRect(0, 0, w, h);
+        for (const [x, y, r, fase, ritmo] of estrellas) {
+          g.fillStyle = `rgba(255,255,255,${(0.45 + 0.35 * Math.sin(fase + t * ritmo)).toFixed(2)})`;
+          g.beginPath();
+          g.arc(x, y, r, 0, VUELTA);
+          g.fill();
+        }
+        g.save();
+        g.translate(w - radio * 1.02, h - radio * 0.85);
+        g.rotate(-0.45);
+        g.scale(1, 0.55);      // vista inclinada
+        g.rotate(-t * 0.14);
+        g.drawImage(imagen, -radio, -radio, radio * 2, radio * 2);
+        g.restore();
+      },
+    };
+  };
+
+  const escenaCafe = (epoca, lienzo) => {
+    let l, radio, imagen, t = 0;
+    const circulo = (g, r, color) => { g.fillStyle = color; g.beginPath(); g.arc(0, 0, r, 0, VUELTA); g.fill(); };
+    return {
+      medir() {
+        l = preparar(lienzo);
+        radio = Math.min(l.w * 0.2, l.h * 0.21);
+        imagen = dibujarLeche(radio * 0.8);
+      },
+      pintar(dt) {
+        t += dt;
+        const { g, w, h } = l;
+        g.clearRect(0, 0, w, h);
+        g.save();
+        g.translate(w - radio * 0.95, h - radio * 0.95);
+        // Plato
+        g.save();
+        g.shadowColor = 'rgba(0,0,0,.45)';
+        g.shadowBlur = 40 * ESCALA;
+        g.shadowOffsetY = 12 * ESCALA;
+        circulo(g, radio * 1.42, '#DDE6F5');
+        g.restore();
+        circulo(g, radio * 1.36, '#F4F7FC');
+        circulo(g, radio * 1.1, '#E2E9F5');
+        // Asa y taza
+        g.save();
+        g.rotate(-2.5);
+        g.strokeStyle = '#FFFFFF';
+        g.lineWidth = radio * 0.15;
+        g.beginPath();
+        g.ellipse(radio * 1.08, 0, radio * 0.24, radio * 0.2, 0, 0, VUELTA);
+        g.stroke();
+        g.restore();
+        circulo(g, radio, '#FFFFFF');
+        circulo(g, radio * 0.88, '#C9D3E4');
+        // Café con la espiral de leche
+        const cafe = g.createRadialGradient(0, 0, radio * 0.1, 0, 0, radio * 0.85);
+        cafe.addColorStop(0, '#8A5330');
+        cafe.addColorStop(0.8, '#5A2F18');
+        cafe.addColorStop(1, '#3A1C0D');
+        circulo(g, radio * 0.85, cafe);
+        g.rotate(-t * 0.35);
+        g.drawImage(imagen, -radio * 0.8, -radio * 0.8, radio * 1.6, radio * 1.6);
+        g.restore();
+      },
+    };
+  };
+
+  const crear = { plasma: escenaPlasma, galaxia: escenaGalaxia, cafe: escenaCafe };
+  const escenas = [...historia.querySelectorAll('.epoca')].map((epoca) => {
+    const tipo = Object.keys(crear).find((c) => epoca.classList.contains(c));
+    const lienzo = epoca.querySelector('canvas');
+    const escena = { ...crear[tipo](epoca, lienzo), visible: false, ritmo: 1, activa: false };
+    new IntersectionObserver((e) => { escena.visible = e[0].isIntersecting; }).observe(epoca);
+    // El lienzo no cambia de tamaño al ensancharse la época, así que esto solo salta al cambiar la ventana
+    new ResizeObserver(() => { escena.medir(); escena.pintar(0); }).observe(lienzo);
+    epoca.addEventListener('pointerenter', () => { escena.activa = true; });
+    epoca.addEventListener('pointerleave', () => { escena.activa = false; });
+    epoca.addEventListener('focus', () => { escena.activa = true; });
+    epoca.addEventListener('blur', () => { escena.activa = false; });
+    return escena;
+  });
+  document.fonts?.ready.then(() => escenas.forEach((e) => { e.medir(); e.pintar(0); }));
+
+  let anterior = 0;
+  const paso = (t) => {
+    requestAnimationFrame(paso);
+    const dt = Math.min(0.05, (t - anterior) / 1000);
+    anterior = t;
+    if (sinMovimiento.matches) return;
+    for (const e of escenas) {
+      if (!e.visible) continue;
+      e.ritmo += ((e.activa ? 2.2 : 1) - e.ritmo) * 0.06;   // al pasar el cursor, todo va más rápido
+      e.pintar(dt * e.ritmo);
+    }
+  };
+  requestAnimationFrame(paso);
+})();

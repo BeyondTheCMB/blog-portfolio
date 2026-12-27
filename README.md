@@ -10,7 +10,7 @@ Son archivos normales de HTML, CSS y JavaScript. No hay nada que instalar ni com
 | --- | --- |
 | `web/index.html` | Página principal: textos, enlaces y publicaciones |
 | `web/css/estilo.css` | Aspecto. Los colores, las letras y los márgenes están al principio |
-| `web/js/cabecera.js` | Animación del círculo de plasma |
+| `web/js/` | Animaciones: `cabecera.js` (círculo del banner), `historia.js` (tres épocas del Universo) y `plasma.js` (partículas que usan las dos) |
 | `web/img/` y `web/fuentes/` | Imágenes y tipografías |
 | `web/404.html` | Página de error |
 | `web/.htaccess` | Ajustes del servidor: error 404, caché y que Google no muestre las pruebas |

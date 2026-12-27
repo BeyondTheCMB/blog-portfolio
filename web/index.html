@@ -17,7 +17,9 @@
   <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
   <link rel="preload" href="/fuentes/unbounded.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/estilo.css">
+  <script src="/js/plasma.js" defer></script>
   <script src="/js/cabecera.js" defer></script>
+  <script src="/js/historia.js" defer></script>
 </head>
 <body>
   <div class="pagina">
@@ -157,10 +159,30 @@
 
       <section class="empezar">
         <h2 class="franja">¿Por dónde quieres empezar?</h2>
-        <div class="temas">
-          <a class="tema" href="https://beyondthecmb.com/cuantica/"><b>Cuántica</b><span>Lo más pequeño</span></a>
-          <a class="tema" href="https://beyondthecmb.com/ciencia-cotidiana/"><b>Ciencia cotidiana</b><span>Lo de todos los días</span></a>
-          <a class="tema" href="https://beyondthecmb.com/cosmos-es/"><b>Cosmos</b><span>Lo más grande</span></a>
+        <!-- Tres momentos de la historia del Universo, del principio (izquierda) a hoy (derecha) -->
+        <div class="historia">
+          <a class="epoca plasma" href="https://beyondthecmb.com/cuantica/">
+            <canvas aria-hidden="true"></canvas>
+            <span class="cuando">Al principio</span>
+            <b>Cuántica</b>
+            <span class="que">Solo había partículas sueltas. La ciencia de lo más pequeño.</span>
+            <span class="entrar">Explorar</span>
+          </a>
+          <a class="epoca galaxia" href="https://beyondthecmb.com/cosmos-es/">
+            <span class="frontera" aria-hidden="true">CMB · 380.000 años</span>
+            <canvas aria-hidden="true"></canvas>
+            <span class="cuando">Millones de años después</span>
+            <b>Cosmos</b>
+            <span class="que">Nacen estrellas y galaxias. La ciencia de lo más grande.</span>
+            <span class="entrar">Explorar</span>
+          </a>
+          <a class="epoca cafe" href="https://beyondthecmb.com/ciencia-cotidiana/">
+            <canvas aria-hidden="true"></canvas>
+            <span class="cuando">Hoy, mientras lees esto</span>
+            <b>Ciencia<br>cotidiana</b>
+            <span class="que">Te tomas un café. La ciencia de todos los días.</span>
+            <span class="entrar">Explorar</span>
+          </a>
         </div>
       </section>
     </main>

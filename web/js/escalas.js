@@ -183,7 +183,7 @@
     return {
       medir() {
         l = preparar(lienzo);
-        radio = Math.min(l.w * 0.15, l.h * 0.18);
+        radio = Math.min(l.w * 0.13, l.h * 0.18);
         imagen = dibujarLeche(radio * 0.8);
       },
       pintar(dt) {

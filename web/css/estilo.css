@@ -78,6 +78,17 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .boton:hover { text-decoration: none; }
 .boton-negro { background: var(--negro); color: var(--blanco); border: 2px solid var(--lila); }
 
+/* Indicación de scroll: una clara sobre el CMB y otra oscura dentro del círculo. En móvil no sale: la cabecera ya asoma cortada por debajo */
+.bajar { display: none; position: absolute; left: 50%; bottom: 20px; width: 24px; height: 40px; margin-left: -12px; border: 2px solid currentColor; border-radius: 12px; background: rgba(5, 5, 7, .55); }
+.lente .bajar { background: rgba(255, 255, 255, .7); }
+.bajar::before { content: ''; position: absolute; left: 50%; top: 6px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: currentColor; animation: bajar 2.2s ease-in-out infinite; }
+.bajar::after { content: ''; position: absolute; inset: -12px; }
+@keyframes bajar {
+  0% { transform: none; opacity: 0; }
+  25% { opacity: 1; }
+  75%, 100% { transform: translateY(16px); opacity: 0; }
+}
+
 .mueve { animation: deriva 14s ease-in-out infinite alternate; }
 @keyframes deriva {
   from { transform: scale(1.12) translate(-2%, -2%); }
@@ -131,10 +142,10 @@ main {
 .escala:hover { text-decoration: none; }
 .escala:focus-visible { outline-offset: -6px; }
 .escala canvas { position: absolute; z-index: -1; right: 0; bottom: 0; width: 100cqw; height: 100%; }
-.escala.cuantica { color: var(--negro); background: linear-gradient(var(--giro), #CDBDFF 0%, #B7A1FF 45%, #9B7DF5 75%, #6B45D0 100%); }
+.escala.cuantica { color: var(--negro); background: linear-gradient(var(--giro), #CDBDFF 0%, #B7A1FF 45%, #9473F2 76%, #6B45D0 100%); }
 .escala.cuantica::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--giro), transparent 78%, #6B45D0 100%); }
-.escala.cafe { background: linear-gradient(var(--giro), #6B45D0 0%, #2F56CC 42%, #143C92 100%); }
-.escala.galaxia { background: linear-gradient(var(--giro), #143C92 0%, #0C1638 24%, #0A0A18 60%); }
+.escala.cafe { background: linear-gradient(var(--giro), #6B45D0 0%, #3557D2 34%, #2850BE 64%, #11306F 100%); }
+.escala.galaxia { background: linear-gradient(var(--giro), #11306F 0%, #0C1A40 20%, #0A0A18 48%); }
 
 /* Línea de tamaños: vertical en móvil y horizontal en ordenador. Cada zona dibuja su tramo */
 .escala::before { content: ''; position: absolute; left: calc(var(--margen) + 5px); top: 0; bottom: 0; width: 2px; background: currentColor; }
@@ -165,12 +176,13 @@ main {
   .post:first-child { grid-column: span 2; }
 }
 @container (min-width: 900px) {
-  /* Las secciones van algo más estrechas que el menú y la cabecera */
-  .franja, .lista, .escalas { --margen-secciones: calc((100cqw - min(78cqw, 1240px)) / 2); }
+  /* Las publicaciones van algo más estrechas que el menú, la cabecera y las tres zonas de abajo */
+  .publicaciones { --margen-secciones: calc((100cqw - min(78cqw, 1240px)) / 2); }
   .barra { top: 0; display: flex; align-items: center; justify-content: space-between; gap: 32px; height: 72px; }
   .menu { gap: clamp(16px, 1.9cqw, 24px); }
   .velo { background: linear-gradient(90deg, rgba(5, 5, 7, .86) 0%, rgba(5, 5, 7, .78) 34%, rgba(5, 5, 7, .12) 66%, rgba(5, 5, 7, 0) 100%); }
   /* La cabecera cabe entera en la ventana (72px es la barra) y el círculo nunca es más alto que ella */
+  .bajar { display: block; }
   .cabecera { --circulo: clamp(340px, min(37.6cqw, 100svh - 128px), 760px); }
   .portada { --frase: calc(var(--circulo) * .108); grid-template-columns: minmax(0, 1fr) 46cqw; grid-template-rows: 1fr auto auto 1fr; gap: 0; min-height: clamp(440px, min(51cqw, 100svh - 72px), 840px); padding: 28px var(--margen); }
   .titular { grid-area: 2/1; font-size: 5.4cqw; }
@@ -179,15 +191,13 @@ main {
   .lente { clip-path: circle(calc(var(--circulo) / 2) at calc(77% - var(--margen)) 50%); }
   /* En fila: al pasar el cursor, la zona se ensancha y las otras dos ceden sitio */
   .escalas { flex-direction: row; height: clamp(290px, 23.5cqw, 380px); }
-  .escala { --giro: 90deg; flex: none; width: 33.334%; padding: 20px 20px 26px clamp(48px, 4cqw, 70px); transition: width .5s cubic-bezier(.3, .7, .2, 1); }
-  .escala.cuantica { padding-left: var(--margen-secciones); }
+  .escala { --giro: 90deg; flex: none; width: 33.334%; padding: 20px 20px 26px var(--margen); transition: width .5s cubic-bezier(.3, .7, .2, 1); }
   .escala .que { max-width: 8.5em; }
-  .escalas:has(.escala:is(:hover, :focus-visible)) .escala { width: 27%; }
-  .escalas:has(.escala:is(:hover, :focus-visible)) .escala:is(:hover, :focus-visible) { width: 46%; }
+  .escalas:has(.escala:is(:hover, :focus-visible)) .escala { width: 29%; }
+  .escalas:has(.escala:is(:hover, :focus-visible)) .escala:is(:hover, :focus-visible) { width: 42%; }
   .escala canvas { width: 34cqw; }
   .escala.galaxia canvas { width: 56cqw; }
   .escala::before, .escala.cuantica::before { left: 0; right: 0; top: 53px; bottom: auto; width: auto; height: 2px; }
-  .escala.cuantica::before { left: var(--margen-secciones); }
   .tamano { padding-bottom: 34px; font-size: clamp(13px, 1.27cqw, 16px); }
   .tamano::before { left: 0; top: 28px; }
   .escala.cuantica canvas { left: 0; right: auto; width: 64cqw; }
@@ -203,6 +213,6 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mueve { animation: none; }
+  .mueve, .bajar::before { animation: none; }
   .foto .color, .escala, .entrar, .tamano::before { transition: none; }
 }

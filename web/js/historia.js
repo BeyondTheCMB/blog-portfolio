@@ -1,5 +1,6 @@
 /* Escenas de «¿Por dónde quieres empezar?»: plasma, una galaxia y una taza de café.
-   La espiral de la galaxia y la de la leche en el café son la misma, a propósito. */
+   La espiral de la galaxia y la de la leche en el café son la misma, a propósito.
+   Solo se mueve la época que tiene el cursor encima; en pantallas táctiles, la que queda en el centro. */
 (() => {
   const historia = document.querySelector('.historia');
   if (!historia) return;
@@ -94,7 +95,7 @@
     return {
       medir() {
         l = preparar(lienzo);
-        radio = Math.min(l.w * 0.28, l.h * 0.37);
+        radio = Math.min(l.w * 0.28, l.h * 0.43);
         imagen = dibujarGalaxia(radio);
         estrellas = Array.from({ length: Math.round(l.w * l.h / 2200) }, () => [azar(0, l.w), azar(0, l.h), azar(0.5, 1.5), azar(0, VUELTA), azar(0.6, 2)]);
       },
@@ -109,7 +110,7 @@
           g.fill();
         }
         g.save();
-        g.translate(w - radio * 1.02, h - radio * 0.85);
+        g.translate(w - radio * 1.02, h - radio * 0.6);
         g.rotate(-0.45);
         g.scale(1, 0.55);      // vista inclinada
         g.rotate(-t * 0.14);
@@ -125,7 +126,7 @@
     return {
       medir() {
         l = preparar(lienzo);
-        radio = Math.min(l.w * 0.2, l.h * 0.21);
+        radio = Math.min(l.w * 0.2, l.h * 0.22);
         imagen = dibujarLeche(radio * 0.8);
       },
       pintar(dt) {
@@ -133,7 +134,7 @@
         const { g, w, h } = l;
         g.clearRect(0, 0, w, h);
         g.save();
-        g.translate(w - radio * 0.95, h - radio * 0.95);
+        g.translate(w - radio * 0.8, h - radio * 0.7);
         // Plato
         g.save();
         g.shadowColor = 'rgba(0,0,0,.45)';
@@ -145,7 +146,7 @@
         circulo(g, radio * 1.1, '#E2E9F5');
         // Asa y taza
         g.save();
-        g.rotate(-2.5);
+        g.rotate(-1.9);
         g.strokeStyle = '#FFFFFF';
         g.lineWidth = radio * 0.15;
         g.beginPath();
@@ -171,12 +172,14 @@
   const escenas = [...historia.querySelectorAll('.epoca')].map((epoca) => {
     const tipo = Object.keys(crear).find((c) => epoca.classList.contains(c));
     const lienzo = epoca.querySelector('canvas');
-    const escena = { ...crear[tipo](epoca, lienzo), visible: false, ritmo: 1, activa: false };
-    new IntersectionObserver((e) => { escena.visible = e[0].isIntersecting; }).observe(epoca);
+    const escena = { ...crear[tipo](epoca, lienzo), ritmo: 0, activa: false };
+    if (matchMedia('(hover: none)').matches) {
+      new IntersectionObserver((e) => { escena.activa = e[0].isIntersecting; }, { rootMargin: '-50% 0px' }).observe(epoca);
+    }
     // El lienzo no cambia de tamaño al ensancharse la época, así que esto solo salta al cambiar la ventana
     new ResizeObserver(() => { escena.medir(); escena.pintar(0); }).observe(lienzo);
-    epoca.addEventListener('pointerenter', () => { escena.activa = true; });
-    epoca.addEventListener('pointerleave', () => { escena.activa = false; });
+    epoca.addEventListener('mouseenter', () => { escena.activa = true; });
+    epoca.addEventListener('mouseleave', () => { escena.activa = false; });
     epoca.addEventListener('focus', () => { escena.activa = true; });
     epoca.addEventListener('blur', () => { escena.activa = false; });
     return escena;
@@ -190,8 +193,8 @@
     anterior = t;
     if (sinMovimiento.matches) return;
     for (const e of escenas) {
-      if (!e.visible) continue;
-      e.ritmo += ((e.activa ? 2.2 : 1) - e.ritmo) * 0.06;   // al pasar el cursor, todo va más rápido
+      e.ritmo += ((e.activa ? 1.5 : 0) - e.ritmo) * 0.06;   // arranca y se para con suavidad
+      if (e.ritmo < 0.01) continue;
       e.pintar(dt * e.ritmo);
     }
   };

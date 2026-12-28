@@ -142,6 +142,16 @@ dialog div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18p
 @media (max-width: 640px) { .datos label:has([type=url]) { grid-column: 1 / -1; } }
 @media (max-width: 760px) { .regla { display: none; } .formato { flex-wrap: nowrap; overflow-x: auto; } .formato > * { flex: none; } }
 @media (max-width: 640px) { .fila:not(.formato) { flex-wrap: wrap; } .fila .aviso { flex: 1 0 45%; } }
+/* ---- Marcas ocultas ---- */
+#marcas > * { position: absolute; z-index: 7; pointer-events: none; }
+.hueco { display: flex; align-items: center; justify-content: flex-end; background: repeating-linear-gradient(135deg, rgba(255, 138, 43, .3) 0 2px, rgba(255, 138, 43, .08) 2px 9px); outline: 1px dashed #FF8A2B; }
+.hueco button { min-height: 28px; padding: 0 10px; border: 0; background: #FF8A2B; color: var(--negro); font-size: 15px; font-weight: 600; cursor: pointer; pointer-events: auto; }
+.hueco button:is(:hover, :focus-visible) { background: var(--blanco); }
+.salto { color: #FF8A2B; white-space: nowrap; line-height: 1.2; }
+.con-marcas :is(p, h2, h3, blockquote, li)::after { content: '¶'; position: absolute; margin-left: 3px; color: #FF8A2B; font: 400 18px/1.5 var(--texto); }
+::highlight(espacios) { text-decoration: underline dotted #FF8A2B 2px; }
+::highlight(espacios-de-mas) { background: rgba(255, 138, 43, .55); }
+
 /* ---- Formas ---- */
 .formas { position: fixed; inset: auto; margin: 0; padding: 8px; border: 1px solid #4A465C; border-radius: 8px; background: #15141D; color: var(--blanco); }
 .formas:popover-open { display: grid; grid-template-columns: repeat(5, 52px); gap: 4px; }

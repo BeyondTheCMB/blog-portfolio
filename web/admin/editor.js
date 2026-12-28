@@ -84,11 +84,12 @@
 
   // Los cuadros se guardan en orden de lectura, que es como salen en el móvil
   const lugar = (c) => c.dataset.lugar.split(' ').map(Number);
-  const OPCIONES = ['capa', 'fondo', 'forma', 'ajuste', 'foco', 'imagen', 'video'];
+  const OPCIONES = ['capa', 'fondo', 'vertical', 'forma', 'ajuste', 'foco', 'imagen', 'video', 'tipo', 'hacia', 'color', 'grosor', 'trazo', 'relleno', 'opacidad', 'giro'];
   const maquetaAMarcas = (m) => {
     const cajas = [...m.children].sort((a, b) => lugar(a)[1] - lugar(b)[1] || lugar(a)[0] - lugar(b)[0]);
     return ['{maqueta}', ...cajas.map((c) => {
       const datos = [c.dataset.lugar, ...OPCIONES.filter((k) => c.dataset[k]).map((k) => `${k}: ${c.dataset[k]}`)].join('; ');
+      if (c.matches('.forma')) return `{forma: ${datos}}`;
       return c.matches('.marco') ? `{marco: ${datos}}` : `{caja: ${datos}}\n\n${aMarcas(c.firstElementChild)}`.trim();
     }), '{fin}'].join('\n\n');
   };
@@ -389,7 +390,7 @@
   /* ---- Bloques elegidos: la imagen marcada, o todos los que toca la selección ---- */
   const bloques = () => {
     if (elegida) return [elegida];
-    if (activa?.matches('.marco')) return [];
+    if (activa?.matches('.marco, .forma')) return [];
     if (!marca || !texto.contains(marca.startContainer)) return [];
     if (marca.collapsed) return [bloqueActual()].filter((n) => n && !n.matches('.maqueta'));
     return [...raizDe(marca.startContainer).children].filter((n) => marca.intersectsNode(n) && !n.matches('.maqueta'));
@@ -503,7 +504,7 @@
   for (const s of document.querySelectorAll('select[data-orden]')) {
     s.addEventListener('change', () => {
       const o = s.dataset.orden, v = s.value;
-      if (activa?.matches('.marco')) return void pulsados();
+      if (activa?.matches('.marco, .forma')) return void pulsados();
       empezar();
       if (o === 'interlineado') medir('interlineado', v);
       if (elegida) return;
@@ -532,7 +533,7 @@
     b.addEventListener('click', () => {
       const o = b.dataset.orden;
       // Con un marco elegido no hay texto al que dar formato
-      if (activa?.matches('.marco') && !['deshacer', 'rehacer', 'cuadro', 'marco', 'imagen', 'video'].includes(o)) return;
+      if (activa?.matches('.marco, .forma') && !['deshacer', 'rehacer', 'cuadro', 'marco', 'imagen', 'video'].includes(o)) return;
       empezar();
       if (ordenes[o]) return void ordenes[o]();
       volverAMarca();
@@ -743,12 +744,44 @@
     poner(c, [0, 0, 19, 11]);
     return c;
   };
+  // Formas: el dibujo se copia del menú, que lo hace dibujo() en lib/contenido.php
+  const esLinea = (c) => c.dataset.tipo === 'linea' || c.dataset.tipo === 'flecha';
+  // Dónde empieza y acaba una línea dentro de su cuadro, en tanto por ciento
+  const puntas = (c) => {
+    const [, , w, h] = lugar(c), hacia = c.dataset.hacia || 'se';
+    const x = w === 1 ? [50, 50] : hacia[1] === 'o' ? [100, 0] : [0, 100], y = h === 1 ? [50, 50] : hacia[0] === 'n' ? [100, 0] : [0, 100];
+    return [[x[0], y[0]], [x[1], y[1]]];
+  };
+  function dibujar(c) {
+    c.style.setProperty('--color', c.dataset.color);
+    c.style.setProperty('--giro', c.dataset.giro || 0);
+    if (!esLinea(c)) return;
+    const [a, b] = puntas(c), linea = c.querySelector('line:not(.toque)'), punta = c.querySelector('marker');
+    if (punta) {
+      punta.id = `punta-${Math.random().toString(36).slice(2)}`;
+      linea.setAttribute('marker-end', `url(#${punta.id})`);
+    }
+    // Encima va otra, ancha y transparente, para poder cogerla con el ratón
+    let toque = c.querySelector('.toque');
+    if (!toque) { toque = linea.cloneNode(); toque.removeAttribute('marker-end'); toque.classList.add('toque'); linea.after(toque); }
+    for (const l of [linea, toque]) ['x1', 'y1', 'x2', 'y2'].forEach((k, i) => l.setAttribute(k, `${[...a, ...b][i]}%`));
+  }
+  const TAMANO = { linea: [19, 1], flecha: [10, 1], rectangulo: [12, 7], redondeado: [12, 7], bocadillo: [12, 8] };
+  const formaDe = (tipo) => {
+    const c = document.createElement('div');
+    c.className = 'caja forma';
+    Object.assign(c.dataset, { tipo, color: '#8466ff' });
+    c.innerHTML = $(`[data-nueva=${tipo}]`).innerHTML;
+    poner(c, [0, 0, ...(TAMANO[tipo] || [8, 8])]);
+    dibujar(c);
+    return c;
+  };
   const chocan = ([x, y, w, h], [x2, y2, w2, h2]) => x < x2 + w2 && x2 < x + w && y < y2 + h2 && y2 < y + h;
   const fondoDe = (m) => Math.max(0, ...[...m.children].map((c) => lugar(c)[1] + lugar(c)[3]));
 
   // Si el texto no cabe en su cuadro, el cuadro crece y empuja lo que tiene debajo
   function crecer(c) {
-    if (c.matches('.marco') || getComputedStyle(c.parentNode).display !== 'grid') return;
+    if (c.matches('.marco, .forma') || getComputedStyle(c.parentNode).display !== 'grid') return;
     const [x, y, w, h] = lugar(c), borde = c.offsetHeight - c.clientHeight;
     const falta = Math.ceil((c.firstElementChild.offsetHeight + borde) / (c.parentNode.clientWidth / 40) - 0.03) - h;
     if (falta <= 0) return;
@@ -782,9 +815,15 @@
     if (activa && !texto.contains(activa)) activa = null;
     tiradores.hidden = sobreCaja.hidden = !activa;
     if (!activa) return;
-    const tipo = activa.matches('.marco') ? 'marco' : 'texto';
+    const recta = esLinea(activa), figura = !recta && activa.matches('.forma');
+    const suyos = [];    // qué botones del menú le tocan
+    if (activa.matches('.marco')) suyos.push('marco', activa.dataset.imagen && 'foto');
+    else if (activa.matches('.forma')) suyos.push('forma', recta ? 'trazo' : 'figura', activa.dataset.relleno && 'trazo');
+    else suyos.push('texto');
+    tiradores.dataset.de = recta ? 'linea' : figura ? 'figura' : '';
+    if (recta) puntas(activa).forEach(([px, py], i) => Object.assign(tiradores.querySelector(`[data-tira=punta${i}]`).style, { left: `${px}%`, top: `${py}%` }));
     for (const n of sobreCaja.children) {
-      if (n.dataset.de) n.hidden = !(n.dataset.de === tipo || (n.dataset.de === 'foto' && activa.dataset.imagen));
+      if (n.dataset.de) n.hidden = !suyos.includes(n.dataset.de);
       if (n.dataset.opcion) n.value = activa.dataset[n.dataset.opcion] || '';
     }
     sobreCaja.querySelector('[data-caja=foto]').textContent = activa.dataset.imagen || activa.dataset.video ? 'Cambiar' : 'Elegir imagen';
@@ -806,7 +845,7 @@
   };
   const elegirCaja = (c) => {
     elegir(null);
-    if (c.matches('.marco')) { getSelection().removeAllRanges(); document.activeElement.blur(); }
+    if (c.matches('.marco, .forma')) { getSelection().removeAllRanges(); document.activeElement.blur(); }
     activar(c);
   };
   const nuevaMaqueta = () => {
@@ -815,7 +854,7 @@
     return m;
   };
   // Añade un cuadro: a la derecha del activo si hay hueco; si no, debajo de todo
-  function nuevaCaja(c, copia) {
+  function nuevaCaja(c, copia, encima) {
     const aqui = bloqueActual();
     let m = activa?.parentNode;
     if (!m && aqui?.previousElementSibling?.matches('.maqueta') && !aqui.textContent.trim()) m = aqui.previousElementSibling;
@@ -826,17 +865,27 @@
     }
     const [, , w, h] = lugar(c);
     let sitio = [0, fondoDe(m) + (m.children.length ? 1 : 0), w, h];
-    if (activa) {
-      const [ax, ay, aw, ah] = lugar(activa), x = ax + aw + 1, ancho = Math.min(copia ? w : 40, 40 - x);
+    if (encima) {
+      const [ex, ey, ew, eh] = lugar(encima), hueco = ew > 4 ? 1 : 0;
+      sitio = [ex + hueco, ey, ew - 2 * hueco, eh];
+    }
+    else if (activa) {
+      const [ax, ay, aw, ah] = lugar(activa), x = ax + aw + 1, ancho = Math.min(copia || c.matches('.forma') ? w : 40, 40 - x);
       const lado = [x, ay, ancho, c.matches('.marco') && !copia ? Math.max(h, ah) : h];
-      if (ancho >= 8 && ![...m.children].some((o) => chocan(lado, lugar(o)))) sitio = lado;
+      if (ancho >= Math.min(8, w) && ![...m.children].some((o) => chocan(lado, lugar(o)))) sitio = lado;
     }
     poner(c, sitio);
+    if (c.matches('.forma')) dibujar(c);
+    // Lo nuevo queda delante
+    if (m.children.length) {
+      c.dataset.capa = Math.max(0, ...[...m.children].map((o) => Number(o.dataset.capa || 0))) + 1;
+      c.style.setProperty('--capa', c.dataset.capa);
+    }
     m.append(c);
     fijar(texto);
     ordenar();
     elegirCaja(c);
-    if (!c.matches('.marco')) escribirEn(c);
+    if (!c.matches('.marco, .forma')) escribirEn(c);
     cambio();
     apuntarYa();
     c.scrollIntoView({ block: 'nearest' });
@@ -872,7 +921,7 @@
     }
     ordenar();
     elegirCaja(c);
-    if (!c.matches('.marco')) escribirEn(c);
+    if (!c.matches('.marco, .forma')) escribirEn(c);
     cambio();
     apuntarYa();
     return true;
@@ -898,6 +947,7 @@
     const c = activa, m = c.parentNode, celda = m.clientWidth / 40, antes = [...m.children].map((n) => [n, lugar(n)]);
     const [x, y, w, h] = lugar(c), x0 = e.clientX, y0 = e.clientY + scrollY, foto = c.querySelector('img');
     const foco = (c.dataset.foco || '50 50').split(' ').map(Number);
+    const centro = c.getBoundingClientRect(), extremos = esLinea(c) && puntas(c);
     let movido = false;
     const mover = (ev) => {
       const px = ev.clientX - x0, py = ev.clientY + scrollY - y0;
@@ -911,11 +961,27 @@
         c.style.setProperty('--foco', `${f[0]}% ${f[1]}%`);
         return;
       }
+      if (modo === 'gira') {
+        // De 15 en 15 grados; con Mayús, de uno en uno
+        const g = Math.atan2(ev.clientY - centro.top - centro.height / 2, ev.clientX - centro.left - centro.width / 2) * 180 / Math.PI - 90;
+        const giro = (Math.round(g / (ev.shiftKey ? 1 : 15)) * (ev.shiftKey ? 1 : 15) + 720) % 360;
+        if (giro) c.dataset.giro = giro; else delete c.dataset.giro;
+        dibujar(c);
+        return;
+      }
       m.classList.add('moviendo');
       const dx = Math.round(px / celda), dy = Math.round(py / celda);
       for (const [n, l] of antes) poner(n, l);
       let de = x, a = x + w, arriba = y, abajo = y + h;
-      if (modo === 'mover') {
+      if (modo.startsWith('punta')) {
+        // El otro extremo no se mueve: el cuadro va de la casilla de uno a la del otro
+        const i = Number(modo.at(-1)), casillas = extremos.map(([ex, ey]) => [x + (ex === 100 ? w - 1 : 0), y + (ey === 100 ? h - 1 : 0)]);
+        casillas[i] = [Math.max(0, Math.min(39, casillas[i][0] + dx)), Math.max(0, casillas[i][1] + dy)];
+        const [[x1, y1], [x2, y2]] = casillas;
+        de = Math.min(x1, x2); a = Math.max(x1, x2) + 1; arriba = Math.min(y1, y2); abajo = Math.max(y1, y2) + 1;
+        const hacia = (y2 < y1 ? 'n' : 's') + (x2 < x1 ? 'o' : 'e');
+        if (hacia === 'se') delete c.dataset.hacia; else c.dataset.hacia = hacia;
+      } else if (modo === 'mover') {
         de = Math.max(0, Math.min(40 - w, x + dx));
         a = de + w;
         arriba = Math.max(0, y + dy);
@@ -927,6 +993,7 @@
         if (modo.includes('s')) abajo = Math.max(arriba + 1, y + h + dy);
       }
       poner(c, [de, arriba, a - de, abajo - arriba]);
+      if (extremos) dibujar(c);
       crecer(c);
       colocar();
       pintarRegla();
@@ -954,7 +1021,7 @@
     const c = e.target.closest('.caja');
     if (!c || e.target.closest('.dentro')) return;
     e.preventDefault();
-    if (!c.matches('.marco')) return;
+    if (!c.matches('.marco, .forma')) return;
     elegirCaja(c);
     if (e.pointerType !== 'touch') arrastrar(e, encuadrando ? 'foto' : 'mover');
   });
@@ -963,14 +1030,28 @@
     const c = e.target.closest('.caja');
     if (!c || e.target.closest('.dentro')) return;
     e.preventDefault();
-    if (!c.matches('.marco')) escribirEn(c);
+    if (!c.matches('.marco, .forma')) escribirEn(c);
   });
   texto.addEventListener('dblclick', (e) => {
+    // Doble clic en una figura: se escribe encima
+    if (e.target.closest('.forma') && !esLinea(activa)) {
+      const c = cajaDe();
+      c.dataset.vertical = 'centro';
+      c.querySelector('.dentro').innerHTML = '<p data-alinear="centro"><br></p>';
+      return void nuevaCaja(c, false, activa);
+    }
     if (!e.target.closest('.marco')) return;
     if (activa.dataset.imagen) encuadrar(!encuadrando);
     else if (!activa.dataset.video) accionesCaja.foto();
   });
   tiradores.addEventListener('pointerdown', (e) => arrastrar(e, e.target.dataset.tira));
+  tiradores.addEventListener('dblclick', (e) => {
+    if (e.target.dataset.tira !== 'gira') return;
+    delete activa.dataset.giro;
+    dibujar(activa);
+    cambio();
+    apuntarYa();
+  });
   tiradores.addEventListener('mousedown', (e) => e.preventDefault());
 
   const empujar = (dx, dy) => {
@@ -1008,12 +1089,28 @@
     cambio();
     apuntarYa();
   };
-  sobreCaja.addEventListener('mousedown', (e) => { if (!e.target.closest('select')) e.preventDefault(); });
+  sobreCaja.addEventListener('mousedown', (e) => { if (!e.target.closest('select, input')) e.preventDefault(); });
   sobreCaja.addEventListener('pointerdown', (e) => { if (e.target.dataset.caja === 'mover') { encuadrar(false); arrastrar(e, 'mover'); } });
   sobreCaja.addEventListener('click', (e) => accionesCaja[e.target.dataset.caja]?.());
+  sobreCaja.addEventListener('input', (e) => { if (e.target.type === 'color') activa.style.setProperty('--color', e.target.value); });
+  const formas = $('#formas');
+  formas.addEventListener('mousedown', (e) => e.preventDefault());
+  $('#abrir-formas').addEventListener('mousedown', (e) => e.preventDefault());
+  formas.addEventListener('beforetoggle', () => {
+    const r = $('#abrir-formas').getBoundingClientRect();
+    Object.assign(formas.style, { top: `${r.bottom + 6}px`, left: `${Math.max(8, Math.min(r.left, innerWidth - 310))}px` });
+  });
+  formas.addEventListener('click', (e) => {
+    const tipo = e.target.closest('button')?.dataset.nueva;
+    if (!tipo) return;
+    empezar();
+    formas.hidePopover();
+    nuevaCaja(formaDe(tipo));
+  });
   sobreCaja.addEventListener('change', (e) => {
     const k = e.target.dataset.opcion;
     if (e.target.value) activa.dataset[k] = e.target.value; else delete activa.dataset[k];
+    if (activa.matches('.forma')) dibujar(activa);
     encuadrar(false);
     cambio();
     apuntarYa();
@@ -1025,7 +1122,7 @@
       return void irA(/y/i.test(e.key) || e.shiftKey ? 1 : -1);
     }
     const enMover = document.activeElement.dataset.caja === 'mover';
-    if (!activa || !(enMover || (activa.matches('.marco') && document.activeElement === document.body))) return;
+    if (!activa || !(enMover || (activa.matches('.marco, .forma') && document.activeElement === document.body))) return;
     const flecha = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     const k = e.key.toLowerCase();
     if (flecha) { e.preventDefault(); empujar(...flecha); }
@@ -1096,6 +1193,7 @@
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); guardar(estado); }
   });
+  texto.querySelectorAll('.forma').forEach(dibujar);
   apuntarYa();
   pintarRegla();
   addEventListener('beforeunload', (e) => { if (cambios) e.preventDefault(); });

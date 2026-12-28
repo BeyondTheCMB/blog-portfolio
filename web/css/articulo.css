@@ -76,6 +76,9 @@
 .caja[data-fondo=claro] { --fondo: #CDBDFF; color: var(--negro); }
 .caja[data-fondo=claro] a { text-decoration-color: currentColor; }
 .caja[data-fondo=linea] { border: 2px solid var(--lila); }
+/* Dónde queda el texto si sobra alto */
+.caja[data-vertical] { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
+.caja[data-vertical=abajo] { align-content: end; }
 .dentro { overflow-wrap: break-word; }
 .marco { overflow: hidden; aspect-ratio: var(--w) / var(--h); }
 .marco > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--foco, 50% 50%); }
@@ -83,6 +86,21 @@
 .marco[data-forma=redonda] { border-radius: 1em; }
 .marco[data-forma=circulo] { border-radius: 50%; }
 .marco > .video { position: absolute; inset: 0; aspect-ratio: auto; }
+/* Formas. En el móvil solo se quedan las líneas horizontales, que sirven para separar */
+.forma { --grosor: 5px; opacity: var(--opacidad, 1); }
+@container (max-width: 759.9px) {
+  .forma[data-tipo=linea] { min-height: 1em; }
+  .forma:not([data-tipo=linea][data-lugar$=' 1']) { display: none; }
+}
+.forma[data-grosor=fino] { --grosor: 2px; }
+.forma[data-grosor=grueso] { --grosor: 12px; }
+.forma[data-opacidad=media] { --opacidad: .6; }
+.forma[data-opacidad=baja] { --opacidad: .25; }
+.forma svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--color); fill: currentColor; transform: rotate(calc(var(--giro, 0) * 1deg)); }
+.forma line, .forma[data-relleno=no] svg > * { fill: none; stroke: currentColor; stroke-width: var(--grosor); vector-effect: non-scaling-stroke; }
+.forma[data-trazo=rayas] svg > * { stroke-dasharray: calc(var(--grosor) * 3) calc(var(--grosor) * 2); }
+.forma[data-trazo=puntos] svg > * { stroke-dasharray: 0 calc(var(--grosor) * 2.2); stroke-linecap: round; }
+.forma marker path { stroke-dasharray: none; stroke-linecap: butt; }
 @container (min-width: 760px) {
   .maqueta { display: grid; grid-template-columns: repeat(40, minmax(0, 1fr)); grid-auto-rows: minmax(calc((100cqw - 2 * var(--margen)) / 40), auto); }
   .caja { grid-column: calc(var(--x) + 1) / span var(--w); grid-row: calc(var(--y) + 1) / span var(--h); z-index: var(--capa, 0); aspect-ratio: auto; }

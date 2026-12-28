@@ -42,7 +42,7 @@ button, input, select, textarea { font: inherit; }
 .formato sub { top: .5em; }
 .formato select { height: 34px; margin-right: 4px; padding: 0 4px; border: 1px solid #4A465C; border-radius: 6px; background: #15141D; color: var(--blanco); font-size: 15px; color-scheme: dark; cursor: pointer; }
 .formato [data-orden=estilo] { width: 104px; }
-.formato [data-orden=letra] { width: 122px; }
+.formato [data-orden=letra] { width: 116px; }
 .formato [data-orden=tamano] { width: 96px; }
 .formato [data-orden=interlineado] { width: 74px; margin-left: 4px; }
 .sep { width: 1px; height: 22px; margin: 0 2px; background: #3A3748; }
@@ -142,5 +142,26 @@ dialog div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18p
 @media (max-width: 640px) { .datos label:has([type=url]) { grid-column: 1 / -1; } }
 @media (max-width: 760px) { .regla { display: none; } .formato { flex-wrap: nowrap; overflow-x: auto; } .formato > * { flex: none; } }
 @media (max-width: 640px) { .fila:not(.formato) { flex-wrap: wrap; } .fila .aviso { flex: 1 0 45%; } }
+/* ---- Formas ---- */
+.formas { position: fixed; inset: auto; margin: 0; padding: 8px; border: 1px solid #4A465C; border-radius: 8px; background: #15141D; color: var(--blanco); }
+.formas:popover-open { display: grid; grid-template-columns: repeat(5, 52px); gap: 4px; }
+.formas button { height: 52px; padding: 14px; border: 0; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.formas button:is(:hover, :focus-visible) { background: var(--lila-oscuro); }
+.formas svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
+.formas rect[rx] { rx: 6px; }
+.formas line { stroke: currentColor; stroke-width: 3; }
+.maqueta .forma { outline-color: transparent; }
+/* Una línea inclinada se coge por la línea, no por el cuadro que la contiene */
+.forma { pointer-events: none; user-select: none; }
+.forma svg > * { pointer-events: all; cursor: move; }
+.forma .toque { stroke: transparent; stroke-width: 24px; stroke-dasharray: none; }
+.tiradores :is([data-tira^=punta], [data-tira=gira]) { display: none; }
+.tiradores[data-de=figura] [data-tira=gira] { display: block; top: calc(100% + 34px); left: 50%; cursor: grab; }
+[data-tira=gira]::before, [data-tira^=punta]::before { border-radius: 50%; }
+.tiradores[data-de=linea] { border-color: transparent; }
+.tiradores[data-de=linea] i { display: none; }
+.tiradores[data-de=linea] [data-tira^=punta] { display: block; cursor: move; }
+#sobre-caja input[type=color] { width: 44px; height: 40px; padding: 3px; border: 1px solid #4A465C; border-radius: 6px; background: #15141D; cursor: pointer; }
+
 /* En una pantalla estrecha los cuadros van en columna y no se colocan */
 @media (max-width: 760px) { .tiradores, #sobre-caja .mover { display: none; } #sobre-caja { flex-wrap: wrap; max-width: calc(100vw - 24px); } }

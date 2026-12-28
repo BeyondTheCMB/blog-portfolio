@@ -256,7 +256,9 @@
       marca.selectNodeContents(texto.lastElementChild);
       marca.collapse(true);
     }
-    const s = getSelection();
+    const s = getSelection(), ya = s.rangeCount && s.getRangeAt(0);
+    // Si la selección ya está en su sitio no se toca: se perdería la negrita recién pulsada
+    if (ya && ['startContainer', 'startOffset', 'endContainer', 'endOffset'].every((k) => ya[k] === marca[k])) return;
     s.removeAllRanges();
     s.addRange(marca);
   };
@@ -458,9 +460,18 @@
       if (elegida) return;
       volverAMarca();
       if (o === 'estilo') estilo(v);
-      if (o === 'letra') document.execCommand('fontName', false, v);
+      if (marca.collapsed && (o === 'letra' || o === 'tamano')) {
+        // Sin nada seleccionado, vale para lo que se escriba a partir de aquí: se entra en un <font> con un carácter invisible
+        const f = document.createElement('font');
+        if (o === 'letra') f.face = v; else f.size = v;
+        f.append('\u200B');
+        marca.insertNode(f);
+        marca = document.createRange();
+        marca.setStart(f.firstChild, 1);
+        volverAMarca();
+      } else if (o === 'letra') document.execCommand('fontName', false, v);
       // El navegador se salta el tamaño «mediano»: se marca con el 7, que no se usa, y se cambia por el elegido
-      if (o === 'tamano') { tamano = v; document.execCommand('fontSize', false, 7); ajustarTamano(); }
+      else if (o === 'tamano') { tamano = v; document.execCommand('fontSize', false, 7); ajustarTamano(); }
       ordenar();
       guardarMarca();
       apuntar();

@@ -3,7 +3,7 @@
    En reposo se mueven muy despacio, y a velocidad normal la zona que tiene el cursor encima
    (en pantallas táctiles, la que queda en el centro).
    Las páginas de artículo usan la misma escena de fondo en su cabecera (clase «escena»), siempre en reposo;
-   en Cosmos salen solo las estrellas, porque el vídeo taparía la galaxia. */
+   ahí no salen ni la galaxia ni la taza, porque las taparía la imagen del artículo. */
 (() => {
   const zonas = [...document.querySelectorAll('.escala, .escena')];
   if (!zonas.length) return;
@@ -81,7 +81,7 @@
   // Rectángulos [x, y, ancho, alto] de los textos, para no pintar partículas encima
   const medirTextos = (zona, lienzo) => {
     const base = lienzo.getBoundingClientRect();
-    return [...zona.querySelectorAll('.tamano, b, .que, .entrar')].map((e) => {
+    return [...zona.querySelectorAll('.tamano, b, .que, .entrar, .presentacion > *')].map((e) => {
       const r = e.getBoundingClientRect();
       return [r.left - base.left, r.top - base.top, r.width, r.height];
     });
@@ -193,6 +193,7 @@
         t += dt;
         const { g, w, h } = l;
         g.clearRect(0, 0, w, h);
+        if (zona.classList.contains('escena')) return;
         g.save();
         g.translate(w - radio * 1.7, h - radio * 0.8);   // entera por los lados: a la derecha sigue Cosmos
         // Plato

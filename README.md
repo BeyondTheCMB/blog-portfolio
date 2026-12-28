@@ -2,20 +2,61 @@
 
 La web nueva de [beyondthecmb.com](https://beyondthecmb.com/): blog de divulgación científica y portfolio.
 
-Son archivos normales de HTML, CSS y JavaScript. No hay nada que instalar ni compilar: Hostinger copia la carpeta `web/` tal cual.
+Son archivos normales de HTML, CSS, JavaScript y un poco de PHP. No hay nada que instalar ni compilar: Hostinger copia la carpeta `web/` tal cual.
 
 ## Qué hay en cada sitio
 
 | Dónde | Qué es |
 | --- | --- |
 | `web/index.html` | Página principal: textos, enlaces y publicaciones |
-| `web/de-que-esta-hecho-…/index.html` | Artículo del bizcocho. Cada artículo es una carpeta con el nombre de su dirección |
+| `web/articulos/` | Los artículos: un archivo de texto por cada uno |
+| `web/articulo.php` | Plantilla que da diseño a todos los artículos |
+| `web/partes/` | Barra y pie de los artículos. La portada tiene su propia copia en `index.html` |
+| `web/piezas/` | Dibujos hechos a medida para un artículo |
 | `web/css/estilo.css` | Aspecto. Los colores, las letras y los márgenes están al principio |
 | `web/css/articulo.css` | Aspecto de las páginas de artículo |
 | `web/js/` | Animaciones: `cabecera.js` (círculo del banner), `plasma.js` (sus partículas) y `escalas.js` (ondas, taza y galaxia). `articulo.js` carga el vídeo y abre el bizcocho |
 | `web/img/` y `web/fuentes/` | Imágenes y tipografías |
 | `web/404.html` | Página de error |
 | `web/.htaccess` | Ajustes del servidor: error 404, caché y que Google no muestre las pruebas |
+
+## Escribir un artículo
+
+1. En GitHub, entra en `web/articulos/`, abre `plantilla.md` y copia todo su contenido.
+2. Crea ahí un archivo nuevo. Su nombre será la dirección: `mi-articulo.md` se verá en `/mi-articulo/`. Usa solo minúsculas sin tildes, números y guiones.
+3. Pega la plantilla, cambia los datos de arriba y escribe el texto debajo. Quita la línea `oculto: sí` cuando quieras que salga en «Sigue explorando».
+4. Sube las imágenes a `web/img/`, mejor horizontales (16:9), y pon su nombre en el artículo.
+5. Guarda con «Commit changes» en la rama de pruebas. Hostinger actualiza la web solo.
+
+Datos de arriba:
+
+| Dato | Qué es |
+| --- | --- |
+| `título` y `subtítulo` | El subtítulo puede quedar vacío |
+| `entradilla` | Una o dos frases junto a la imagen |
+| `descripción corta` | La frase de la tarjeta en «Sigue explorando» |
+| `tipo` | Vídeo, Artículo, Experimentos… |
+| `sección` | Cuántica, Ciencia cotidiana o Cosmos: decide el color de la cabecera |
+| `fecha` | Año-mes-día: `2026-12-28` |
+| `imagen` | Nombre del archivo en `web/img/` |
+| `vídeo` | Dirección de YouTube. Si está vacío, sale solo la imagen |
+| `oculto` | `sí` para que no salga en «Sigue explorando» ni en Google. Quien tenga la dirección puede verlo |
+
+Para el texto:
+
+| Escribes | Sale |
+| --- | --- |
+| `## Título` y `### Título` | Título de sección y título más pequeño |
+| `**negrita**`, `*cursiva*` | **negrita**, *cursiva* |
+| `[texto](https://...)` | Un enlace |
+| `![pie de foto](foto.jpg)` | Imagen centrada |
+| `![pie de foto](foto.jpg){derecha}` | Imagen a un lado, también `{izquierda}` |
+| `- punto` o `1. punto` | Lista |
+| `> frase` | Frase destacada |
+| Una dirección de YouTube sola en una línea | El vídeo |
+| `[pieza: receta-universo]` | Un dibujo a medida de `web/piezas/` |
+
+Los archivos que solo tienen los datos de arriba son artículos que siguen en WordPress: salen en «Sigue explorando» y enlazan allí. Al añadirles el texto pasan a verse aquí.
 
 ## Pruebas y producción
 
@@ -42,13 +83,13 @@ Las pruebas y la producción son dos webs distintas dentro de Hostinger, para qu
 
 ## Ver la web en tu ordenador
 
-Con Python instalado, desde la carpeta del repositorio:
+Con PHP instalado, desde la carpeta del repositorio:
 
 ```
-python3 -m http.server 8000 --directory web
+php -S localhost:8000 -t web
 ```
 
-Y abre http://localhost:8000.
+La portada está en http://localhost:8000 y los artículos en http://localhost:8000/articulo.php?a=NOMBRE.
 
 ## De momento
 

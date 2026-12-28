@@ -14,7 +14,7 @@
 <?php foreach ($articulos as $a): $fuera = $a['texto'] === '' && !$a['borrador'] ?>
     <li>
       <a class="abrir" href="/admin/?accion=editar&amp;a=<?= $a['nombre'] ?>">
-        <span class="mini"><?php if ($a['imagen'] !== ''): ?><img src="<?= limpio(imagen($a['imagen'])) ?>" alt="" loading="lazy"><?php endif ?></span>
+        <span class="mini"><?php if ($a['imagen'] !== ''): ?><img class="<?= borde($a) ?>" src="<?= limpio(imagen($a['imagen'])) ?>" alt="" loading="lazy"><?php endif ?></span>
         <span><b><?= limpio($a['titulo'] ?: 'Sin título') ?></b>
         <small><?= limpio(implode(' · ', array_filter([$a['tipo'], $a['seccion'], fecha($a['fecha'])]))) ?></small></span>
       </a>

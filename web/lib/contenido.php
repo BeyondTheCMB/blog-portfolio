@@ -162,18 +162,45 @@ function frase(string $t): string {
   return preg_replace_callback('/\x03(\d+)\x04/', fn($m) => limpio(chr($m[1])), $t);
 }
 
-/* Una maqueta: cuadros de texto y marcos de imagen colocados en una rejilla de 40 columnas.
-   Cada uno empieza con {caja: x y ancho alto; …} o {marco: x y ancho alto; imagen: foto.jpg; …}, medidos en casillas */
+// Formas para maquetar: las que son polígonos, con sus puntos en un cuadrado de 100 × 100
+const POLIGONOS = [
+  'triangulo' => '50,0 100,100 0,100',
+  'rombo' => '50,0 100,50 50,100 0,50',
+  'hexagono' => '25,0 75,0 100,50 75,100 25,100 0,50',
+  'estrella' => '50,0 61.8,38.2 100,38.2 69.1,61.8 80.9,100 50,76.4 19.1,100 30.9,61.8 0,38.2 38.2,38.2',
+  'bocadillo' => '0,0 100,0 100,76 42,76 20,100 24,76 0,76',
+];
+const FORMAS = ['linea' => 'Línea', 'flecha' => 'Flecha', 'rectangulo' => 'Rectángulo', 'redondeado' => 'Rectángulo redondeado', 'circulo' => 'Círculo',
+  'triangulo' => 'Triángulo', 'rombo' => 'Rombo', 'hexagono' => 'Hexágono', 'estrella' => 'Estrella', 'bocadillo' => 'Bocadillo'];
+
+/* Dibujo de una forma. Las líneas van de esquina a esquina de su cuadro, o rectas si solo ocupa una fila o una columna.
+   El editor copia estos dibujos y recoloca las líneas con la misma regla (dibujar() en admin/editor.js) */
+function dibujo(string $tipo, int $w = 2, int $h = 1, string $hacia = 'se'): string {
+  static $n = 0;
+  if (isset(POLIGONOS[$tipo])) return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="' . POLIGONOS[$tipo] . '"/></svg>';
+  if ($tipo === 'circulo') return '<svg aria-hidden="true"><ellipse cx="50%" cy="50%" rx="50%" ry="50%"/></svg>';
+  if ($tipo !== 'linea' && $tipo !== 'flecha') return '<svg aria-hidden="true"><rect width="100%" height="100%"' . ($tipo === 'redondeado' ? ' rx="18"' : '') . '/></svg>';
+  $x = $w === 1 ? [50, 50] : ($hacia[1] === 'o' ? [100, 0] : [0, 100]);
+  $y = $h === 1 ? [50, 50] : ($hacia[0] === 'n' ? [100, 0] : [0, 100]);
+  $linea = "<line x1=\"$x[0]%\" y1=\"$y[0]%\" x2=\"$x[1]%\" y2=\"$y[1]%\"";
+  if ($tipo === 'linea') return "<svg aria-hidden=\"true\">$linea/></svg>";
+  $id = 'punta-' . ++$n;
+  return "<svg aria-hidden=\"true\"><marker id=\"$id\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto\" overflow=\"visible\"><path d=\"M1 1 9 5 1 9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></marker>$linea marker-end=\"url(#$id)\"/></svg>";
+}
+
+/* Una maqueta: cuadros de texto, formas y marcos de imagen colocados en una rejilla de 40 columnas.
+   Cada uno empieza con {caja: x y ancho alto; …}, {marco: x y ancho alto; imagen: foto.jpg; …} o
+   {forma: x y ancho alto; tipo: circulo; …}, medidos en casillas */
 function maqueta(string $t): string {
   $html = '';
-  $trozos = preg_split('/^\{(caja|marco): *([^{}]+)\}[ \t]*$/mu', $t, -1, PREG_SPLIT_DELIM_CAPTURE);
+  $trozos = preg_split('/^\{(caja|marco|forma): *([^{}]+)\}[ \t]*$/mu', $t, -1, PREG_SPLIT_DELIM_CAPTURE);
   for ($i = 1; $i < count($trozos); $i += 3) {
     [$tipo, $datos, $dentro] = array_slice($trozos, $i, 3);
     $partes = explode(';', $datos);
     if (!preg_match('/^(\d{1,2}) (\d{1,3}) (\d{1,2}) (\d{1,3})$/D', trim(array_shift($partes)), $m)) $m = [0, 0, 0, 40, 6];
     [$x, $y, $w, $h] = array_map('intval', array_slice($m, 1));
-    $x = min($x, 38);
-    $w = max(2, min($w, 40 - $x));
+    $x = min($x, 39);
+    $w = max(1, min($w, 40 - $x));
     $h = max(1, $h);
     $o = [];
     foreach ($partes as $par) {
@@ -190,8 +217,24 @@ function maqueta(string $t): string {
       $atributos .= " data-foco=\"$o[foco]\"";
       $estilo .= "--foco:$f[1]% $f[2]%;";
     }
-    foreach (['fondo' => FONDOS, 'forma' => ['redonda', 'circulo'], 'ajuste' => ['entera']] as $que => $valores) {
+    foreach (['fondo' => FONDOS, 'vertical' => ['centro', 'abajo'], 'forma' => ['redonda', 'circulo'], 'ajuste' => ['entera']] as $que => $valores) {
       if (in_array($o[$que] ?? '', $valores, true)) $atributos .= " data-$que=\"$o[$que]\"";
+    }
+    if ($tipo === 'forma') {
+      $que = isset(FORMAS[$o['tipo'] ?? '']) ? $o['tipo'] : 'rectangulo';
+      $hacia = in_array($o['hacia'] ?? '', ['so', 'ne', 'no'], true) ? $o['hacia'] : 'se';
+      $color = preg_match('/^#[0-9a-f]{6}$/D', $o['color'] ?? '') ? $o['color'] : '#8466ff';
+      $atributos .= " data-tipo=\"$que\" data-color=\"$color\"" . ($hacia === 'se' ? '' : " data-hacia=\"$hacia\"");
+      $estilo .= "--color:$color;";
+      if (preg_match('/^\d{1,3}$/D', $o['giro'] ?? '')) {
+        $atributos .= " data-giro=\"$o[giro]\"";
+        $estilo .= "--giro:$o[giro];";
+      }
+      foreach (['grosor' => ['fino', 'grueso'], 'trazo' => ['rayas', 'puntos'], 'relleno' => ['no'], 'opacidad' => ['media', 'baja']] as $k => $valores) {
+        if (in_array($o[$k] ?? '', $valores, true)) $atributos .= " data-$k=\"$o[$k]\"";
+      }
+      $html .= "<div class=\"caja forma\"$atributos style=\"$estilo\">" . dibujo($que, $w, $h, $hacia) . "</div>\n";
+      continue;
     }
     if ($tipo === 'caja') {
       $html .= "<div class=\"caja\"$atributos style=\"$estilo\"><div class=\"dentro\">" . texto($dentro) . "</div></div>\n";

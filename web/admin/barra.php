@@ -2,6 +2,8 @@
       <div class="fila">
         <a class="volver" href="/admin/">← Artículos</a>
         <span class="aviso" id="aviso" role="status"></span>
+        <button type="button" id="quitar-huecos" hidden></button>
+        <button type="button" id="ver-marcas" aria-pressed="false" title="Ver marcas ocultas: párrafos, espacios y huecos" aria-label="Ver marcas ocultas">¶</button>
         <button type="button" id="abrir-datos" aria-expanded="false" aria-controls="datos">Datos</button>
         <button type="button" id="guardar"></button>
         <button type="button" class="principal" id="publicar"></button>
@@ -70,6 +72,7 @@
       <button type="button" data-lado="izquierda">Izquierda</button><button type="button" data-lado="centro">Centro</button><button type="button" data-lado="derecha">Derecha</button><button type="button" data-lado="">Quitar</button>
     </div>
     <div class="guias" id="guias" hidden></div>
+    <div id="marcas"></div>
     <!-- Lo que sale alrededor del cuadro o marco elegido -->
     <div class="tiradores" id="tiradores" hidden>
 <?php foreach (['no', 'n', 'ne', 'e', 'se', 's', 'so', 'o'] as $l): ?>

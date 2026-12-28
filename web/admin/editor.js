@@ -14,7 +14,7 @@
     $('#guardar').textContent = estado === 'borrador' ? 'Guardar borrador' : 'Pasar a borrador';
     $('#publicar').textContent = estado === 'borrador' ? 'Publicar' : 'Guardar cambios';
   };
-  const cambio = () => { cambios = true; if (activa) crecer(activa); colocar(); pintarRegla(); if (!guardando) avisar('Hay cambios sin guardar'); };
+  const cambio = () => { cambios = true; if (activa) crecer(activa); colocar(); pintarRegla(); repasar(); if (!guardando) avisar('Hay cambios sin guardar'); };
   rotulos();
 
   /* ---- De la página al texto con marcas ---- */
@@ -560,6 +560,8 @@
       const r = document.createRange();
       if (n) r.selectNodeContents(n);
       if (n && atras) r.setEnd(s.anchorNode, s.anchorOffset); else if (n) r.setStart(s.anchorNode, s.anchorOffset);
+      // Una línea vacía junto a una maqueta, una imagen o un vídeo se quita ella, no lo de al lado
+      if (vecino?.matches('.maqueta, figure, [data-bloque]') && estaVacio(n)) { e.preventDefault(); return void quitarLinea(n); }
       if (vecino?.matches('.maqueta') && !r.toString()) return void e.preventDefault();
     }
     if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') { e.preventDefault(); irA(e.inputType === 'historyUndo' ? -1 : 1); }
@@ -708,7 +710,7 @@
     pulsados();
   };
   document.addEventListener('click', (e) => {
-    if ([sobreFoto, editor, sobreCaja, tiradores, archivo, $('#pedir')].some((n) => n.contains(e.target)) || !e.target.isConnected) return;
+    if ([sobreFoto, editor, sobreCaja, tiradores, capaMarcas, archivo, $('#pedir')].some((n) => n.contains(e.target)) || !e.target.isConnected) return;
     if (!e.target.closest('.caja')) activar(null);
     elegir(texto.contains(e.target) && !e.target.closest('figcaption') ? e.target.closest('figure, [data-bloque]') : null);
   });
@@ -780,11 +782,15 @@
   const fondoDe = (m) => Math.max(0, ...[...m.children].map((c) => lugar(c)[1] + lugar(c)[3]));
 
   // Si el texto no cabe en su cuadro, el cuadro crece y empuja lo que tiene debajo
-  function crecer(c) {
+  // Cuando se borra texto vuelve a encoger, hasta el alto que tenía antes de crecer (o del todo, con minimo = 1)
+  const altos = new WeakMap();
+  function crecer(c, minimo) {
     if (c.matches('.marco, .forma') || getComputedStyle(c.parentNode).display !== 'grid') return;
     const [x, y, w, h] = lugar(c), borde = c.offsetHeight - c.clientHeight;
-    const falta = Math.ceil((c.firstElementChild.offsetHeight + borde) / (c.parentNode.clientWidth / 40) - 0.03) - h;
-    if (falta <= 0) return;
+    if (minimo || !altos.has(c)) altos.set(c, minimo || h);
+    const justo = Math.ceil((c.firstElementChild.offsetHeight + borde) / (c.parentNode.clientWidth / 40) - 0.03);
+    const falta = Math.max(altos.get(c), justo) - h;
+    if (!falta) return;
     const bajan = [c], resto = [...c.parentNode.children].filter((o) => o !== c);
     for (const p of bajan) {
       const [px, py, pw, ph] = lugar(p);
@@ -793,8 +799,12 @@
         if (!bajan.includes(o) && oy >= py + ph && ox < px + pw && px < ox + ow) bajan.push(o);
       }
     }
-    for (const o of bajan.slice(1)) { const [ox, oy, ow, oh] = lugar(o); poner(o, [ox, oy + falta, ow, oh]); }
     poner(c, [x, y, w, h + falta]);
+    const movidos = bajan.slice(1).map((o) => { const [ox, oy, ow, oh] = lugar(o); return [o, [ox, oy + falta, ow, oh]]; });
+    // Al encoger, lo de debajo sube solo si no va a chocar con otra cosa
+    const quietos = resto.filter((o) => !bajan.includes(o));
+    if (falta < 0 && movidos.some(([o, l]) => quietos.some((q) => chocan(l, lugar(q)) && !chocan(lugar(o), lugar(q))))) return;
+    for (const [o, l] of movidos) poner(o, l);
   }
 
   const activar = (c) => {
@@ -994,6 +1004,7 @@
       }
       poner(c, [de, arriba, a - de, abajo - arriba]);
       if (extremos) dibujar(c);
+      altos.delete(c);    // el alto que se deja a mano es el que cuenta
       crecer(c);
       colocar();
       pintarRegla();
@@ -1129,6 +1140,145 @@
     else if (!enMover && (k === 'delete' || k === 'backspace')) { e.preventDefault(); accionesCaja.quitar(); }
     else if (k === 'escape') activar(null);
   });
+
+  /* ---- Marcas ocultas (¶): enseña los finales de párrafo, los espacios y los huecos, con un botón para quitar cada hueco ---- */
+  const capaMarcas = $('#marcas'), verMarcas = $('#ver-marcas'), quitarTodos = $('#quitar-huecos');
+  const LINEAS = 'p, h2, h3, blockquote, li';
+  function estaVacio(n) {
+    return !!n?.matches(LINEAS) && !n.textContent.replace(/[\s\u200B]/g, '') && !n.querySelector('img');
+  }
+  // Quita una línea vacía y deja el cursor en la de al lado
+  function quitarLinea(n) {
+    const sigue = n.nextElementSibling, antes = n.previousElementSibling, lista = n.matches('li') && n.parentNode;
+    if (!sigue && n.parentNode === texto && !antes?.matches(LINEAS)) return;    // la última, para poder seguir escribiendo
+    n.remove();
+    if (lista && !lista.children.length) lista.remove();
+    ordenar();
+    const a = [sigue, antes].find((v) => v?.isConnected && v.matches(LINEAS));
+    marca = null;
+    if (a) {
+      marca = document.createRange();
+      marca.selectNodeContents(a);
+      marca.collapse(a === sigue);
+      volverAMarca();
+    }
+    cambio();
+    apuntarYa();
+  }
+  const buscarHuecos = () => {
+    const lista = [];
+    for (const n of texto.querySelectorAll(LINEAS)) {
+      // La última línea del artículo siempre está, y la de un cuadro vacío es la del cuadro
+      const ultima = n.parentNode === texto && !n.nextElementSibling && !n.previousElementSibling?.matches(LINEAS);
+      const sola = n.parentNode.matches('.dentro') && n.parentNode.children.length === 1;
+      if (estaVacio(n) && !ultima && !sola) lista.push({ que: 'Línea vacía', caja: n.getBoundingClientRect(), quitar: () => quitarLinea(n) });
+    }
+    for (const m of texto.querySelectorAll('.maqueta')) {
+      if (getComputedStyle(m).display !== 'grid') continue;
+      const cajas = [...m.children], r = m.getBoundingClientRect(), celda = r.width / 40;
+      for (const c of cajas) {
+        const dentro = c.querySelector('.dentro');
+        if (!dentro || c.dataset.fondo) continue;
+        const rc = c.getBoundingClientRect(), sobra = rc.bottom - dentro.getBoundingClientRect().bottom;
+        const debajo = cajas.some((o) => o !== c && chocan(lugar(o), lugar(c)));
+        if (!dentro.textContent.trim() && !dentro.querySelector('img')) {
+          lista.push({ que: 'Cuadro vacío', caja: rc, quitar() { c.remove(); if (!m.children.length) m.remove(); if (activa === c) activar(null); ordenar(); } });
+        } else if (sobra > celda * 2 && !c.dataset.vertical && !debajo) {
+          lista.push({ que: 'Cuadro más alto que su texto', caja: new DOMRect(rc.left, rc.bottom - sobra, rc.width, sobra), quitar: () => crecer(c, 1) });
+        }
+      }
+      // Filas en las que no hay nada: arriba del todo, o más de una seguida entre cuadros
+      let y = 0;
+      for (const [, cy, , ch] of cajas.map(lugar).sort((a, b) => a[1] - b[1])) {
+        const deja = y ? 1 : 0, hueco = cy - y - deja, desde = y;
+        if (hueco > 0) {
+          const arriba = Math.max(r.top, ...cajas.filter((c) => lugar(c)[1] < cy).map((c) => c.getBoundingClientRect().bottom));
+          const abajo = Math.min(...cajas.filter((c) => lugar(c)[1] >= cy).map((c) => c.getBoundingClientRect().top));
+          lista.push({ que: 'Filas vacías', caja: new DOMRect(r.left, arriba, r.width, abajo - arriba), quitar() {
+            for (const c of m.children) { const [x, v, w, h] = lugar(c); if (v > desde) poner(c, [x, v - hueco, w, h]); }
+          } });
+        }
+        y = Math.max(y, cy + ch);
+      }
+    }
+    return lista;
+  };
+  let turno = 0;
+  function repasar() {
+    if (verMarcas.getAttribute('aria-pressed') !== 'true') return;
+    cancelAnimationFrame(turno);
+    turno = requestAnimationFrame(pintarMarcas);
+  }
+  function pintarMarcas() {
+    const ver = verMarcas.getAttribute('aria-pressed') === 'true';
+    texto.classList.toggle('con-marcas', ver);
+    capaMarcas.replaceChildren();
+    CSS.highlights?.delete('espacios');
+    CSS.highlights?.delete('espacios-de-mas');
+    const huecos = ver ? buscarHuecos() : [];
+    quitarTodos.hidden = !ver;
+    quitarTodos.disabled = !huecos.length;
+    quitarTodos.textContent = huecos.length ? `Quitar huecos (${huecos.length})` : 'No hay huecos';
+    if (!ver) return;
+    const base = capaMarcas.offsetParent?.getBoundingClientRect() || { left: -scrollX, top: -scrollY };
+    const colocado = (n, r) => { Object.assign(n.style, { left: `${r.left - base.left}px`, top: `${r.top - base.top}px`, width: `${r.width}px`, height: `${r.height}px` }); capaMarcas.append(n); };
+    for (const h of huecos) {
+      const n = document.createElement('div'), b = document.createElement('button');
+      n.className = 'hueco';
+      b.type = 'button';
+      b.textContent = `${h.que} ✕`;
+      b.title = 'Quitar este hueco';
+      b.addEventListener('click', () => { if (espera) apuntarYa(); h.quitar(); cambio(); apuntarYa(); });
+      n.append(b);
+      colocado(n, h.caja);
+    }
+    // Saltos de línea dentro de un párrafo (Mayús + Intro)
+    for (const br of texto.querySelectorAll('br')) {
+      const p = br.closest(LINEAS);
+      if (!p || estaVacio(p) || !br.previousSibling) continue;
+      const r = document.createRange();
+      r.selectNodeContents(p);
+      r.setEndBefore(br);
+      const u = [...r.getClientRects()].at(-1), n = document.createElement('span');
+      if (!u) continue;
+      n.className = 'salto';
+      n.textContent = '↵';
+      colocado(n, new DOMRect(u.right + 3, u.top, 0, u.height));
+    }
+    // Espacios: un punto debajo de cada uno, y marcados los repetidos
+    if (!window.Highlight) return;
+    const uno = [], mas = [], hojas = document.createTreeWalker(texto, NodeFilter.SHOW_TEXT);
+    while (hojas.nextNode()) {
+      const t = hojas.currentNode;
+      if (!t.parentElement.closest(`${LINEAS}, figcaption`) || t.parentElement.closest('[data-bloque]')) continue;
+      for (const s of t.data.matchAll(/[ \u00A0]+/g)) {
+        const r = document.createRange();
+        r.setStart(t, s.index);
+        r.setEnd(t, s.index + s[0].length);
+        (s[0].length > 1 ? mas : uno).push(r);
+      }
+    }
+    CSS.highlights.set('espacios', new Highlight(...uno));
+    CSS.highlights.set('espacios-de-mas', new Highlight(...mas));
+  }
+  for (const b of [verMarcas, quitarTodos, capaMarcas]) b.addEventListener('mousedown', (e) => e.preventDefault());
+  verMarcas.addEventListener('click', () => {
+    verMarcas.setAttribute('aria-pressed', verMarcas.getAttribute('aria-pressed') !== 'true');
+    pintarMarcas();
+  });
+  quitarTodos.addEventListener('click', () => {
+    if (espera) apuntarYa();
+    // Al quitar uno puede aparecer otro (un cuadro vacío deja filas vacías)
+    const previo = paso;
+    for (let i = 0, h; i < 500 && (h = buscarHuecos()[0]); i++) h.quitar();
+    // Todo cuenta como un solo paso al deshacer
+    historia.length = previo + 1;
+    paso = previo;
+    cambio();
+    apuntarYa();
+    pintarMarcas();
+  });
+  new ResizeObserver(repasar).observe(texto);
 
   /* ---- Datos ---- */
   $('#abrir-datos').addEventListener('click', (e) => {

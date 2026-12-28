@@ -18,9 +18,6 @@ DirectoryIndex index.php index.html
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^([a-z0-9-]+)/$ /articulo.php?a=$1 [L]
 </IfModule>
-<FilesMatch "\.md$">
-  Require all denied
-</FilesMatch>
 
 <IfModule mod_headers.c>
   # Pruebas (dev.beyondthecmb.com): que Google no la muestre

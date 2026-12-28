@@ -178,6 +178,8 @@ main {
 @container (min-width: 900px) {
   /* Las dos secciones comparten margen, algo mayor que el del menú y la cabecera */
   .publicaciones, .empezar { --margen-secciones: 7cqw; }
+  /* El mosaico va centrado y es más estrecho que los títulos */
+  .lista { padding-inline: calc((100cqw - min(74cqw, 1240px)) / 2); }
   .barra { top: 0; display: flex; align-items: center; justify-content: space-between; gap: 32px; height: 72px; }
   .menu { gap: clamp(16px, 1.9cqw, 24px); }
   .velo { background: linear-gradient(90deg, rgba(5, 5, 7, .86) 0%, rgba(5, 5, 7, .78) 34%, rgba(5, 5, 7, .12) 66%, rgba(5, 5, 7, 0) 100%); }
@@ -202,7 +204,7 @@ main {
 }
 @container (min-width: 1000px) {
   .lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .lista { gap: 36px 3.4cqw; }
+  .lista { gap: 36px clamp(28px, 2.8cqw, 44px); }
   .post:first-child { grid-row: span 2; }
   .post h3 { font-size: 19px; }
   .post .resumen { font-size: 16px; }

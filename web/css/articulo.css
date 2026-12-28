@@ -103,7 +103,9 @@
 .forma marker path { stroke-dasharray: none; stroke-linecap: butt; }
 @container (min-width: 760px) {
   .maqueta { display: grid; grid-template-columns: repeat(40, minmax(0, 1fr)); grid-auto-rows: minmax(calc((100cqw - 2 * var(--margen)) / 40), auto); }
-  .caja { grid-column: calc(var(--x) + 1) / span var(--w); grid-row: calc(var(--y) + 1) / span var(--h); z-index: var(--capa, 0); aspect-ratio: auto; }
+  .caja { grid-column: calc(var(--x) + 1) / span var(--w); grid-row: calc(var(--y) + 1) / span var(--h); z-index: var(--capa, 0); }
+  /* Si el texto de al lado hace crecer las filas, el marco no se estira: la foto se ve siempre con el mismo recorte */
+  .marco { align-self: start; }
   .caja + .caja { margin-top: 0; }
 }
 

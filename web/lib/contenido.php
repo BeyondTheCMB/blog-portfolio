@@ -155,7 +155,7 @@ function frase(string $t): string {
   $t = preg_replace_callback('/\\\\([!-\/:-@\[-`{-~])/', fn($m) => "\x03" . ord($m[1]) . "\x04", $t);
   $t = limpio($t);
   $enlaces = [];
-  $t = preg_replace_callback('~\[([^\]]+)\]\(((?:https?://|mailto:|/|#)[^\s)]*)\)~', function ($m) use (&$enlaces) {
+  $t = preg_replace_callback('~\[((?:[^\[\]]|\[[^\[\]]+\]\{[^{}]+\})+)\]\(((?:https?://|mailto:|/|#)[^\s)]*)\)~', function ($m) use (&$enlaces) {
     $enlaces[] = '<a href="' . $m[2] . '">';
     return "\x01" . (count($enlaces) - 1) . "\x02$m[1]</a>";
   }, $t);

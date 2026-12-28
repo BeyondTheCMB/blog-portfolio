@@ -87,6 +87,12 @@
   const OPCIONES = ['capa', 'fondo', 'vertical', 'forma', 'ajuste', 'foco', 'imagen', 'video', 'tipo', 'hacia', 'color', 'grosor', 'trazo', 'relleno', 'opacidad', 'giro'];
   const maquetaAMarcas = (m) => {
     const cajas = [...m.children].sort((a, b) => lugar(a)[1] - lugar(b)[1] || lugar(a)[0] - lugar(b)[0]);
+    // Un texto pegado justo debajo de una imagen es su pie: va detrás de ella
+    for (const marco of cajas.filter((c) => c.matches('.marco'))) {
+      const [x, y, w, h] = lugar(marco);
+      const i = cajas.findIndex((c) => { const l = lugar(c); return !c.matches('.marco, .forma') && !c.dataset.fondo && l[0] === x && l[2] === w && l[1] === y + h && l[3] <= 4; });
+      if (i > -1) cajas.splice(cajas.indexOf(marco) + (cajas.indexOf(marco) < i ? 1 : 0), 0, ...cajas.splice(i, 1));
+    }
     return ['{maqueta}', ...cajas.map((c) => {
       const datos = [c.dataset.lugar, ...OPCIONES.filter((k) => c.dataset[k]).map((k) => `${k}: ${c.dataset[k]}`)].join('; ');
       if (c.matches('.forma')) return `{forma: ${datos}}`;

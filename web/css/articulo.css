@@ -37,6 +37,30 @@
 .texto figcaption { margin-top: 10px; font-size: 16px; line-height: 1.5; color: var(--gris); }
 .texto > .centro { clear: both; width: min(100%, 130svh, 1100px); margin-block: 2em; margin-inline: auto; }
 
+/* Formato que se pone desde el editor */
+@font-face { font-family: Literata; src: url(../fuentes/literata.woff2) format('woff2'); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: Literata; src: url(../fuentes/literata-cursiva.woff2) format('woff2'); font-weight: 200 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url(../fuentes/jetbrains-mono.woff2) format('woff2'); font-weight: 100 800; font-display: swap; size-adjust: 92%; }
+@font-face { font-family: Caveat; src: url(../fuentes/caveat.woff2) format('woff2'); font-weight: 400 700; font-display: swap; size-adjust: 128%; }
+.letra-instrument { font-family: var(--texto); }
+.letra-unbounded { font-family: var(--titulares); letter-spacing: -.04em; }
+.letra-literata { font-family: Literata, Georgia, serif; }
+.letra-jetbrains { font-family: 'JetBrains Mono', monospace; }
+.letra-caveat { font-family: Caveat, cursive; }
+.texto :is(.letra-instrument, .letra-literata, .letra-jetbrains, .letra-caveat) { letter-spacing: normal; }
+.tam-pequeno { font-size: .8em; }
+.tam-grande { font-size: 1.3em; }
+.tam-enorme { font-size: 1.8em; line-height: 1.25; }
+.texto :is(sup, sub) { font-size: .7em; line-height: 0; }
+.texto > [data-interlineado] { line-height: var(--inter); }
+.texto > [data-alinear=centro] { text-align: center; }
+.texto > [data-alinear=derecha] { text-align: right; }
+.texto > [data-alinear=justificado] { text-align: justify; hyphens: auto; }
+/* En el móvil no hay sitio para recortar el ancho: todo va de lado a lado */
+@container (min-width: 640px) {
+  .texto > [data-ancho] { width: calc((var(--a) - var(--de)) * 1%); margin-left: calc(var(--de) * 1%); margin-right: 0; }
+}
+
 /* ---- Pieza «receta-universo»: el bizcocho es una sola imagen repetida tres veces, y cada copia enseña su trozo ---- */
 .texto > .pieza { clear: both; }
 .bizcocho { position: relative; height: clamp(130px, 23cqw, 420px); margin: 0 1.6cqw; }
@@ -71,6 +95,9 @@
   /* Imagen a un lado: el texto la rodea */
   .texto > .derecha { float: right; width: 42%; margin: .4em 0 1.2em 3.4cqw; }
   .texto > .izquierda { float: left; width: 42%; margin: .4em 3.4cqw 1.2em 0; }
+  .texto > :is(.derecha, .izquierda)[data-ancho] { width: calc((var(--a) - var(--de)) * 1%); }
+  .texto > .derecha[data-ancho] { margin-left: 3.4cqw; }
+  .texto > .izquierda[data-ancho] { margin-left: 0; margin-right: 3.4cqw; }
   .ingredientes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 }
 @container (min-width: 1000px) {

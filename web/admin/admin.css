@@ -32,7 +32,30 @@ button, input, select, textarea { font: inherit; }
 .fila { display: flex; align-items: center; gap: 8px; padding: 8px var(--margen); }
 .volver { flex: none; font-weight: 600; }
 .fila .aviso { flex: 1; min-width: 0; padding-left: 12px; line-height: 1.3; }
-.formato { overflow-x: auto; padding-top: 0; }
+.formato { flex-wrap: wrap; gap: 4px 2px; padding-top: 0; }
+.fila.formato button { display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 34px; padding: 0; border-color: transparent; background: none; font-size: 17px; line-height: 1; }
+.fila.formato button:hover { background: #2A2738; }
+.fila.formato button[aria-pressed=true] { background: var(--lila-oscuro); }
+.formato svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.formato :is(sup, sub) { position: relative; font-size: .65em; line-height: 1; }
+.formato sup { top: -.5em; }
+.formato sub { top: .5em; }
+.formato select { height: 34px; margin-right: 4px; padding: 0 4px; border: 1px solid #4A465C; border-radius: 6px; background: #15141D; color: var(--blanco); font-size: 15px; color-scheme: dark; cursor: pointer; }
+.formato [data-orden=estilo] { width: 124px; }
+.formato [data-orden=letra] { width: 128px; }
+.formato [data-orden=tamano] { width: 102px; }
+.formato [data-orden=interlineado] { width: 74px; margin-left: 4px; }
+.sep { width: 1px; height: 22px; margin: 0 3px; background: #3A3748; }
+
+/* ---- Regla: mide lo mismo que la columna de texto ---- */
+.regla { position: relative; height: 24px; margin: 0 var(--margen); border-top: 1px solid #2A2833; background: repeating-linear-gradient(90deg, #5A5670 0 1px, transparent 1px 5%) 0 100% / 100% 6px no-repeat, repeating-linear-gradient(90deg, #8F8AA8 0 1px, transparent 1px 25%) 0 100% / 100% 11px no-repeat; touch-action: none; }
+.regla[data-quieta] { opacity: .4; }
+.tramo { position: absolute; bottom: 0; height: 13px; background: rgba(132, 102, 255, .38); }
+.tope { position: absolute; bottom: -1px; width: 28px; height: 25px; margin-left: -14px; padding: 0; border: 0; background: none; cursor: ew-resize; touch-action: none; }
+.tope::before { content: ''; position: absolute; left: 8px; bottom: 0; width: 12px; height: 18px; background: var(--lila-claro); clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%); }
+.tope:is(:hover, :focus-visible)::before { background: var(--blanco); }
+.guias { position: fixed; bottom: 0; z-index: 8; border: 1px dashed var(--lila-claro); border-width: 0 1px; pointer-events: none; }
+
 :is(.fila, .sobre-foto, dialog, .video) button { flex: none; min-height: 40px; padding: 0 14px; border: 1px solid #4A465C; border-radius: 6px; background: #15141D; color: var(--blanco); cursor: pointer; }
 :is(.fila, .sobre-foto, dialog, .video) button:hover { background: #2A2738; }
 :is(.fila, .sobre-foto) button[aria-pressed=true] { background: var(--lila-oscuro); border-color: var(--lila); }
@@ -52,6 +75,35 @@ button, input, select, textarea { font: inherit; }
 #portada .boton { pointer-events: none; }
 .texto[contenteditable] { min-height: 60vh; outline: none; caret-color: var(--lila-claro); }
 .texto.vacio > p:first-child::before { content: 'Empieza a escribir aquí…'; float: left; height: 0; opacity: .55; pointer-events: none; }
+/* Mientras se edita, la letra y el tamaño van en <font>, que es lo que maneja el navegador */
+.texto font[face=instrument] { font-family: var(--texto); letter-spacing: normal; }
+.texto font[face=unbounded] { font-family: var(--titulares); letter-spacing: -.04em; }
+.texto font[face=literata] { font-family: Literata, Georgia, serif; letter-spacing: normal; }
+.texto font[face=jetbrains] { font-family: 'JetBrains Mono', monospace; letter-spacing: normal; }
+.texto font[face=caveat] { font-family: Caveat, cursive; letter-spacing: normal; }
+.texto font[face=normal] { font-family: inherit; }
+.texto :is(h2, h3) font[face=normal] { font-family: var(--titulares); }
+.texto font[size] { font-size: 1em; }
+.texto font[size='2'] { font-size: .8em; }
+.texto font[size='5'] { font-size: 1.3em; }
+.texto font[size='6'] { font-size: 1.8em; line-height: 1.25; }
+/* Uno dentro de otro: cuenta el de dentro */
+.texto font[size='2'] font[size='2'] { font-size: 1.0em; }
+.texto font[size='2'] font[size='3'] { font-size: 1.25em; }
+.texto font[size='2'] font[size='5'] { font-size: 1.625em; }
+.texto font[size='2'] font[size='6'] { font-size: 2.25em; }
+.texto font[size='3'] font[size='2'] { font-size: 0.8em; }
+.texto font[size='3'] font[size='3'] { font-size: 1.0em; }
+.texto font[size='3'] font[size='5'] { font-size: 1.3em; }
+.texto font[size='3'] font[size='6'] { font-size: 1.8em; }
+.texto font[size='5'] font[size='2'] { font-size: 0.615em; }
+.texto font[size='5'] font[size='3'] { font-size: 0.769em; }
+.texto font[size='5'] font[size='5'] { font-size: 1.0em; }
+.texto font[size='5'] font[size='6'] { font-size: 1.385em; }
+.texto font[size='6'] font[size='2'] { font-size: 0.444em; }
+.texto font[size='6'] font[size='3'] { font-size: 0.556em; }
+.texto font[size='6'] font[size='5'] { font-size: 0.722em; }
+.texto font[size='6'] font[size='6'] { font-size: 1.0em; }
 .texto :is(figure, [data-bloque]) { cursor: pointer; }
 .texto .elegida { outline: 3px solid var(--lila); outline-offset: 4px; }
 .texto [data-bloque] > * { pointer-events: none; }
@@ -64,4 +116,5 @@ dialog::backdrop { background: rgba(0, 0, 0, .6); }
 dialog label { display: grid; gap: 8px; font-weight: 600; }
 dialog div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 @media (max-width: 640px) { .datos label:has([type=url]) { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .regla { display: none; } .formato { flex-wrap: nowrap; overflow-x: auto; } .formato > * { flex: none; } }
 @media (max-width: 640px) { .fila:not(.formato) { flex-wrap: wrap; } .fila .aviso { flex: 1 0 45%; } }

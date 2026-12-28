@@ -109,6 +109,40 @@ function video(string $codigo, string $imagen, string $titulo): string {
     . '<img src="' . limpio($imagen) . '" alt=""><span class="boton">Ver el vídeo</span></a>';
 }
 
+// Formato de unas palabras: [así]{literata, grande}
+const LETRAS = ['instrument', 'unbounded', 'literata', 'jetbrains', 'caveat'];
+const TAMANOS = ['pequeño', 'grande', 'enorme'];
+const MARCAS = ['subrayado' => 'u', 'arriba' => 'sup', 'abajo' => 'sub'];
+
+function con_formato(string $texto, string $formato): string {
+  $clases = [];
+  foreach (preg_split('/\s*,\s*/', trim($formato)) as $f) {
+    if (in_array($f, LETRAS, true)) $clases[] = "letra-$f";
+    elseif (in_array($f, TAMANOS, true)) $clases[] = 'tam-' . str_replace('ñ', 'n', $f);
+    elseif (isset(MARCAS[$f])) $texto = '<' . MARCAS[$f] . ">$texto</" . MARCAS[$f] . '>';
+  }
+  return $clases ? '<span class="' . implode(' ', $clases) . "\">$texto</span>" : $texto;
+}
+
+/* Formato de un bloque entero: {ancho: 10-80; interlineado: 1.5; alinear: centro} en la línea de antes.
+   El ancho dice dónde empieza y dónde acaba, en tanto por ciento. Devuelve los atributos de HTML */
+function medidas(string $t): string {
+  $datos = $estilo = '';
+  foreach (explode(';', $t) as $par) {
+    [$que, $valor] = array_map('trim', array_pad(explode(':', $par, 2), 2, ''));
+    if ($que === 'ancho' && preg_match('/^(\d{1,2}(?:\.5)?)-(\d{1,3}(?:\.5)?)$/D', $valor, $m) && $m[2] <= 100 && $m[2] - $m[1] >= 10) {
+      $datos .= " data-ancho=\"$valor\"";
+      $estilo .= "--de:$m[1];--a:$m[2];";
+    } elseif ($que === 'interlineado' && preg_match('/^[1-3](\.\d{1,2})?$/D', $valor)) {
+      $datos .= " data-interlineado=\"$valor\"";
+      $estilo .= "--inter:$valor;";
+    } elseif ($que === 'alinear' && in_array($valor, ['centro', 'derecha', 'justificado'], true)) {
+      $datos .= " data-alinear=\"$valor\"";
+    }
+  }
+  return $datos . ($estilo ? " style=\"$estilo\"" : '');
+}
+
 /* Negritas, cursivas y enlaces dentro de un párrafo */
 function frase(string $t): string {
   // Una barra invertida delante de un signo lo deja tal cual: \* es un asterisco
@@ -119,6 +153,7 @@ function frase(string $t): string {
     $enlaces[] = '<a href="' . $m[2] . '">';
     return "\x01" . (count($enlaces) - 1) . "\x02$m[1]</a>";
   }, $t);
+  $t = preg_replace_callback('/\[([^\[\]]+)\]\{([\p{L}, ]+)\}/u', fn($m) => con_formato($m[1], $m[2]), $t);
   $t = preg_replace('/\*\*(?=\S)(.+?)(?<=\S)\*\*(?!\*)/su', '<strong>$1</strong>', $t);
   $t = preg_replace('/\*(?=\S)(.+?)(?<=\S)\*/su', '<em>$1</em>', $t);
   $t = preg_replace_callback('/\x01(\d+)\x02/', fn($m) => $enlaces[$m[1]], $t);
@@ -128,32 +163,39 @@ function frase(string $t): string {
 /* Convierte el texto del artículo en HTML, bloque a bloque */
 function texto(string $t): string {
   // Títulos, imágenes, vídeos, piezas y listas cuentan como bloque aunque no se deje una línea en blanco
-  $t = preg_replace('~^(#{2,3} .+|!\[.*\]\(.+\)(?:\{\w+\})?|https?://\S+|\[pieza:.*\])[ \t]*$~mu', "\n$1\n", $t);
+  $t = preg_replace('~^(#{2,3} .+|!\[.*\]\(.+\)(?:\{\w+\})?|https?://\S+|\[pieza:.*\]|\{[^{}]+\})[ \t]*$~mu', "\n$1\n", $t);
   $t = preg_replace('/^(?!- |\d+\. |\s)(.+)\n(?=- |\d+\. )/mu', "$1\n\n", $t);
-  $html = '';
+  $html = $medidas = '';
   foreach (preg_split('/\n\s*\n/', trim($t)) as $b) {
     $b = trim($b);
     if ($b === '') continue;
+    if (preg_match('/^\{([^{}]+)\}$/', $b, $m)) {    // vale para el bloque que viene después
+      $medidas = medidas($m[1]);
+      continue;
+    }
+    $e = '';
     if (preg_match('/^(##|###) (.+)$/u', $b, $m)) {
       $n = strlen($m[1]);
-      $html .= "<h$n>" . frase($m[2]) . "</h$n>\n";
+      $e = "<h$n>" . frase($m[2]) . "</h$n>\n";
     } elseif (preg_match('/^!\[(.*)\]\((\S+)\)(?:\{(derecha|izquierda)\})?$/u', $b, $m)) {
       $pie = $m[1] === '' ? '' : '<figcaption>' . frase($m[1]) . '</figcaption>';
-      $html .= '<figure class="' . ($m[3] ?? 'centro') . '" data-imagen="' . limpio($m[2]) . '"><img src="' . limpio(imagen($m[2])) . '" alt="" loading="lazy">' . "$pie</figure>\n";
+      $e = '<figure class="' . ($m[3] ?? 'centro') . '" data-imagen="' . limpio($m[2]) . '"><img src="' . limpio(imagen($m[2])) . '" alt="" loading="lazy">' . "$pie</figure>\n";
     } elseif (preg_match('~^https?://\S+$~', $b) && ($v = codigo_youtube($b))) {
-      $html .= '<div class="centro" data-bloque="' . limpio($b) . '">' . video($v, "https://i.ytimg.com/vi/$v/hqdefault.jpg", 'Vídeo de YouTube') . "</div>\n";
+      $e = '<div class="centro" data-bloque="' . limpio($b) . '">' . video($v, "https://i.ytimg.com/vi/$v/hqdefault.jpg", 'Vídeo de YouTube') . "</div>\n";
     } elseif (preg_match('/^\[pieza: *([a-z0-9-]+)\]$/', $b, $m)) {
       $pieza = dirname(__DIR__) . "/piezas/$m[1].html";
-      if (is_file($pieza)) $html .= '<div class="pieza" data-bloque="' . limpio($b) . '">' . file_get_contents($pieza) . "</div>\n";
+      if (is_file($pieza)) $e = '<div class="pieza" data-bloque="' . limpio($b) . '">' . file_get_contents($pieza) . "</div>\n";
     } elseif (preg_match('/^(- |\d+\. )/', $b)) {
       $tipo = $b[0] === '-' ? 'ul' : 'ol';
       $puntos = preg_split('/^(?:- |\d+\. )/m', $b, -1, PREG_SPLIT_NO_EMPTY);
-      $html .= "<$tipo>" . implode('', array_map(fn($p) => '<li>' . frase(trim($p)) . '</li>', $puntos)) . "</$tipo>\n";
+      $e = "<$tipo>" . implode('', array_map(fn($p) => '<li>' . frase(trim($p)) . '</li>', $puntos)) . "</$tipo>\n";
     } elseif ($b[0] === '>') {
-      $html .= '<blockquote>' . nl2br(frase(preg_replace('/^> ?/m', '', $b))) . "</blockquote>\n";
+      $e = '<blockquote>' . nl2br(frase(preg_replace('/^> ?/m', '', $b))) . "</blockquote>\n";
     } else {
-      $html .= '<p>' . nl2br(frase($b)) . "</p>\n";
+      $e = '<p>' . nl2br(frase($b)) . "</p>\n";
     }
+    $html .= $medidas === '' ? $e : preg_replace('/^<\w+/', '$0' . $medidas, $e);
+    $medidas = '';
   }
   return $html;
 }

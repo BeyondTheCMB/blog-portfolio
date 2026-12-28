@@ -7,16 +7,39 @@
         <button type="button" class="principal" id="publicar"></button>
       </div>
       <div class="fila formato" role="toolbar" aria-label="Formato del texto">
-        <button type="button" data-orden="h2">Título</button>
-        <button type="button" data-orden="h3">Subtítulo</button>
-        <button type="button" data-orden="bold" title="Ctrl+B"><b>Negrita</b></button>
-        <button type="button" data-orden="italic" title="Ctrl+I"><i>Cursiva</i></button>
-        <button type="button" data-orden="enlace">Enlace</button>
-        <button type="button" data-orden="insertUnorderedList">Lista</button>
-        <button type="button" data-orden="insertOrderedList">Lista 1, 2, 3</button>
-        <button type="button" data-orden="blockquote">Cita</button>
-        <button type="button" data-orden="imagen">Imagen</button>
-        <button type="button" data-orden="video">Vídeo</button>
+        <button type="button" data-orden="deshacer" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5 3.5 8.5 7 12"/><path d="M4 8.5h7.5a4 4 0 0 1 0 8H8"/></svg></button>
+        <button type="button" data-orden="rehacer" title="Rehacer (Ctrl+Y)" aria-label="Rehacer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 5 3.5 3.5L13 12"/><path d="M16 8.5H8.5a4 4 0 0 0 0 8H12"/></svg></button>
+        <i class="sep"></i>
+        <select data-orden="estilo" title="Estilo" aria-label="Estilo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option><option value="blockquote">Cita</option></select>
+        <select data-orden="letra" title="Fuente" aria-label="Fuente"><option value="normal">Fuente normal</option><option value="instrument">Instrument Sans</option><option value="unbounded">Unbounded</option><option value="literata">Literata</option><option value="jetbrains">JetBrains Mono</option><option value="caveat">Caveat</option></select>
+        <select data-orden="tamano" title="Tamaño" aria-label="Tamaño"><option value="2">Pequeño</option><option value="3">Mediano</option><option value="5">Grande</option><option value="6">Muy grande</option></select>
+        <i class="sep"></i>
+        <button type="button" data-orden="bold" title="Negrita (Ctrl+B)" aria-label="Negrita"><b>N</b></button>
+        <button type="button" data-orden="italic" title="Cursiva (Ctrl+I)" aria-label="Cursiva"><i>K</i></button>
+        <button type="button" data-orden="underline" title="Subrayado (Ctrl+U)" aria-label="Subrayado"><u>S</u></button>
+        <button type="button" data-orden="superscript" title="Superíndice" aria-label="Superíndice">x<sup>2</sup></button>
+        <button type="button" data-orden="subscript" title="Subíndice" aria-label="Subíndice">x<sub>2</sub></button>
+        <i class="sep"></i>
+        <button type="button" data-orden="alinear-izquierda" title="Alinear a la izquierda" aria-label="Alinear a la izquierda"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14M3 8.2h9M3 11.8h14M3 15.5h9"/></svg></button>
+        <button type="button" data-orden="alinear-centro" title="Centrar" aria-label="Centrar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14M5.5 8.2h9M3 11.8h14M5.5 15.5h9"/></svg></button>
+        <button type="button" data-orden="alinear-derecha" title="Alinear a la derecha" aria-label="Alinear a la derecha"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14M8 8.2h9M3 11.8h14M8 15.5h9"/></svg></button>
+        <button type="button" data-orden="alinear-justificado" title="Justificar" aria-label="Justificar"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14M3 8.2h14M3 11.8h14M3 15.5h14"/></svg></button>
+        <select data-orden="interlineado" title="Interlineado" aria-label="Interlineado"><option value="1.15">↕ 1,15</option><option value="1.4">↕ 1,4</option><option value="">↕ 1,7</option><option value="2">↕ 2</option><option value="2.5">↕ 2,5</option></select>
+        <i class="sep"></i>
+        <button type="button" data-orden="insertUnorderedList" title="Lista de puntos" aria-label="Lista de puntos"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5h9M8 10h9M8 15h9"/><path d="M3.8 5h.01M3.8 10h.01M3.8 15h.01" stroke-width="3"/></svg></button>
+        <button type="button" data-orden="insertOrderedList" title="Lista numerada" aria-label="Lista numerada"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 5h8M9 10h8M9 15h8"/><path d="M3 3.8 4.3 3v4.5M3 12.6c.3-1 2.4-1 2.3.3C5.2 14 3 15 3 16.5h2.5" stroke-width="1.3"/></svg></button>
+        <i class="sep"></i>
+        <button type="button" data-orden="enlace" title="Enlace" aria-label="Enlace"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 0 0 4.3 0l2.7-2.7a3 3 0 0 0-4.3-4.3l-1 1"/><path d="M11.5 8.5a3 3 0 0 0-4.3 0l-2.7 2.7a3 3 0 0 0 4.3 4.3l1-1"/></svg></button>
+        <button type="button" data-orden="imagen" title="Imagen" aria-label="Imagen"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><circle cx="7" cy="8.3" r="1.3"/><path d="m3 14.5 4.2-3.7 2.8 2.4 3-3 4.3 4"/></svg></button>
+        <button type="button" data-orden="video" title="Vídeo de YouTube" aria-label="Vídeo de YouTube"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M8.5 7.5v5l4-2.5z" fill="currentColor"/></svg></button>
+        <i class="sep"></i>
+        <button type="button" data-orden="limpiar" title="Quitar formato" aria-label="Quitar formato"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4.5h11M10.5 4.5 8.5 15.5"/><path d="m12.5 11.5 4.5 4.5M17 11.5 12.5 16"/></svg></button>
+      </div>
+      <!-- De dónde a dónde va el párrafo o la imagen en la que está el cursor -->
+      <div class="regla" id="regla">
+        <div class="tramo"></div>
+        <button type="button" class="tope" data-lado="de" role="slider" aria-label="Dónde empieza el párrafo" aria-valuemin="0" aria-valuemax="100"></button>
+        <button type="button" class="tope" data-lado="a" role="slider" aria-label="Dónde acaba el párrafo" aria-valuemin="0" aria-valuemax="100"></button>
       </div>
       <div class="datos" id="datos" hidden>
         <label>Sección
@@ -37,4 +60,5 @@
     <div class="sobre-foto" id="sobre-foto" hidden>
       <button type="button" data-lado="izquierda">Izquierda</button><button type="button" data-lado="centro">Centro</button><button type="button" data-lado="derecha">Derecha</button><button type="button" data-lado="">Quitar</button>
     </div>
+    <div class="guias" id="guias" hidden></div>
     <dialog id="pedir"><form method="dialog"><label><span></span><input type="url" required placeholder="https://"></label><div><button value="no" formnovalidate>Cancelar</button><button class="principal" value="si">Añadir</button></div></form></dialog>

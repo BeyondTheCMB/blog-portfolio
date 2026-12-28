@@ -2,11 +2,14 @@
 
 /* ---- Cabecera: título a un lado y vídeo al otro ---- */
 .apertura { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 36px var(--margen) 44px; }
+.apertura.cuantica canvas { opacity: .55; }
 .apertura.galaxia { background: linear-gradient(90deg, #11306F 0%, #0C1A40 30%, #0A0A18 70%); }
 .apertura.cafe { background: linear-gradient(90deg, #3557D2 0%, #2850BE 40%, #11306F 100%); }
-.apertura.cuantica { color: var(--negro); background: linear-gradient(90deg, #CDBDFF 0%, #B7A1FF 45%, #9473F2 76%, #6B45D0 100%); }
+.apertura.cuantica { color: var(--blanco); background: linear-gradient(90deg, #7A55E6 0%, #6A44D6 40%, #4A25C4 72%, #2C1385 100%); }
 .apertura.cuantica :is(.tipo, time) { color: inherit; }
 .apertura canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+/* Capa negra: la base es OSCURIDAD, en lib/contenido.php, y se ajusta en los datos de cada artículo */
+.apertura::after { content: ''; position: absolute; z-index: -1; inset: 0; background: #000; opacity: var(--oscuridad, 35%); }
 .presentacion { display: flex; flex-direction: column; gap: 18px; }
 .presentacion .tipo a { text-decoration: underline; text-underline-offset: .2em; }
 .apertura h1 { font-weight: 700; font-size: clamp(32px, 8.6cqw, 52px); line-height: 1.04; letter-spacing: -.055em; text-wrap: balance; }

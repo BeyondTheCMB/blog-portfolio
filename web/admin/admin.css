@@ -72,6 +72,9 @@ button, input, select, textarea { font: inherit; }
 .campo:empty::before { content: attr(data-hueco); opacity: .6; }
 .apertura .campo:empty { min-width: 8em; }
 #portada .boton-foto { position: absolute; left: 5%; top: 8%; }
+.oscuridad { position: absolute; left: var(--margen); bottom: 8px; display: flex; align-items: center; gap: 10px; padding: 4px 14px; border-radius: 20px; background: rgba(5, 5, 7, .75); color: var(--blanco); font-size: 15px; }
+.oscuridad input { width: 130px; accent-color: var(--lila); cursor: pointer; }
+.oscuridad output { min-width: 6.6em; }
 #portada .boton { pointer-events: none; }
 .texto[contenteditable] { min-height: 60vh; outline: none; caret-color: var(--lila-claro); }
 .texto.vacio > p:first-child::before { content: 'Empieza a escribir aquí…'; float: left; height: 0; opacity: .55; pointer-events: none; }

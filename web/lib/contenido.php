@@ -15,6 +15,9 @@ const SECCIONES = [
   'cosmos' => ['galaxia', 'https://beyondthecmb.com/cosmos-es/'],
 ];
 
+// Capa negra sobre el fondo de la cabecera, en %. Cada artículo puede llevar la suya con «oscuridad»
+const OSCURIDAD = 35;
+
 function limpio(string $t): string {
   return htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
 }
@@ -39,7 +42,7 @@ function carpeta(): string {
 const CAMPOS = [
   'titulo' => 'título', 'subtitulo' => 'subtítulo', 'entradilla' => 'entradilla',
   'descripcion corta' => 'descripción corta', 'descripcion larga' => 'descripción larga',
-  'tipo' => 'tipo', 'seccion' => 'sección', 'fecha' => 'fecha', 'imagen' => 'imagen', 'video' => 'vídeo', 'estado' => 'estado',
+  'tipo' => 'tipo', 'seccion' => 'sección', 'fecha' => 'fecha', 'imagen' => 'imagen', 'video' => 'vídeo', 'oscuridad' => 'oscuridad', 'estado' => 'estado',
 ];
 
 /* Lee un artículo: los datos de arriba, entre las dos líneas ---, y el texto */
@@ -62,6 +65,7 @@ function interpretar(string $nombre, string $todo): ?array {
   $a['borrador'] = sencillo($a['estado']) === 'borrador';
   $a['codigo'] = codigo_youtube($a['video']);
   [$a['fondo'], $a['pagina']] = SECCIONES[sencillo($a['seccion'])] ?? ['galaxia', '/'];
+  $a['capa'] = preg_match('/^\d{1,2}$/D', $a['oscuridad']) ? min(80, (int) $a['oscuridad']) : OSCURIDAD;
   // Los que todavía no tienen texto enlazan al WordPress
   $a['enlace'] = $a['texto'] === '' ? "https://beyondthecmb.com/$nombre/" : "/$nombre/";
   return $a;

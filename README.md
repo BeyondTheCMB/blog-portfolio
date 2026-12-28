@@ -65,6 +65,8 @@ Para el texto:
 | `- punto` o `1. punto` | Lista |
 | `> frase` | Frase destacada |
 | Una dirección de YouTube sola en una línea | El vídeo |
+| `[palabras]{literata, grande}` | Fuente (`instrument`, `unbounded`, `literata`, `jetbrains`, `caveat`), tamaño (`pequeño`, `grande`, `enorme`), `subrayado`, `arriba` o `abajo` |
+| `{ancho: 20-70; interlineado: 2; alinear: centro}` | En la línea de antes de un párrafo o imagen: dónde empieza y acaba (en %), interlineado y alineación (`centro`, `derecha`, `justificado`) |
 | `[pieza: receta-universo]` | Un dibujo a medida de `web/piezas/` |
 
 Los archivos que solo tienen los datos de arriba son artículos que siguen en WordPress: salen en «Sigue explorando» y enlazan allí. Al añadirles el texto pasan a verse aquí.

@@ -42,8 +42,13 @@ function carpeta(): string {
 const CAMPOS = [
   'titulo' => 'título', 'subtitulo' => 'subtítulo', 'entradilla' => 'entradilla',
   'descripcion corta' => 'descripción corta', 'descripcion larga' => 'descripción larga',
-  'tipo' => 'tipo', 'seccion' => 'sección', 'fecha' => 'fecha', 'imagen' => 'imagen', 'video' => 'vídeo', 'oscuridad' => 'oscuridad', 'estado' => 'estado',
+  'tipo' => 'tipo', 'seccion' => 'sección', 'fecha' => 'fecha', 'imagen' => 'imagen', 'video' => 'vídeo', 'borde' => 'borde', 'oscuridad' => 'oscuridad', 'estado' => 'estado',
 ];
+
+/* Clase del borde blanco de la miniatura, para las que no lo traen en la propia imagen */
+function borde(array $a): string {
+  return $a['borde'] === 'blanco' ? 'con-borde' : '';
+}
 
 /* Lee un artículo: los datos de arriba, entre las dos líneas ---, y el texto */
 function leer(string $nombre): ?array {
@@ -94,8 +99,8 @@ function tarjeta(array $a): void {
           <a href="<?= $a['enlace'] ?>">
             <span class="foto">
 <?php if ($foto): ?>
-              <img class="apagada" src="<?= $foto ?>" alt="" loading="lazy">
-              <img class="color" src="<?= $foto ?>" alt="" loading="lazy">
+              <img class="apagada <?= borde($a) ?>" src="<?= $foto ?>" alt="" loading="lazy">
+              <img class="color <?= borde($a) ?>" src="<?= $foto ?>" alt="" loading="lazy">
 <?php endif ?>
             </span>
             <span class="tipo"><?= limpio($a['tipo'] . ' · ' . $a['seccion']) ?></span>
@@ -107,10 +112,10 @@ function tarjeta(array $a): void {
 <?php
 }
 
-function video(string $codigo, string $imagen, string $titulo): string {
+function video(string $codigo, string $imagen, string $titulo, string $clase = ''): string {
   // YouTube no se carga hasta que se pulsa (lo hace js/articulo.js)
   return '<a class="video" href="https://www.youtube.com/watch?v=' . $codigo . '" data-video="' . $codigo . '" data-titulo="' . limpio($titulo) . '">'
-    . '<img src="' . limpio($imagen) . '" alt=""><span class="boton">Ver el vídeo</span></a>';
+    . '<img class="' . $clase . '" src="' . limpio($imagen) . '" alt=""><span class="boton">Ver el vídeo</span></a>';
 }
 
 // Formato de unas palabras: [así]{literata, grande}

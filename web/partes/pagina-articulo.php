@@ -58,7 +58,7 @@ $fecha = fecha($a['fecha']);
             <p class="entradilla campo" data-campo="entradilla" data-hueco="Una o dos frases para presentar el artículo"><?= limpio($a['entradilla']) ?></p>
             <time id="ver-fecha"><?= $fecha ?></time>
           </div>
-          <div class="video" id="portada"><img src="<?= limpio($foto) ?>" alt=""<?= $foto ? '' : ' hidden' ?>><button type="button" class="boton-foto">Elegir imagen</button><span class="boton" <?= $a['codigo'] ? '' : 'hidden' ?>>Ver el vídeo</span></div>
+          <div class="video" id="portada"><img class="<?= borde($a) ?>" src="<?= limpio($foto) ?>" alt=""<?= $foto ? '' : ' hidden' ?>><button type="button" class="boton-foto">Elegir imagen</button><label class="borde"<?= $foto ? '' : ' hidden' ?>><input type="checkbox" id="borde" value="blanco"<?= borde($a) ? ' checked' : '' ?>> Borde blanco</label><span class="boton" <?= $a['codigo'] ? '' : 'hidden' ?>>Ver el vídeo</span></div>
           <label class="oscuridad">Oscuridad del fondo <input type="range" id="oscuridad" data-campo="oscuridad" data-base="<?= OSCURIDAD ?>" min="0" max="80" step="5" value="<?= $a['capa'] ?>"> <output id="ver-oscuridad"></output></label>
 <?php else: ?>
           <div class="presentacion">
@@ -70,10 +70,10 @@ $fecha = fecha($a['fecha']);
 <?php endif ?>
           </div>
 <?php if ($a['codigo']): ?>
-          <?= video($a['codigo'], $foto, $completo) ?>
+          <?= video($a['codigo'], $foto, $completo, borde($a)) ?>
 
 <?php else: ?>
-          <div class="video"><?php if ($foto): ?><img src="<?= limpio($foto) ?>" alt=""><?php endif ?></div>
+          <div class="video"><?php if ($foto): ?><img class="<?= borde($a) ?>" src="<?= limpio($foto) ?>" alt=""><?php endif ?></div>
 <?php endif ?>
 <?php endif ?>
         </header>

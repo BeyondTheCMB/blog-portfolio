@@ -690,12 +690,31 @@
       meterBloque(`<figure class="centro" data-imagen="${nombre}"><img src="/img/${nombre}" alt=""></figure>`);
     } catch (e) { avisar(e.message, true); }
   };
+  // Borde blanco de la miniatura. Al elegir otra imagen se pone solo si ella no lo trae ya
+  const borde = $('#borde');
+  const bordear = () => portada.querySelector('img').classList.toggle('con-borde', borde.checked);
+  borde.addEventListener('change', () => { bordear(); cambio(); });
+  const traeBorde = async (f) => {
+    const foto = await createImageBitmap(f).catch(() => null);
+    if (!foto) return false;
+    const c = document.createElement('canvas'), lado = 200, x = c.getContext('2d');
+    c.width = c.height = lado;
+    x.fillRect(0, 0, lado, lado);
+    x.drawImage(foto, 0, 0, lado, lado);
+    const { data } = x.getImageData(0, 0, lado, lado);
+    const blanco = (i, j) => [0, 1, 2].every((k) => data[(j * lado + i) * 4 + k] > 235);
+    const puntos = Array.from({ length: lado }, (_, i) => i);
+    return [(i) => [1, i], (i) => [lado - 2, i], (i) => [i, 1], (i) => [i, lado - 2]].every((en) => puntos.filter((i) => blanco(...en(i))).length > lado * 0.95);
+  };
   portada.querySelector('.boton-foto').addEventListener('click', () => elegirImagen(async (f) => {
     try {
       imagen = await subir(f);
       const img = portada.querySelector('img');
       img.src = `/img/${imagen}`;
       img.hidden = false;
+      borde.parentNode.hidden = false;
+      borde.checked = !(await traeBorde(f));
+      bordear();
       cambio();
     } catch (e) { avisar(e.message, true); }
   }));
@@ -1321,7 +1340,7 @@
   const guardar = async (nuevoEstado) => {
     if (guardando) return;
     if (!nombre.value) nombre.value = aDireccion(titulo.textContent) || `borrador-${Date.now()}`;
-    const d = { imagen, estado: nuevoEstado };
+    const d = { imagen, borde: borde.checked ? borde.value : '', estado: nuevoEstado };
     for (const c of document.querySelectorAll('[data-campo]')) d[c.dataset.campo] = 'value' in c ? c.value : c.textContent;
     // Con la oscuridad normal no se guarda nada, y así sigue a la base si un día cambia
     if (oscuridad.value === oscuridad.dataset.base) d.oscuridad = '';

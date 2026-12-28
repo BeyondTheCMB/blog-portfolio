@@ -49,7 +49,7 @@ $fecha = fecha($a['fecha']);
 
     <main>
       <article>
-        <header class="apertura escena <?= $a['fondo'] ?>">
+        <header class="apertura escena <?= $a['fondo'] ?>" style="--oscuridad:<?= $a['capa'] ?>%">
           <canvas aria-hidden="true"></canvas>
 <?php if ($editar): ?>
           <div class="presentacion">
@@ -59,6 +59,7 @@ $fecha = fecha($a['fecha']);
             <time id="ver-fecha"><?= $fecha ?></time>
           </div>
           <div class="video" id="portada"><img src="<?= limpio($foto) ?>" alt=""<?= $foto ? '' : ' hidden' ?>><button type="button" class="boton-foto">Elegir imagen</button><span class="boton" <?= $a['codigo'] ? '' : 'hidden' ?>>Ver el vídeo</span></div>
+          <label class="oscuridad">Oscuridad del fondo <input type="range" id="oscuridad" data-campo="oscuridad" data-base="<?= OSCURIDAD ?>" min="0" max="80" step="5" value="<?= $a['capa'] ?>"> <output id="ver-oscuridad"></output></label>
 <?php else: ?>
           <div class="presentacion">
             <p class="tipo"><?= limpio($a['tipo']) ?> · <a href="<?= $a['pagina'] ?>"><?= limpio($a['seccion']) ?></a></p>

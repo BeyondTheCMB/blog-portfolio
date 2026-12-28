@@ -51,6 +51,7 @@ Datos de arriba:
 | `fecha` | Año-mes-día: `2026-12-28` |
 | `imagen` | Nombre del archivo en `web/img/` |
 | `vídeo` | Dirección de YouTube. Si está vacío, sale solo la imagen |
+| `oscuridad` | Capa negra sobre el fondo de la cabecera, de 0 a 80. Si falta, la normal: `OSCURIDAD` en `web/lib/contenido.php` |
 | `estado` | `borrador` para que solo se vea desde `/admin` |
 
 Para el texto:

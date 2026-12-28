@@ -1303,12 +1303,22 @@
     window.cambiarFondo?.(apertura);
   });
 
+  const oscuridad = $('#oscuridad');
+  const oscurecer = () => {
+    apertura.style.setProperty('--oscuridad', `${oscuridad.value}%`);
+    $('#ver-oscuridad').textContent = `${oscuridad.value} %${oscuridad.value === oscuridad.dataset.base ? ' (normal)' : ''}`;
+  };
+  oscuridad.addEventListener('input', oscurecer);
+  oscurecer();
+
   /* ---- Guardar ---- */
   const guardar = async (nuevoEstado) => {
     if (guardando) return;
     if (!nombre.value) nombre.value = aDireccion(titulo.textContent) || `borrador-${Date.now()}`;
     const d = { imagen, estado: nuevoEstado };
     for (const c of document.querySelectorAll('[data-campo]')) d[c.dataset.campo] = 'value' in c ? c.value : c.textContent;
+    // Con la oscuridad normal no se guarda nada, y así sigue a la base si un día cambia
+    if (oscuridad.value === oscuridad.dataset.base) d.oscuridad = '';
     guardando = true;
     cambios = false;
     avisar('Guardando…');

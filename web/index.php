@@ -89,7 +89,7 @@ header('Cache-Control: no-cache');
       <section class="empezar" id="empezar">
         <h2 class="franja">¿Por dónde quieres empezar?</h2>
         <!-- De lo más pequeño a lo más grande: el tamaño de un átomo, de una taza y de una galaxia -->
-        <div class="escalas">
+        <div class="escalas" style="--oscuridad:<?= OSCURIDAD ?>%">
           <a class="escala cuantica" href="https://beyondthecmb.com/cuantica/">
             <canvas aria-hidden="true"></canvas>
             <span class="tamano">0,0000000001 m</span>

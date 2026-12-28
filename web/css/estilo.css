@@ -136,16 +136,18 @@ main {
 }
 
 /* ---- ¿Por dónde quieres empezar? De lo más pequeño a lo más grande ----
-   El fondo de cada zona empieza con el color en que acaba la anterior */
-.escalas { display: flex; flex-direction: column; background: #0A0A18; }
+   El fondo de cada zona empieza con el color en que acaba la anterior. Son los colores de las cabeceras de los
+   artículos (articulo.css), con la misma capa negra; la taza y la galaxia van por encima y no se oscurecen */
+.escalas { --capa: linear-gradient(rgb(0 0 0 / var(--oscuridad, 35%)) 0 0); display: flex; flex-direction: column; background: var(--negro); }
 .escala { --giro: 180deg; position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 236px; padding: 22px var(--margen) 26px calc(var(--margen) + 32px); }
 .escala:hover { text-decoration: none; }
 .escala:focus-visible { outline-offset: -6px; }
 .escala canvas { position: absolute; z-index: -1; right: 0; bottom: 0; width: 100cqw; height: 100%; }
-.escala.cuantica { color: var(--negro); background: linear-gradient(var(--giro), #CDBDFF 0%, #B7A1FF 45%, #9473F2 76%, #6B45D0 100%); }
-.escala.cuantica::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--giro), transparent 78%, #6B45D0 100%); }
-.escala.cafe { background: linear-gradient(var(--giro), #6B45D0 0%, #3557D2 34%, #2850BE 64%, #11306F 100%); }
-.escala.galaxia { background: linear-gradient(var(--giro), #11306F 0%, #0C1A40 20%, #0A0A18 48%); }
+.escala.cuantica { background: var(--capa), linear-gradient(var(--giro), #7A55E6 0%, #6A44D6 45%, #4A25C4 100%); }
+.escala.cuantica canvas { opacity: .5; }
+.escala.cuantica::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--giro), transparent 78%, color-mix(in srgb, #4A25C4, #000 var(--oscuridad, 35%)) 100%); }
+.escala.cafe { background: var(--capa), linear-gradient(var(--giro), #4A25C4 0%, #3557D2 34%, #2850BE 64%, #11306F 100%); }
+.escala.galaxia { background: var(--capa), linear-gradient(var(--giro), #11306F 0%, #0C1A40 20%, #0A0A18 48%); }
 
 /* Línea de tamaños: vertical en móvil y horizontal en ordenador. Cada zona dibuja su tramo */
 .escala::before { content: ''; position: absolute; left: calc(var(--margen) + 5px); top: 0; bottom: 0; width: 2px; background: currentColor; }
@@ -158,7 +160,6 @@ main {
 .entrar { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding: 0 22px; border: 2px solid currentColor; border-radius: 22px; font-weight: 700; font-size: 16px; transition: background .25s, color .25s; }
 .escala.galaxia .entrar { background: #0A0A18; }
 .escala:is(:hover, :focus-visible) .entrar { background: var(--blanco); border-color: var(--blanco); color: var(--negro); }
-.escala.cuantica:is(:hover, :focus-visible) .entrar { background: var(--lila-oscuro); border-color: var(--lila-oscuro); color: var(--blanco); }
 
 /* ---- Pie ---- */
 .pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 32px var(--margen); border-top: 1px solid var(--linea); }

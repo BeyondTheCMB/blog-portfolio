@@ -1,0 +1,166 @@
+<?php
+/* Lo que comparten la portada, los artículos y el editor: leer y guardar los archivos de los artículos
+   y convertir su texto en HTML. */
+
+// Los artículos y las imágenes del editor viven FUERA de la carpeta de la web, porque Hostinger borra
+// de ella todo lo que no esté en GitHub. Hasta que se estrena el editor se usan los de articulos/.
+define('DATOS', getenv('DATOS_WEB') ?: dirname(__DIR__, 2) . '/datos-web');
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+// Cada sección: el fondo de la cabecera y su página
+const SECCIONES = [
+  'cuantica' => ['cuantica', 'https://beyondthecmb.com/cuantica/'],
+  'ciencia cotidiana' => ['cafe', 'https://beyondthecmb.com/ciencia-cotidiana/'],
+  'cosmos' => ['galaxia', 'https://beyondthecmb.com/cosmos-es/'],
+];
+
+function limpio(string $t): string {
+  return htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
+}
+
+// Quita tildes y mayúsculas, para que «Título» y «titulo» valgan igual
+function sencillo(string $t): string {
+  return strtr(mb_strtolower(trim($t), 'UTF-8'), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u']);
+}
+
+function imagen(string $nombre): string {
+  return $nombre === '' || preg_match('~^(https?:)?/~', $nombre) ? $nombre : "/img/$nombre";
+}
+
+function codigo_youtube(string $url): string {
+  return preg_match('~(?:youtu\.be/|youtube\.com/(?:watch\?(?:\S*&)?v=|embed/|shorts/))([\w-]{11})~', $url, $m) ? $m[1] : '';
+}
+
+function carpeta(): string {
+  return is_dir(DATOS . '/articulos') ? DATOS . '/articulos' : dirname(__DIR__) . '/articulos';
+}
+
+const CAMPOS = [
+  'titulo' => 'título', 'subtitulo' => 'subtítulo', 'entradilla' => 'entradilla',
+  'descripcion corta' => 'descripción corta', 'descripcion larga' => 'descripción larga',
+  'tipo' => 'tipo', 'seccion' => 'sección', 'fecha' => 'fecha', 'imagen' => 'imagen', 'video' => 'vídeo', 'estado' => 'estado',
+];
+
+/* Lee un artículo: los datos de arriba, entre las dos líneas ---, y el texto */
+function leer(string $nombre): ?array {
+  if (!preg_match('/^[a-z0-9-]+$/D', $nombre)) return null;
+  $archivo = carpeta() . "/$nombre.md";
+  return is_file($archivo) ? interpretar($nombre, file_get_contents($archivo)) : null;
+}
+
+function interpretar(string $nombre, string $todo): ?array {
+  $todo = str_replace(["\r\n", "\u{FEFF}"], ["\n", ''], $todo);
+  if (!preg_match('/^\s*---\s*\n(.*?)\n---[ \t]*(?:\n(.*))?$/s', $todo, $m)) return null;
+  $a = array_fill_keys(array_keys(CAMPOS), '');
+  foreach (explode("\n", $m[1]) as $linea) {
+    [$dato, $valor] = array_pad(explode(':', $linea, 2), 2, '');
+    $a[sencillo($dato)] = trim($valor);
+  }
+  $a['nombre'] = $nombre;
+  $a['texto'] = trim($m[2] ?? '');
+  $a['borrador'] = sencillo($a['estado']) === 'borrador';
+  $a['codigo'] = codigo_youtube($a['video']);
+  [$a['fondo'], $a['pagina']] = SECCIONES[sencillo($a['seccion'])] ?? ['galaxia', '/'];
+  // Los que todavía no tienen texto enlazan al WordPress
+  $a['enlace'] = $a['texto'] === '' ? "https://beyondthecmb.com/$nombre/" : "/$nombre/";
+  return $a;
+}
+
+/* Todos los artículos, del más nuevo al más antiguo */
+function lista(bool $borradores = false): array {
+  $todos = [];
+  foreach (glob(carpeta() . '/*.md') as $archivo) {
+    $a = leer(basename($archivo, '.md'));
+    if ($a && ($borradores || !$a['borrador'])) $todos[] = $a;
+  }
+  usort($todos, fn($x, $y) => [$y['fecha'], $x['nombre']] <=> [$x['fecha'], $y['nombre']]);
+  return $todos;
+}
+
+function fecha(string $f): string {
+  return preg_match('/^(\d{4})-(\d\d)-(\d\d)$/D', $f, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1])
+    ? (int) $m[3] . ' de ' . MESES[$m[2] - 1] . ' de ' . $m[1] : '';
+}
+
+/* Tarjeta de un artículo, para la portada y «Sigue explorando» */
+function tarjeta(array $a): void {
+  $foto = limpio(imagen($a['imagen'])); ?>
+        <article class="post">
+          <a href="<?= $a['enlace'] ?>">
+            <span class="foto">
+<?php if ($foto): ?>
+              <img class="apagada" src="<?= $foto ?>" alt="" loading="lazy">
+              <img class="color" src="<?= $foto ?>" alt="" loading="lazy">
+<?php endif ?>
+            </span>
+            <span class="tipo"><?= limpio($a['tipo'] . ' · ' . $a['seccion']) ?></span>
+            <h3><?= limpio(trim($a['titulo'] . ' ' . $a['subtitulo'])) ?></h3>
+            <span class="resumen corta"><?= limpio($a['descripcion corta']) ?></span>
+            <span class="resumen larga"><?= limpio($a['descripcion larga'] ?: $a['descripcion corta']) ?></span>
+          </a>
+        </article>
+<?php
+}
+
+function video(string $codigo, string $imagen, string $titulo): string {
+  // YouTube no se carga hasta que se pulsa (lo hace js/articulo.js)
+  return '<a class="video" href="https://www.youtube.com/watch?v=' . $codigo . '" data-video="' . $codigo . '" data-titulo="' . limpio($titulo) . '">'
+    . '<img src="' . limpio($imagen) . '" alt=""><span class="boton">Ver el vídeo</span></a>';
+}
+
+/* Negritas, cursivas y enlaces dentro de un párrafo */
+function frase(string $t): string {
+  // Una barra invertida delante de un signo lo deja tal cual: \* es un asterisco
+  $t = preg_replace_callback('/\\\\([!-\/:-@\[-`{-~])/', fn($m) => "\x03" . ord($m[1]) . "\x04", $t);
+  $t = limpio($t);
+  $enlaces = [];
+  $t = preg_replace_callback('~\[([^\]]+)\]\(((?:https?://|mailto:|/|#)[^\s)]*)\)~', function ($m) use (&$enlaces) {
+    $enlaces[] = '<a href="' . $m[2] . '">';
+    return "\x01" . (count($enlaces) - 1) . "\x02$m[1]</a>";
+  }, $t);
+  $t = preg_replace('/\*\*(?=\S)(.+?)(?<=\S)\*\*(?!\*)/su', '<strong>$1</strong>', $t);
+  $t = preg_replace('/\*(?=\S)(.+?)(?<=\S)\*/su', '<em>$1</em>', $t);
+  $t = preg_replace_callback('/\x01(\d+)\x02/', fn($m) => $enlaces[$m[1]], $t);
+  return preg_replace_callback('/\x03(\d+)\x04/', fn($m) => limpio(chr($m[1])), $t);
+}
+
+/* Convierte el texto del artículo en HTML, bloque a bloque */
+function texto(string $t): string {
+  // Títulos, imágenes, vídeos, piezas y listas cuentan como bloque aunque no se deje una línea en blanco
+  $t = preg_replace('~^(#{2,3} .+|!\[.*\]\(.+\)(?:\{\w+\})?|https?://\S+|\[pieza:.*\])[ \t]*$~mu', "\n$1\n", $t);
+  $t = preg_replace('/^(?!- |\d+\. |\s)(.+)\n(?=- |\d+\. )/mu', "$1\n\n", $t);
+  $html = '';
+  foreach (preg_split('/\n\s*\n/', trim($t)) as $b) {
+    $b = trim($b);
+    if ($b === '') continue;
+    if (preg_match('/^(##|###) (.+)$/u', $b, $m)) {
+      $n = strlen($m[1]);
+      $html .= "<h$n>" . frase($m[2]) . "</h$n>\n";
+    } elseif (preg_match('/^!\[(.*)\]\((\S+)\)(?:\{(derecha|izquierda)\})?$/u', $b, $m)) {
+      $pie = $m[1] === '' ? '' : '<figcaption>' . frase($m[1]) . '</figcaption>';
+      $html .= '<figure class="' . ($m[3] ?? 'centro') . '" data-imagen="' . limpio($m[2]) . '"><img src="' . limpio(imagen($m[2])) . '" alt="" loading="lazy">' . "$pie</figure>\n";
+    } elseif (preg_match('~^https?://\S+$~', $b) && ($v = codigo_youtube($b))) {
+      $html .= '<div class="centro" data-bloque="' . limpio($b) . '">' . video($v, "https://i.ytimg.com/vi/$v/hqdefault.jpg", 'Vídeo de YouTube') . "</div>\n";
+    } elseif (preg_match('/^\[pieza: *([a-z0-9-]+)\]$/', $b, $m)) {
+      $pieza = dirname(__DIR__) . "/piezas/$m[1].html";
+      if (is_file($pieza)) $html .= '<div class="pieza" data-bloque="' . limpio($b) . '">' . file_get_contents($pieza) . "</div>\n";
+    } elseif (preg_match('/^(- |\d+\. )/', $b)) {
+      $tipo = $b[0] === '-' ? 'ul' : 'ol';
+      $puntos = preg_split('/^(?:- |\d+\. )/m', $b, -1, PREG_SPLIT_NO_EMPTY);
+      $html .= "<$tipo>" . implode('', array_map(fn($p) => '<li>' . frase(trim($p)) . '</li>', $puntos)) . "</$tipo>\n";
+    } elseif ($b[0] === '>') {
+      $html .= '<blockquote>' . nl2br(frase(preg_replace('/^> ?/m', '', $b))) . "</blockquote>\n";
+    } else {
+      $html .= '<p>' . nl2br(frase($b)) . "</p>\n";
+    }
+  }
+  return $html;
+}
+
+/* Tres artículos más: primero los de la misma sección y, dentro de eso, los más nuevos */
+function relacionados(array $a): array {
+  $otros = array_filter(lista(), fn($o) => $o['nombre'] !== $a['nombre']);
+  usort($otros, fn($x, $y) => [$y['fondo'] === $a['fondo'], $y['fecha']] <=> [$x['fondo'] === $a['fondo'], $x['fecha']]);
+  return array_slice($otros, 0, 3);
+}

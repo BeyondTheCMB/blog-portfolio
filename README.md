@@ -2,18 +2,72 @@
 
 La web nueva de [beyondthecmb.com](https://beyondthecmb.com/): blog de divulgación científica y portfolio.
 
-Son archivos normales de HTML, CSS y JavaScript. No hay nada que instalar ni compilar: Hostinger copia la carpeta `web/` tal cual.
+Son archivos normales de HTML, CSS, JavaScript y un poco de PHP. No hay nada que instalar ni compilar: Hostinger copia la carpeta `web/` tal cual.
 
 ## Qué hay en cada sitio
 
 | Dónde | Qué es |
 | --- | --- |
-| `web/index.html` | Página principal: textos, enlaces y publicaciones |
+| `web/index.php` | Página principal. Las publicaciones salen solas |
+| `web/admin/` | El editor |
+| `web/lib/` | Leer los artículos y la contraseña del editor |
+| `web/articulos/` | Artículos con los que se estrena el editor |
+| `web/articulo.php` y `web/partes/pagina-articulo.php` | Página de artículo |
+| `web/partes/` | Barra y pie de los artículos. La portada tiene su propia copia en `index.php` |
+| `web/piezas/` | Dibujos hechos a medida para un artículo |
 | `web/css/estilo.css` | Aspecto. Los colores, las letras y los márgenes están al principio |
-| `web/js/` | Animaciones: `cabecera.js` (círculo del banner), `plasma.js` (sus partículas) y `escalas.js` (ondas, taza y galaxia) |
+| `web/css/articulo.css` | Aspecto de las páginas de artículo |
+| `web/js/` | Animaciones: `cabecera.js` (círculo del banner), `plasma.js` (sus partículas) y `escalas.js` (ondas, taza y galaxia, y los fondos de los artículos). `articulo.js` carga el vídeo y abre el bizcocho |
 | `web/img/` y `web/fuentes/` | Imágenes y tipografías |
 | `web/404.html` | Página de error |
 | `web/.htaccess` | Ajustes del servidor: error 404, caché y que Google no muestre las pruebas |
+
+## Escribir un artículo
+
+En `/admin` está el editor: se escribe sobre la propia página, se suben las imágenes y se guarda como borrador o se publica. Los borradores solo los ve quien ha entrado.
+
+### Dónde se guarda
+
+En la carpeta `datos-web/`, al lado de la carpeta de la web y no dentro, porque Hostinger borra de la web lo que no está en GitHub. Ahí están los artículos, las imágenes subidas, la contraseña (cifrada) y la papelera.
+
+- **El diseño** está en GitHub. **Los artículos**, en el servidor. Lo que se escribe en `/admin` no aparece en GitHub.
+- La primera vez que se entra, el editor copia los artículos de `web/articulos/`. Desde ese momento manda `datos-web/`, y cambiar los de `web/articulos/` no hace nada.
+- «Descargar una copia de todo» baja un zip con los artículos y las imágenes. Para llevarlos a otra web, se estrena allí el editor y se copia el contenido del zip en su `datos-web/`.
+- Si se olvida la contraseña: borrar `datos-web/clave.php` desde Hostinger y volver a entrar en `/admin` con el código de instalación.
+
+### Cómo es un artículo por dentro
+
+El editor lo hace solo; esto sirve por si hay que tocar un archivo a mano.
+
+Datos de arriba:
+
+| Dato | Qué es |
+| --- | --- |
+| `título` y `subtítulo` | El subtítulo puede quedar vacío |
+| `entradilla` | Una o dos frases junto a la imagen |
+| `descripción corta` y `descripción larga` | Las frases de la tarjeta. La larga sale cuando es la última publicación |
+| `tipo` | Vídeo, Artículo, Experimentos… |
+| `sección` | Cuántica, Ciencia cotidiana o Cosmos: decide el color de la cabecera |
+| `fecha` | Año-mes-día: `2026-12-28` |
+| `imagen` | Nombre del archivo en `web/img/` |
+| `vídeo` | Dirección de YouTube. Si está vacío, sale solo la imagen |
+| `estado` | `borrador` para que solo se vea desde `/admin` |
+
+Para el texto:
+
+| Escribes | Sale |
+| --- | --- |
+| `## Título` y `### Título` | Título de sección y título más pequeño |
+| `**negrita**`, `*cursiva*` | **negrita**, *cursiva* |
+| `[texto](https://...)` | Un enlace |
+| `![pie de foto](foto.jpg)` | Imagen centrada |
+| `![pie de foto](foto.jpg){derecha}` | Imagen a un lado, también `{izquierda}` |
+| `- punto` o `1. punto` | Lista |
+| `> frase` | Frase destacada |
+| Una dirección de YouTube sola en una línea | El vídeo |
+| `[pieza: receta-universo]` | Un dibujo a medida de `web/piezas/` |
+
+Los archivos que solo tienen los datos de arriba son artículos que siguen en WordPress: salen en «Sigue explorando» y enlazan allí. Al añadirles el texto pasan a verse aquí.
 
 ## Pruebas y producción
 
@@ -40,14 +94,14 @@ Las pruebas y la producción son dos webs distintas dentro de Hostinger, para qu
 
 ## Ver la web en tu ordenador
 
-Con Python instalado, desde la carpeta del repositorio:
+Con PHP instalado, desde la carpeta del repositorio:
 
 ```
-python3 -m http.server 8000 --directory web
+php -S localhost:8000 -t web
 ```
 
-Y abre http://localhost:8000.
+La portada está en http://localhost:8000 y los artículos en http://localhost:8000/articulo.php?a=NOMBRE.
 
 ## De momento
 
-Los enlaces del menú y de las publicaciones llevan a la web actual en WordPress, porque esas páginas todavía no están aquí.
+Los enlaces del menú y de casi todas las publicaciones llevan a la web actual en WordPress, porque esas páginas todavía no están aquí.

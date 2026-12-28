@@ -1,5 +1,26 @@
 Options -Indexes
 ErrorDocument 404 /404.html
+DirectoryIndex index.php index.html
+
+# Artículos: /nombre/ lo enseña articulo.php
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Archivos internos: no se abren directamente
+  RewriteRule ^(lib|partes|piezas|articulos)/ - [F]
+  RewriteRule ^admin/(?!index\.php)[a-z]+\.php$ - [F]
+  # Imágenes subidas desde el editor
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^img/([a-z0-9-]+\.(?:jpg|png|webp|gif))$ /imagen.php?f=$1 [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^([a-z0-9-]+)$ /$1/ [R=301,L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^([a-z0-9-]+)/$ /articulo.php?a=$1 [L]
+</IfModule>
+<FilesMatch "\.md$">
+  Require all denied
+</FilesMatch>
 
 <IfModule mod_headers.c>
   # Pruebas (dev.beyondthecmb.com): que Google no la muestre

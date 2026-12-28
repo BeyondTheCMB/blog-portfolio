@@ -140,7 +140,7 @@
         for (const p of puntos) {
           p.edad += dt;
           if (p.edad > p.vida) sortear(p);
-          g.fillStyle = `rgba(74,37,196,${(0.8 * Math.sin(Math.PI * p.edad / p.vida)).toFixed(2)})`;
+          g.fillStyle = `rgba(213,200,255,${(Math.sin(Math.PI * p.edad / p.vida)).toFixed(2)})`;
           g.beginPath();
           g.arc(p.x, p.y, 2.2, 0, VUELTA);
           g.fill();

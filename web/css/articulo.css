@@ -20,8 +20,8 @@
 .video .boton::before { content: ''; border-left: 14px solid currentColor; border-block: 9px solid transparent; }
 .video:is(:hover, :focus-visible) .boton { background: var(--lila-oscuro); color: var(--blanco); }
 
-/* ---- Texto: todo el ancho, con los mismos márgenes que la cabecera ---- */
-.texto { display: flow-root; padding: clamp(40px, 4.4cqw, 72px) var(--margen) clamp(52px, 5cqw, 84px); font-size: clamp(18px, 1.65cqw, 26px); line-height: 1.7; }
+/* ---- Texto: todo el ancho, con los mismos márgenes que la cabecera, sobre un fondo liso ---- */
+.texto { display: flow-root; background: #0B0B12; color: #F1EFF6; padding: clamp(40px, 4.4cqw, 72px) var(--margen) clamp(52px, 5cqw, 84px); font-size: clamp(18px, 1.65cqw, 26px); line-height: 1.7; }
 .texto > * { margin: 0 0 1.3em; }
 .texto > :last-child { margin-bottom: 0; }
 .texto > :is(h2, h3) { clear: both; font-weight: 600; line-height: 1.15; letter-spacing: -.045em; text-wrap: balance; }
@@ -33,7 +33,7 @@
 .texto > :is(ul, ol) li + li { margin-top: .4em; }
 .texto > :is(ul, ol) li::marker { color: var(--lila-claro); font-weight: 700; }
 .texto > blockquote { padding: .2em 0 .2em 1.1em; border-left: 4px solid var(--lila); font-size: 1.2em; line-height: 1.5; }
-.texto figure img { width: 100%; height: auto; }
+.texto figure img { width: 100%; height: auto; max-height: 85svh; object-fit: contain; object-position: left; }
 .texto figcaption { margin-top: 10px; font-size: 16px; line-height: 1.5; color: var(--gris); }
 .texto > .centro { clear: both; width: min(100%, 130svh, 1100px); margin-block: 2em; margin-inline: auto; }
 
@@ -60,6 +60,7 @@
 .seguir .post:first-child { grid-column: auto; grid-row: auto; }
 .seguir .post:first-child h3 { font-size: 21px; }
 .seguir .post:first-child .corta { display: block; }
+.seguir .post:first-child .larga { display: none; }
 
 @container (min-width: 640px) {
   .video .boton { gap: 12px; min-height: 52px; padding: 0 24px 0 20px; font-size: 18px; }

@@ -2,8 +2,8 @@
    La espiral de la galaxia y la de la leche en el café son la misma, a propósito.
    En reposo se mueven muy despacio, y a velocidad normal la zona que tiene el cursor encima
    (en pantallas táctiles, la que queda en el centro).
-   Las páginas de artículo usan la misma escena de fondo en su cabecera (clase «escena»), siempre en reposo;
-   ahí no salen ni la galaxia ni la taza, porque las taparía la imagen del artículo. */
+   Las cabeceras de los artículos (clase «escena») llevan el fondo de su sección, siempre en reposo:
+   ondas en Cuántica, burbujas en Ciencia cotidiana y una galaxia grande y tenue en Cosmos. */
 (() => {
   const zonas = [...document.querySelectorAll('.escala, .escena')];
   if (!zonas.length) return;
@@ -41,7 +41,7 @@
     luz.addColorStop(1, 'rgba(90,120,255,0)');
     g.fillStyle = luz;
     g.fillRect(-radio, -radio, radio * 2, radio * 2);
-    for (let i = 0; i < 4200; i++) {
+    for (let i = 0; i < Math.max(4200, radio * radio / 25); i++) {
       const t = Math.random() ** 0.75 * 0.95;
       const [x, y] = espiral(t, i % 2, radio, normal() * (i % 5 ? 0.45 : 1.5));
       const joven = Math.random() < 0.12;
@@ -150,11 +150,12 @@
   };
 
   const escenaGalaxia = (zona, lienzo) => {
+    const grande = zona.classList.contains('escena');
     let l, radio, imagen, estrellas = [], t = 0;
     return {
       medir() {
         l = preparar(lienzo);
-        radio = Math.min(l.w * 0.28, l.h * 0.43);
+        radio = grande ? Math.min(l.w * 0.5, l.h * 0.95) : Math.min(l.w * 0.28, l.h * 0.43);
         imagen = dibujarGalaxia(radio);
         estrellas = Array.from({ length: Math.round(l.w * l.h / 2200) }, () => [azar(0, l.w), azar(0, l.h), azar(0.5, 1.5), azar(0, VUELTA), azar(0.6, 2)]);
       },
@@ -168,9 +169,13 @@
           g.arc(x, y, r, 0, VUELTA);
           g.fill();
         }
-        if (zona.classList.contains('escena')) return;
         g.save();
-        g.translate(w - radio * 1.02, h - radio * 0.6);
+        if (grande) {
+          g.globalAlpha = 0.75;
+          g.translate(w * 0.3, h * 0.98);
+        } else {
+          g.translate(w - radio * 1.02, h - radio * 0.6);
+        }
         g.rotate(-0.45);
         g.scale(1, 0.55);      // vista inclinada
         g.rotate(-t * 0.14);
@@ -193,7 +198,6 @@
         t += dt;
         const { g, w, h } = l;
         g.clearRect(0, 0, w, h);
-        if (zona.classList.contains('escena')) return;
         g.save();
         g.translate(w - radio * 1.7, h - radio * 0.8);   // entera por los lados: a la derecha sigue Cosmos
         // Plato
@@ -229,15 +233,54 @@
     };
   };
 
+  // Burbujas que suben: crecen un poco por el camino, porque arriba hay menos presión
+  const escenaBurbujas = (zona, lienzo) => {
+    let l, burbujas = [], t = 0;
+    const nueva = (b, y) => Object.assign(b, { x: azar(0, l.w), y, r: 3 + 26 * Math.random() ** 3, fase: azar(0, VUELTA) });
+    return {
+      medir() {
+        l = preparar(lienzo);
+        burbujas = Array.from({ length: Math.round(l.w * l.h / 9000) }, () => nueva({}, azar(0, l.h)));
+      },
+      pintar(dt) {
+        t += dt;
+        const { g, w, h } = l;
+        g.clearRect(0, 0, w, h);
+        for (const b of burbujas) {
+          b.y -= dt * (90 + b.r * 9);       // las grandes suben más deprisa
+          if (b.y < -40) nueva(b, h + 40);
+          const r = b.r * (1.25 - 0.4 * b.y / h);
+          const x = b.x + Math.sin(b.fase + t * 5) * r * 0.35;
+          const brillo = g.createRadialGradient(x - r * 0.3, b.y - r * 0.35, 0, x, b.y, r);
+          brillo.addColorStop(0, 'rgba(255,255,255,.05)');
+          brillo.addColorStop(0.75, 'rgba(190,215,255,.07)');
+          brillo.addColorStop(1, 'rgba(215,230,255,.34)');
+          g.fillStyle = brillo;
+          g.beginPath();
+          g.arc(x, b.y, r, 0, VUELTA);
+          g.fill();
+          g.strokeStyle = 'rgba(255,255,255,.6)';
+          g.lineWidth = Math.max(1, r * 0.09);
+          g.lineCap = 'round';
+          g.beginPath();
+          g.arc(x, b.y, r * 0.72, Math.PI * 1.08, Math.PI * 1.42);
+          g.stroke();
+        }
+      },
+    };
+  };
+
   const crear = { cuantica: escenaOndas, galaxia: escenaGalaxia, cafe: escenaCafe };
-  const escenas = zonas.map((zona) => {
+  const montar = (zona) => {
     const tipo = Object.keys(crear).find((c) => zona.classList.contains(c));
     const lienzo = zona.querySelector('canvas');
-    const escena = { ...crear[tipo](zona, lienzo), ritmo: REPOSO, activa: false, visible: false };
+    const deArticulo = zona.classList.contains('escena');
+    const crearEscena = deArticulo && tipo === 'cafe' ? escenaBurbujas : crear[tipo];
+    const escena = { ...crearEscena(zona, lienzo), ritmo: REPOSO, activa: false, visible: false };
     new IntersectionObserver((e) => { escena.visible = e[0].isIntersecting; }).observe(zona);
     // El lienzo no cambia de tamaño al ensancharse la zona, así que esto solo salta al cambiar la ventana
-    new ResizeObserver(() => { escena.medir(); escena.pintar(0); }).observe(lienzo);
-    if (zona.classList.contains('escena')) return escena;
+    new ResizeObserver(() => { if (lienzo.offsetWidth) { escena.medir(); escena.pintar(0); } }).observe(lienzo);
+    if (deArticulo) return escena;
     if (matchMedia('(hover: none)').matches) {
       new IntersectionObserver((e) => { escena.activa = e[0].isIntersecting; }, { rootMargin: '-50% 0px' }).observe(zona);
     }
@@ -246,7 +289,13 @@
     zona.addEventListener('focus', () => { escena.activa = true; });
     zona.addEventListener('blur', () => { escena.activa = false; });
     return escena;
-  });
+  };
+  const escenas = zonas.map(montar);
+  // Para el editor: al cambiar de sección, cambia el fondo de la cabecera
+  window.cambiarFondo = (zona) => {
+    zona.querySelector('canvas').replaceWith(document.createElement('canvas'));
+    escenas.splice(0, escenas.length, montar(zona));
+  };
   document.fonts?.ready.then(() => escenas.forEach((e) => { e.medir(); e.pintar(0); }));
 
   let anterior = 0;

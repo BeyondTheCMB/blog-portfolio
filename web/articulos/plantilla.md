@@ -8,7 +8,7 @@ sección: Cuántica
 fecha: 2026-12-28
 imagen: bus.jpg
 vídeo:
-oculto: sí
+estado: borrador
 ---
 
 Escribe el texto tal cual, sin nada especial. Para empezar otro párrafo, deja una línea en blanco entre medias. El texto ocupa todo el ancho, desde el margen del título hasta el borde de la imagen de arriba.

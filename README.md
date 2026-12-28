@@ -8,25 +8,36 @@ Son archivos normales de HTML, CSS, JavaScript y un poco de PHP. No hay nada que
 
 | Dónde | Qué es |
 | --- | --- |
-| `web/index.html` | Página principal: textos, enlaces y publicaciones |
-| `web/articulos/` | Los artículos: un archivo de texto por cada uno |
-| `web/articulo.php` | Plantilla que da diseño a todos los artículos |
-| `web/partes/` | Barra y pie de los artículos. La portada tiene su propia copia en `index.html` |
+| `web/index.php` | Página principal. Las publicaciones salen solas |
+| `web/admin/` | El editor |
+| `web/lib/` | Leer los artículos y la contraseña del editor |
+| `web/articulos/` | Artículos con los que se estrena el editor |
+| `web/articulo.php` y `web/partes/pagina-articulo.php` | Página de artículo |
+| `web/partes/` | Barra y pie de los artículos. La portada tiene su propia copia en `index.php` |
 | `web/piezas/` | Dibujos hechos a medida para un artículo |
 | `web/css/estilo.css` | Aspecto. Los colores, las letras y los márgenes están al principio |
 | `web/css/articulo.css` | Aspecto de las páginas de artículo |
-| `web/js/` | Animaciones: `cabecera.js` (círculo del banner), `plasma.js` (sus partículas) y `escalas.js` (ondas, taza y galaxia). `articulo.js` carga el vídeo y abre el bizcocho |
+| `web/js/` | Animaciones: `cabecera.js` (círculo del banner), `plasma.js` (sus partículas) y `escalas.js` (ondas, taza y galaxia, y los fondos de los artículos). `articulo.js` carga el vídeo y abre el bizcocho |
 | `web/img/` y `web/fuentes/` | Imágenes y tipografías |
 | `web/404.html` | Página de error |
 | `web/.htaccess` | Ajustes del servidor: error 404, caché y que Google no muestre las pruebas |
 
 ## Escribir un artículo
 
-1. En GitHub, entra en `web/articulos/`, abre `plantilla.md` y copia todo su contenido.
-2. Crea ahí un archivo nuevo. Su nombre será la dirección: `mi-articulo.md` se verá en `/mi-articulo/`. Usa solo minúsculas sin tildes, números y guiones.
-3. Pega la plantilla, cambia los datos de arriba y escribe el texto debajo. Quita la línea `oculto: sí` cuando quieras que salga en «Sigue explorando».
-4. Sube las imágenes a `web/img/`, mejor horizontales (16:9), y pon su nombre en el artículo.
-5. Guarda con «Commit changes» en la rama de pruebas. Hostinger actualiza la web solo.
+En `/admin` está el editor: se escribe sobre la propia página, se suben las imágenes y se guarda como borrador o se publica. Los borradores solo los ve quien ha entrado.
+
+### Dónde se guarda
+
+En la carpeta `datos-web/`, al lado de la carpeta de la web y no dentro, porque Hostinger borra de la web lo que no está en GitHub. Ahí están los artículos, las imágenes subidas, la contraseña (cifrada) y la papelera.
+
+- **El diseño** está en GitHub. **Los artículos**, en el servidor. Lo que se escribe en `/admin` no aparece en GitHub.
+- La primera vez que se entra, el editor copia los artículos de `web/articulos/`. Desde ese momento manda `datos-web/`, y cambiar los de `web/articulos/` no hace nada.
+- «Descargar una copia de todo» baja un zip con los artículos y las imágenes. Para llevarlos a otra web, se estrena allí el editor y se copia el contenido del zip en su `datos-web/`.
+- Si se olvida la contraseña: borrar `datos-web/clave.php` desde Hostinger y volver a entrar en `/admin` con el código de instalación.
+
+### Cómo es un artículo por dentro
+
+El editor lo hace solo; esto sirve por si hay que tocar un archivo a mano.
 
 Datos de arriba:
 
@@ -34,13 +45,13 @@ Datos de arriba:
 | --- | --- |
 | `título` y `subtítulo` | El subtítulo puede quedar vacío |
 | `entradilla` | Una o dos frases junto a la imagen |
-| `descripción corta` | La frase de la tarjeta en «Sigue explorando» |
+| `descripción corta` y `descripción larga` | Las frases de la tarjeta. La larga sale cuando es la última publicación |
 | `tipo` | Vídeo, Artículo, Experimentos… |
 | `sección` | Cuántica, Ciencia cotidiana o Cosmos: decide el color de la cabecera |
 | `fecha` | Año-mes-día: `2026-12-28` |
 | `imagen` | Nombre del archivo en `web/img/` |
 | `vídeo` | Dirección de YouTube. Si está vacío, sale solo la imagen |
-| `oculto` | `sí` para que no salga en «Sigue explorando» ni en Google. Quien tenga la dirección puede verlo |
+| `estado` | `borrador` para que solo se vea desde `/admin` |
 
 Para el texto:
 
@@ -93,4 +104,4 @@ La portada está en http://localhost:8000 y los artículos en http://localhost:8
 
 ## De momento
 
-Los enlaces del menú y de las publicaciones llevan a la web actual en WordPress, porque esas páginas todavía no están aquí.
+Los enlaces del menú y de casi todas las publicaciones llevan a la web actual en WordPress, porque esas páginas todavía no están aquí.

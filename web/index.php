@@ -1,3 +1,7 @@
+<?php
+require __DIR__ . '/lib/contenido.php';
+header('Cache-Control: no-cache');
+?>
 <!doctype html>
 <html lang="es">
 <head>
@@ -73,89 +77,12 @@
         </div>
       </section>
 
-      <!-- Últimas publicaciones. Para añadir una, copia un <article> y ponlo el primero:
-           sale en grande con la descripción «larga», y las demás enseñan la «corta». -->
+      <!-- Últimas publicaciones: las seis más nuevas. La primera sale en grande con la descripción «larga»
+           y las demás enseñan la «corta». Se escriben en /admin -->
       <section class="publicaciones" id="publicaciones">
         <h2 class="franja">Últimas publicaciones</h2>
         <div class="lista">
-        <article class="post">
-          <a href="/de-que-esta-hecho-el-universo-explicado-con-un-bizcocho/">
-            <span class="foto">
-              <img class="apagada" src="/img/bizcocho.jpg" alt="" width="1280" height="720" loading="lazy">
-              <img class="color" src="/img/bizcocho.jpg" alt="" width="1280" height="720" loading="lazy">
-            </span>
-            <span class="tipo">Vídeo · Cosmos</span>
-            <h3>¿De qué está hecho el Universo? Explicado con un bizcocho</h3>
-            <span class="resumen corta">Igual que un bizcocho, el Universo tiene una receta muy bien definida.</span>
-            <span class="resumen larga">Igual que un bizcocho, el Universo tiene una receta muy bien definida. En este vídeo hacemos uno mientras te explico todo lo que tiene en común con nuestro Universo. Eso sí, si te entra hambre no me hago responsable.</span>
-          </a>
-        </article>
-
-        <article class="post">
-          <a href="https://beyondthecmb.com/quantum-cafe-superposicion-cuantica-en-la-cola-de-una-cafeteria/">
-            <span class="foto">
-              <img class="apagada" src="/img/cafe.jpg" alt="" width="960" height="540" loading="lazy">
-              <img class="color" src="/img/cafe.jpg" alt="" width="960" height="540" loading="lazy">
-            </span>
-            <span class="tipo">Vídeo · Cuántica</span>
-            <h3>Superposición cuántica en la cola de una cafetería</h3>
-            <span class="resumen corta">¿Qué tienen en común? Mucho más de lo que parece…</span>
-            <span class="resumen larga">En la cola de una cafetería pasa de todo, incluso más de lo que pueda parecer. Las dudas que nos surgen antes de pedir tienen bastantes similitudes con uno de los fenómenos más extraños de la física cuántica: la superposición. ¡Coge algo para comer y descúbrelo en este vídeo!</span>
-          </a>
-        </article>
-
-        <article class="post">
-          <a href="https://beyondthecmb.com/los-electrones-tambien-van-en-autobus/">
-            <span class="foto">
-              <img class="apagada" src="/img/bus.jpg" alt="" width="960" height="540" loading="lazy">
-              <img class="color" src="/img/bus.jpg" alt="" width="960" height="540" loading="lazy">
-            </span>
-            <span class="tipo">Artículo · Cuántica</span>
-            <h3>La Regla de Hund y por qué los electrones van en autobús</h3>
-            <span class="resumen corta">También tienen reglas y manías al escoger su sitio.</span>
-            <span class="resumen larga">Igual que los humanos cuando nos subimos en un autobús, los electrones también tienen reglas y manías a la hora de escoger su sitio en el átomo. ¡Descubre cuáles en este artículo!</span>
-          </a>
-        </article>
-
-        <article class="post">
-          <a href="https://beyondthecmb.com/hablando-a-pelotazos-como-se-comunican-los-electrones/">
-            <span class="foto">
-              <img class="apagada" src="/img/nieve.jpg" alt="" width="960" height="540" loading="lazy">
-              <img class="color" src="/img/nieve.jpg" alt="" width="960" height="540" loading="lazy">
-            </span>
-            <span class="tipo">Vídeo · Cuántica</span>
-            <h3>¿Cómo pueden comunicarse los electrones?</h3>
-            <span class="resumen corta">De una manera muy sorprendente: tirándose fotones los unos a los otros.</span>
-            <span class="resumen larga">Los electrones también necesitan comunicarse: ¿cómo si no van a decirse que se aparten o se acerquen? Nosotros utilizamos idiomas, pero ellos tienen una manera mucho más increíble y divertida de hacerlo: a «fotonazo» limpio. ¡Descúbrelo en este vídeo!</span>
-          </a>
-        </article>
-
-        <article class="post">
-          <a href="https://beyondthecmb.com/experimentos-de-electricidad/">
-            <span class="foto">
-              <img class="apagada" src="/img/plasma.jpg" alt="" width="960" height="540" loading="lazy">
-              <img class="color" src="/img/plasma.jpg" alt="" width="960" height="540" loading="lazy">
-            </span>
-            <span class="tipo">Experimentos · Ciencia cotidiana</span>
-            <h3>12 experimentos científicos sobre electricidad</h3>
-            <span class="resumen corta">Una gran variedad de experimentos prácticos sobre electricidad y magnetismo.</span>
-            <span class="resumen larga">¿Tienes ganas de experimentar con la electricidad? Aquí encontrarás experimentos de todo tipo: desde electricidad estática, bolas de plasma o inducción electromagnética hasta una pila que es capaz de moverse por sí misma.</span>
-          </a>
-        </article>
-
-        <article class="post">
-          <a href="https://beyondthecmb.com/13-experimentos-cientificos-sobre-presion/">
-            <span class="foto">
-              <img class="apagada" src="/img/barril.jpg" alt="" width="960" height="540" loading="lazy">
-              <img class="color" src="/img/barril.jpg" alt="" width="960" height="540" loading="lazy">
-            </span>
-            <span class="tipo">Experimentos · Ciencia cotidiana</span>
-            <h3>13 experimentos científicos sobre presión</h3>
-            <span class="resumen corta">La presión esconde más secretos y efectos increíbles de lo que parece.</span>
-            <span class="resumen larga">¿Sabías que la presión esconde más secretos y efectos increíbles de lo que parece? Descúbrelo con estos 13 experimentos, desde crear un cohete con una botella de agua hasta hervir agua a temperatura ambiente. ¡El último te hará explotar la cabeza (y un barril)!</span>
-          </a>
-        </article>
-
+<?php array_map('tarjeta', array_slice(lista(), 0, 6)) ?>
         </div>
       </section>
 

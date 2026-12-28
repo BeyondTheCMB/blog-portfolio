@@ -5,6 +5,8 @@
   const editor = $('#editor'), texto = $('#texto'), aviso = $('#aviso'), datos = $('#datos');
   const portada = $('#portada'), sobreFoto = $('#sobre-foto'), archivo = $('#archivo'), apertura = $('.apertura');
   let antes = editor.dataset.antes, estado = editor.dataset.estado, imagen = editor.dataset.imagen;
+  const tiradores = $('#tiradores'), sobreCaja = $('#sobre-caja');
+  let activa = null, encuadrando = false;    // el cuadro o marco elegido de una maqueta
   let cambios = false, guardando = false, nombreAMano = antes !== '';
 
   const avisar = (t, mal = false) => { aviso.textContent = t; aviso.classList.toggle('mal', mal); };
@@ -12,7 +14,7 @@
     $('#guardar').textContent = estado === 'borrador' ? 'Guardar borrador' : 'Pasar a borrador';
     $('#publicar').textContent = estado === 'borrador' ? 'Publicar' : 'Guardar cambios';
   };
-  const cambio = () => { cambios = true; pintarRegla(); if (!guardando) avisar('Hay cambios sin guardar'); };
+  const cambio = () => { cambios = true; if (activa) crecer(activa); colocar(); pintarRegla(); if (!guardando) avisar('Hay cambios sin guardar'); };
   rotulos();
 
   /* ---- De la página al texto con marcas ---- */
@@ -80,6 +82,17 @@
     return m && `{${m}}\n\n`;
   };
 
+  // Los cuadros se guardan en orden de lectura, que es como salen en el móvil
+  const lugar = (c) => c.dataset.lugar.split(' ').map(Number);
+  const OPCIONES = ['capa', 'fondo', 'forma', 'ajuste', 'foco', 'imagen', 'video'];
+  const maquetaAMarcas = (m) => {
+    const cajas = [...m.children].sort((a, b) => lugar(a)[1] - lugar(b)[1] || lugar(a)[0] - lugar(b)[0]);
+    return ['{maqueta}', ...cajas.map((c) => {
+      const datos = [c.dataset.lugar, ...OPCIONES.filter((k) => c.dataset[k]).map((k) => `${k}: ${c.dataset[k]}`)].join('; ');
+      return c.matches('.marco') ? `{marco: ${datos}}` : `{caja: ${datos}}\n\n${aMarcas(c.firstElementChild)}`.trim();
+    }), '{fin}'].join('\n\n');
+  };
+
   const aMarcas = (raiz) => {
     const sale = [];
     let suelto = [];
@@ -99,7 +112,8 @@
       }
       cerrar();
       const m = medidas(n);
-      if (n.dataset.bloque) sale.push(m + n.dataset.bloque);
+      if (n.matches('.maqueta')) sale.push(maquetaAMarcas(n));
+      else if (n.dataset.bloque) sale.push(m + n.dataset.bloque);
       else if (n.matches('figure[data-imagen]')) {
         const pie = n.querySelector('figcaption');
         const lado = ['derecha', 'izquierda'].find((l) => n.classList.contains(l));
@@ -154,11 +168,16 @@
       if (!pie) f.append(pie = document.createElement('figcaption'));
       pie.contentEditable = 'true';
     }
-    for (const b of raiz.querySelectorAll('[data-bloque]')) b.contentEditable = 'false';
+    for (const b of raiz.querySelectorAll('[data-bloque], .maqueta')) b.contentEditable = 'false';
+    for (const d of raiz.querySelectorAll('.dentro')) d.contentEditable = 'true';
   };
   const ordenar = () => {
     // El navegador mete a veces la lista dentro del párrafo: se saca
     for (const l of texto.querySelectorAll('p > ul, p > ol')) l.parentNode.replaceWith(...l.parentNode.childNodes);
+    for (const d of texto.querySelectorAll('.dentro')) {
+      if (!d.firstElementChild && !d.textContent.trim()) d.innerHTML = '<p><br></p>';
+      d.classList.toggle('vacio', d.children.length === 1 && d.firstElementChild.nodeName === 'P' && !d.textContent.trim());
+    }
     // Siempre queda un párrafo al final para seguir escribiendo
     if (texto.lastElementChild?.nodeName !== 'P') texto.insertAdjacentHTML('beforeend', '<p><br></p>');
     texto.classList.toggle('vacio', texto.children.length === 1 && !texto.textContent.trim());
@@ -169,7 +188,20 @@
     if (e.key !== 'Enter' || e.shiftKey) return;
     if (e.target.closest('figcaption')) return void e.preventDefault();
     const cita = bloqueActual();
-    if (cita?.nodeName !== 'BLOCKQUOTE') return;
+    if (cita?.nodeName !== 'BLOCKQUOTE') {
+      // Si se acaba de quitar la negrita, el navegador la vuelve a poner en la línea nueva
+      const quitadas = Object.entries({ bold: 'b, strong', italic: 'i, em', underline: 'u' }).filter(([o]) => !document.queryCommandState(o)).map(([, m]) => m).join();
+      texto.addEventListener('input', () => {
+        guardarMarca();
+        const n = bloqueActual(), sobran = quitadas && !n.textContent.trim() ? [...n.querySelectorAll(quitadas)] : [];
+        if (!sobran.length) return;
+        for (const m of sobran) m.replaceWith(...m.childNodes);
+        marca = document.createRange();
+        marca.setStart(n.querySelector('br')?.parentNode || n, 0);
+        volverAMarca();
+      }, { once: true });
+      return;
+    }
     e.preventDefault();
     const sigue = cita.nextElementSibling;
     if (sigue?.nodeName !== 'P' || sigue.textContent.trim()) cita.insertAdjacentHTML('afterend', '<p><br></p>');
@@ -184,7 +216,7 @@
   ordenar();
   let tamano = 3;
   const ajustarTamano = () => { for (const f of texto.querySelectorAll('font[size="7"]')) f.size = tamano; };
-  document.addEventListener('input', (e) => { ajustarTamano(); ordenar(); cambio(); if (texto.contains(e.target)) apuntar(); });
+  document.addEventListener('input', (e) => { if (sobreCaja.contains(e.target)) return; ajustarTamano(); ordenar(); cambio(); if (texto.contains(e.target)) apuntar(); });
 
   // Al pegar desde otra página se queda solo el formato que tiene la plantilla
   const escapar = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -240,7 +272,10 @@
   });
   texto.addEventListener('drop', (e) => {
     const foto = [...e.dataTransfer.files].find((f) => f.type.startsWith('image/'));
-    if (foto) { e.preventDefault(); meterImagen(foto); }
+    if (!foto) return;
+    e.preventDefault();
+    const marco = e.target.closest?.('.marco');
+    if (marco) ponerFoto(marco, foto); else meterImagen(foto);
   });
 
   /* ---- Barra de formato ---- */
@@ -249,8 +284,10 @@
     const s = getSelection();
     if (s.rangeCount && texto.contains(s.anchorNode)) marca = s.getRangeAt(0).cloneRange();
   };
+  // Dónde se está escribiendo: el artículo o un cuadro de texto
+  const raizDe = (n) => (n?.nodeType === 1 ? n : n?.parentElement)?.closest('.dentro') || texto;
   const volverAMarca = () => {
-    texto.focus({ preventScroll: true });
+    raizDe(marca && texto.contains(marca.startContainer) ? marca.startContainer : null).focus({ preventScroll: true });
     if (!marca || !texto.contains(marca.startContainer)) {
       marca = document.createRange();
       marca.selectNodeContents(texto.lastElementChild);
@@ -264,8 +301,9 @@
   };
   const bloqueActual = () => {
     let n = marca && texto.contains(marca.startContainer) ? marca.startContainer : texto.lastElementChild;
-    while (n && n !== texto && n.parentNode !== texto) n = n.parentNode;
-    return n === texto ? texto.children[marca.startOffset] || texto.lastElementChild : n;
+    const raiz = raizDe(n);
+    while (n && n !== raiz && n.parentNode !== raiz) n = n.parentNode;
+    return n === raiz ? raiz.children[marca.startOffset] || raiz.lastElementChild : n;
   };
   const meterBloque = (html) => {
     const caja = document.createElement('div');
@@ -297,6 +335,7 @@
   const meterVideo = (url) => {
     const v = codigoVideo(url);
     if (!v) return avisar('Esa dirección no es de un vídeo de YouTube.', true);
+    if (activa) return void nuevaCaja(marcoDe({ video: `https://www.youtube.com/watch?v=${v}` }));
     meterBloque(`<div class="centro" data-bloque="https://www.youtube.com/watch?v=${v}"><a class="video"><img src="https://i.ytimg.com/vi/${v}/hqdefault.jpg" alt=""><span class="boton">Ver el vídeo</span></a></div>`);
   };
 
@@ -332,6 +371,7 @@
     if (!historia[paso + d]) return;
     paso += d;
     elegir(null);
+    activar(null);
     texto.innerHTML = historia[paso].html;
     ordenar();
     const c = historia[paso].cursor;
@@ -349,9 +389,10 @@
   /* ---- Bloques elegidos: la imagen marcada, o todos los que toca la selección ---- */
   const bloques = () => {
     if (elegida) return [elegida];
+    if (activa?.matches('.marco')) return [];
     if (!marca || !texto.contains(marca.startContainer)) return [];
-    if (marca.collapsed) return [bloqueActual()].filter(Boolean);
-    return [...texto.children].filter((n) => marca.intersectsNode(n));
+    if (marca.collapsed) return [bloqueActual()].filter((n) => n && !n.matches('.maqueta'));
+    return [...raizDe(marca.startContainer).children].filter((n) => marca.intersectsNode(n) && !n.matches('.maqueta'));
   };
   // Pone al bloque el aspecto de sus medidas, igual que hace medidas() en lib/contenido.php
   const vestir = (n) => {
@@ -412,6 +453,8 @@
       if (url) meterVideo(url);
     },
     imagen() { elegirImagen(meterImagen); },
+    cuadro() { encajar() || nuevaCaja(cajaDe()); },
+    marco() { (elegida && encajar()) || nuevaCaja(marcoDe({})); },
     limpiar() {
       if (!elegida) {
         volverAMarca();
@@ -450,11 +493,17 @@
     boton('interlineado').value = n?.dataset.interlineado || '';
     pintarRegla();
   };
-  document.addEventListener('selectionchange', () => { guardarMarca(); pulsados(); });
+  document.addEventListener('selectionchange', () => {
+    guardarMarca();
+    const s = getSelection(), n = s.rangeCount && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement);
+    if (n && (texto.contains(n) || n.closest('.campo'))) activar(n.closest('.caja'));
+    pulsados();
+  });
 
   for (const s of document.querySelectorAll('select[data-orden]')) {
     s.addEventListener('change', () => {
       const o = s.dataset.orden, v = s.value;
+      if (activa?.matches('.marco')) return void pulsados();
       empezar();
       if (o === 'interlineado') medir('interlineado', v);
       if (elegida) return;
@@ -482,6 +531,8 @@
     b.addEventListener('mousedown', (e) => e.preventDefault());
     b.addEventListener('click', () => {
       const o = b.dataset.orden;
+      // Con un marco elegido no hay texto al que dar formato
+      if (activa?.matches('.marco') && !['deshacer', 'rehacer', 'cuadro', 'marco', 'imagen', 'video'].includes(o)) return;
       empezar();
       if (ordenes[o]) return void ordenes[o]();
       volverAMarca();
@@ -496,8 +547,20 @@
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === 'z' || k === 'y') { e.preventDefault(); irA(k === 'y' || e.shiftKey ? 1 : -1); }
+    // Seleccionar todo, dentro de un cuadro, es solo su texto
+    const cuadro = k === 'a' && e.target.closest('.dentro');
+    if (cuadro) { e.preventDefault(); getSelection().selectAllChildren(cuadro); }
   });
   texto.addEventListener('beforeinput', (e) => {
+    // Borrar junto a una maqueta no se la lleva por delante
+    const s = getSelection(), atras = e.inputType.startsWith('deleteContentB');
+    if (s.isCollapsed && s.rangeCount && /^delete/.test(e.inputType) && raizDe(s.anchorNode) === texto) {
+      const n = bloqueActual(), vecino = atras ? n?.previousElementSibling : n?.nextElementSibling;
+      const r = document.createRange();
+      if (n) r.selectNodeContents(n);
+      if (n && atras) r.setEnd(s.anchorNode, s.anchorOffset); else if (n) r.setStart(s.anchorNode, s.anchorOffset);
+      if (vecino?.matches('.maqueta') && !r.toString()) return void e.preventDefault();
+    }
     if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') { e.preventDefault(); irA(e.inputType === 'historyUndo' ? -1 : 1); }
   });
 
@@ -506,12 +569,13 @@
   const topes = { de: regla.querySelector('[data-lado=de]'), a: regla.querySelector('[data-lado=a]') };
   // De dónde a dónde va ahora un bloque, en tanto por ciento del ancho del texto
   const extension = (n) => {
+    if (n.matches('.caja')) { const [x, , w] = lugar(n); return [x * 2.5, (x + w) * 2.5]; }
     if (n.dataset.ancho) return n.dataset.ancho.split('-').map(Number);
     const caja = regla.getBoundingClientRect(), r = n.getBoundingClientRect();
     return [r.left, r.right].map((x) => Math.max(0, Math.min(100, Math.round((x - caja.left) / caja.width * 40) * 2.5)));
   };
   function pintarRegla() {
-    const n = bloques()[0];
+    const n = activa || bloques()[0];
     regla.toggleAttribute('data-quieta', !n);
     const [de, a] = n ? extension(n) : [0, 100];
     tramo.style.left = topes.de.style.left = `${de}%`;
@@ -521,10 +585,11 @@
     topes.a.setAttribute('aria-valuenow', a);
   }
   const extender = (lado, x) => {
-    for (const n of bloques()) {
+    for (const n of activa ? [activa] : bloques()) {
       let [de, a] = extension(n);
       const v = Math.max(0, Math.min(100, Math.round(x / 2.5) * 2.5));
       if (lado === 'de') de = Math.min(v, a - 10); else a = Math.max(v, de + 10);
+      if (activa) { const [, y, , h] = lugar(n); poner(n, [de / 2.5, y, (a - de) / 2.5, h]); continue; }
       // Las imágenes con texto al lado siguen pegadas a su borde
       if (n.matches('figure.derecha')) a = 100;
       if (n.matches('figure.izquierda')) de = 0;
@@ -538,7 +603,7 @@
   for (const [lado, tope] of Object.entries(topes)) {
     tope.addEventListener('mousedown', (e) => e.preventDefault());
     tope.addEventListener('pointerdown', (e) => {
-      if (!bloques().length) return avisar('Primero pon el cursor en un párrafo.', true);
+      if (!activa && !bloques().length) return avisar('Primero pon el cursor en un párrafo.', true);
       tope.setPointerCapture(e.pointerId);
       const mover = (m) => {
         const caja = regla.getBoundingClientRect();
@@ -557,14 +622,20 @@
     });
     tope.addEventListener('keydown', (e) => {
       const d = { ArrowLeft: -2.5, ArrowRight: 2.5 }[e.key];
-      if (!d || !bloques().length) return;
+      if (!d || !(activa || bloques().length)) return;
       e.preventDefault();
       extender(lado, Number(tope.getAttribute('aria-valuenow')) + d);
       apuntar();
     });
   }
-  regla.addEventListener('dblclick', () => medir('ancho', ''));
-  addEventListener('resize', () => { pintarRegla(); if (elegida) elegir(elegida); });
+  regla.addEventListener('dblclick', () => {
+    if (!activa) return medir('ancho', '');
+    const [, y, , h] = lugar(activa);
+    poner(activa, [0, y, 40, h]);
+    cambio();
+    apuntarYa();
+  });
+  addEventListener('resize', () => { pintarRegla(); colocar(); if (elegida) elegir(elegida); });
 
   /* ---- Imágenes ---- */
   let alElegir = null;
@@ -605,6 +676,8 @@
   const meterImagen = async (f) => {
     try {
       const nombre = await subir(f);
+      avisar('Hay cambios sin guardar');
+      if (activa) return void nuevaCaja(marcoDe({ imagen: nombre }));
       meterBloque(`<figure class="centro" data-imagen="${nombre}"><img src="/img/${nombre}" alt=""></figure>`);
     } catch (e) { avisar(e.message, true); }
   };
@@ -634,7 +707,8 @@
     pulsados();
   };
   document.addEventListener('click', (e) => {
-    if (sobreFoto.contains(e.target) || editor.contains(e.target)) return;
+    if ([sobreFoto, editor, sobreCaja, tiradores, archivo, $('#pedir')].some((n) => n.contains(e.target)) || !e.target.isConnected) return;
+    if (!e.target.closest('.caja')) activar(null);
     elegir(texto.contains(e.target) && !e.target.closest('figcaption') ? e.target.closest('figure, [data-bloque]') : null);
   });
   texto.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); });
@@ -645,6 +719,318 @@
     if (lado) { n.classList.remove('izquierda', 'centro', 'derecha'); n.classList.add(lado); delete n.dataset.ancho; vestir(n); elegir(n); } else { elegir(null); n.remove(); ordenar(); }
     cambio();
     apuntarYa();
+  });
+
+  /* ---- Maqueta: cuadros de texto y marcos de imagen sobre una rejilla de 40 columnas ---- */
+  function poner(c, l) {
+    c.dataset.lugar = l.join(' ');
+    ['--x', '--y', '--w', '--h'].forEach((k, i) => c.style.setProperty(k, l[i]));
+  }
+  const cajaDe = (nodos = []) => {
+    const c = document.createElement('div');
+    c.className = 'caja';
+    c.innerHTML = '<div class="dentro"></div>';
+    c.firstChild.append(...nodos);
+    poner(c, [0, 0, 19, 6]);
+    return c;
+  };
+  const marcoDe = (d) => {
+    const c = document.createElement('div');
+    c.className = 'caja marco';
+    Object.assign(c.dataset, d);
+    if (d.imagen) c.innerHTML = `<img src="/img/${d.imagen}" alt="">`;
+    if (d.video) c.innerHTML = `<a class="video"><img src="https://i.ytimg.com/vi/${codigoVideo(d.video)}/hqdefault.jpg" alt=""><span class="boton">Ver el vídeo</span></a>`;
+    poner(c, [0, 0, 19, 11]);
+    return c;
+  };
+  const chocan = ([x, y, w, h], [x2, y2, w2, h2]) => x < x2 + w2 && x2 < x + w && y < y2 + h2 && y2 < y + h;
+  const fondoDe = (m) => Math.max(0, ...[...m.children].map((c) => lugar(c)[1] + lugar(c)[3]));
+
+  // Si el texto no cabe en su cuadro, el cuadro crece y empuja lo que tiene debajo
+  function crecer(c) {
+    if (c.matches('.marco') || getComputedStyle(c.parentNode).display !== 'grid') return;
+    const [x, y, w, h] = lugar(c), borde = c.offsetHeight - c.clientHeight;
+    const falta = Math.ceil((c.firstElementChild.offsetHeight + borde) / (c.parentNode.clientWidth / 40) - 0.03) - h;
+    if (falta <= 0) return;
+    const bajan = [c], resto = [...c.parentNode.children].filter((o) => o !== c);
+    for (const p of bajan) {
+      const [px, py, pw, ph] = lugar(p);
+      for (const o of resto) {
+        const [ox, oy, ow] = lugar(o);
+        if (!bajan.includes(o) && oy >= py + ph && ox < px + pw && px < ox + ow) bajan.push(o);
+      }
+    }
+    for (const o of bajan.slice(1)) { const [ox, oy, ow, oh] = lugar(o); poner(o, [ox, oy + falta, ow, oh]); }
+    poner(c, [x, y, w, h + falta]);
+  }
+
+  const activar = (c) => {
+    if (c === activa) return;
+    activa = c;
+    encuadrar(false);
+    colocar();
+    pintarRegla();
+  };
+  const encuadrar = (si) => {
+    encuadrando = si && !!activa?.dataset.imagen && !activa.dataset.ajuste;
+    tiradores.classList.toggle('encuadrando', encuadrando);
+    sobreCaja.querySelector('[data-caja=encuadrar]').setAttribute('aria-pressed', encuadrando);
+    if (encuadrando) avisar('Arrastra la foto para elegir qué parte se ve.');
+  };
+  // Pone los tiradores y el menú alrededor del cuadro activo
+  function colocar() {
+    if (activa && !texto.contains(activa)) activa = null;
+    tiradores.hidden = sobreCaja.hidden = !activa;
+    if (!activa) return;
+    const tipo = activa.matches('.marco') ? 'marco' : 'texto';
+    for (const n of sobreCaja.children) {
+      if (n.dataset.de) n.hidden = !(n.dataset.de === tipo || (n.dataset.de === 'foto' && activa.dataset.imagen));
+      if (n.dataset.opcion) n.value = activa.dataset[n.dataset.opcion] || '';
+    }
+    sobreCaja.querySelector('[data-caja=foto]').textContent = activa.dataset.imagen || activa.dataset.video ? 'Cambiar' : 'Elegir imagen';
+    const r = activa.getBoundingClientRect(), base = tiradores.offsetParent?.getBoundingClientRect() || { left: -scrollX, top: -scrollY };
+    Object.assign(tiradores.style, { left: `${r.left - base.left}px`, top: `${r.top - base.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    // El menú va encima del cuadro; si ahí lo tapa la barra, justo debajo de ella
+    const alto = sobreCaja.offsetHeight, tope = editor.getBoundingClientRect().bottom + 6;
+    const arriba = Math.min(Math.max(r.top - alto - 14, tope), Math.max(r.bottom + 14, r.top - alto - 14));
+    sobreCaja.style.top = `${arriba - base.top}px`;
+    sobreCaja.style.left = `${Math.max(8, Math.min(r.left, document.documentElement.clientWidth - sobreCaja.offsetWidth - 8)) - base.left}px`;
+  }
+  addEventListener('scroll', colocar, { passive: true });
+
+  const escribirEn = (c) => {
+    marca = document.createRange();
+    marca.selectNodeContents(c.querySelector('.dentro').lastElementChild);
+    marca.collapse(false);
+    volverAMarca();
+  };
+  const elegirCaja = (c) => {
+    elegir(null);
+    if (c.matches('.marco')) { getSelection().removeAllRanges(); document.activeElement.blur(); }
+    activar(c);
+  };
+  const nuevaMaqueta = () => {
+    const m = document.createElement('div');
+    m.className = 'maqueta';
+    return m;
+  };
+  // Añade un cuadro: a la derecha del activo si hay hueco; si no, debajo de todo
+  function nuevaCaja(c, copia) {
+    const aqui = bloqueActual();
+    let m = activa?.parentNode;
+    if (!m && aqui?.previousElementSibling?.matches('.maqueta') && !aqui.textContent.trim()) m = aqui.previousElementSibling;
+    if (!m) {
+      m = nuevaMaqueta();
+      const vacio = aqui.matches('p') && !aqui.textContent.trim();
+      if (vacio) aqui.before(m); else aqui.after(m);
+    }
+    const [, , w, h] = lugar(c);
+    let sitio = [0, fondoDe(m) + (m.children.length ? 1 : 0), w, h];
+    if (activa) {
+      const [ax, ay, aw, ah] = lugar(activa), x = ax + aw + 1, ancho = Math.min(copia ? w : 40, 40 - x);
+      const lado = [x, ay, ancho, c.matches('.marco') && !copia ? Math.max(h, ah) : h];
+      if (ancho >= 8 && ![...m.children].some((o) => chocan(lado, lugar(o)))) sitio = lado;
+    }
+    poner(c, sitio);
+    m.append(c);
+    fijar(texto);
+    ordenar();
+    elegirCaja(c);
+    if (!c.matches('.marco')) escribirEn(c);
+    cambio();
+    apuntarYa();
+    c.scrollIntoView({ block: 'nearest' });
+  }
+  // Mete en cuadros los párrafos e imágenes seleccionados en el artículo
+  function encajar() {
+    if (activa || (!elegida && (!marca || marca.collapsed))) return false;
+    const suyos = bloques().filter((n) => n.parentNode === texto);
+    if (!suyos.length) return false;
+    let m = suyos[0].previousElementSibling;
+    if (!m?.matches('.maqueta')) { m = nuevaMaqueta(); suyos[0].before(m); }
+    elegir(null);
+    let c, y = fondoDe(m) + (m.children.length ? 1 : 0);
+    const anadir = (nueva, l) => { m.append(nueva); fijar(texto); poner(nueva, l); crecer(nueva); y += lugar(nueva)[3]; return nueva; };
+    for (let i = 0; i < suyos.length; i++) {
+      const n = suyos[i], video = n.dataset.bloque?.startsWith('http') && n.dataset.bloque;
+      if (n.matches('figure') || video) {
+        const [de, a] = extension(n), w = (a - de) / 2.5, foto = n.querySelector('img'), pie = n.querySelector('figcaption');
+        const alto = video ? w * 9 / 16 : w * (foto.naturalHeight / foto.naturalWidth || 0.6);
+        c = anadir(marcoDe(video ? { video } : { imagen: n.dataset.imagen }), [de / 2.5, y, w, Math.max(2, Math.round(alto))]);
+        if (pie?.textContent.trim()) {
+          const p = document.createElement('p');
+          p.append(...pie.childNodes);
+          anadir(cajaDe([p]), [de / 2.5, y, w, 1]);
+        }
+        n.remove();
+      } else {
+        const juntos = [n];
+        while (suyos[i + 1] && !suyos[i + 1].matches('figure, [data-bloque^=http]')) juntos.push(suyos[++i]);
+        c = anadir(cajaDe(juntos), [0, y, 40, 1]);
+      }
+      y += 1;
+    }
+    ordenar();
+    elegirCaja(c);
+    if (!c.matches('.marco')) escribirEn(c);
+    cambio();
+    apuntarYa();
+    return true;
+  }
+  async function ponerFoto(c, f) {
+    try {
+      const nombre = await subir(f);
+      delete c.dataset.video;
+      delete c.dataset.foco;
+      c.style.removeProperty('--foco');
+      c.dataset.imagen = nombre;
+      c.innerHTML = `<img src="/img/${nombre}" alt="">`;
+      cambio();
+      apuntarYa();
+    } catch (e) { avisar(e.message, true); }
+  }
+
+  // Arrastrar: mover el cuadro, estirarlo por un lado o mover la foto dentro de su marco
+  const arrastrar = (e, modo) => {
+    if (e.button || getComputedStyle(activa.parentNode).display !== 'grid') return;
+    e.preventDefault();
+    if (espera) apuntarYa();
+    const c = activa, m = c.parentNode, celda = m.clientWidth / 40, antes = [...m.children].map((n) => [n, lugar(n)]);
+    const [x, y, w, h] = lugar(c), x0 = e.clientX, y0 = e.clientY + scrollY, foto = c.querySelector('img');
+    const foco = (c.dataset.foco || '50 50').split(' ').map(Number);
+    let movido = false;
+    const mover = (ev) => {
+      const px = ev.clientX - x0, py = ev.clientY + scrollY - y0;
+      if (!movido && Math.hypot(px, py) < 4) return;
+      movido = true;
+      if (modo === 'foto') {
+        const k = Math.max(c.clientWidth / foto.naturalWidth, c.clientHeight / foto.naturalHeight);
+        const sobra = [foto.naturalWidth * k - c.clientWidth, foto.naturalHeight * k - c.clientHeight];
+        const f = [px, py].map((d, i) => (sobra[i] < 1 ? 50 : Math.round(Math.max(0, Math.min(100, foco[i] - d / sobra[i] * 100)))));
+        c.dataset.foco = f.join(' ');
+        c.style.setProperty('--foco', `${f[0]}% ${f[1]}%`);
+        return;
+      }
+      m.classList.add('moviendo');
+      const dx = Math.round(px / celda), dy = Math.round(py / celda);
+      for (const [n, l] of antes) poner(n, l);
+      let de = x, a = x + w, arriba = y, abajo = y + h;
+      if (modo === 'mover') {
+        de = Math.max(0, Math.min(40 - w, x + dx));
+        a = de + w;
+        arriba = Math.max(0, y + dy);
+        abajo = arriba + h;
+      } else {
+        if (modo.includes('o')) de = Math.max(0, Math.min(a - 2, x + dx));
+        if (modo.includes('e')) a = Math.min(40, Math.max(de + 2, x + w + dx));
+        if (modo.includes('n')) arriba = Math.max(0, Math.min(abajo - 1, y + dy));
+        if (modo.includes('s')) abajo = Math.max(arriba + 1, y + h + dy);
+      }
+      poner(c, [de, arriba, a - de, abajo - arriba]);
+      crecer(c);
+      colocar();
+      pintarRegla();
+      if (ev.clientY > innerHeight - 30) scrollBy(0, 20);
+      else if (ev.clientY < editor.getBoundingClientRect().bottom + 10 && scrollY) scrollBy(0, -20);
+    };
+    const fin = () => {
+      removeEventListener('pointermove', mover);
+      removeEventListener('pointerup', fin);
+      removeEventListener('pointercancel', fin);
+      m.classList.remove('moviendo');
+      if (!movido) return;
+      // Al soltar llega un clic, que puede caer fuera del cuadro y quitarle la selección
+      const nada = (ev) => ev.stopPropagation();
+      addEventListener('click', nada, true);
+      setTimeout(() => removeEventListener('click', nada, true));
+      cambio();
+      apuntarYa();
+    };
+    addEventListener('pointermove', mover);
+    addEventListener('pointerup', fin);
+    addEventListener('pointercancel', fin);
+  };
+  texto.addEventListener('pointerdown', (e) => {
+    const c = e.target.closest('.caja');
+    if (!c || e.target.closest('.dentro')) return;
+    e.preventDefault();
+    if (!c.matches('.marco')) return;
+    elegirCaja(c);
+    if (e.pointerType !== 'touch') arrastrar(e, encuadrando ? 'foto' : 'mover');
+  });
+  // En un cuadro, pulsar en el hueco que queda debajo del texto pone el cursor al final
+  texto.addEventListener('mousedown', (e) => {
+    const c = e.target.closest('.caja');
+    if (!c || e.target.closest('.dentro')) return;
+    e.preventDefault();
+    if (!c.matches('.marco')) escribirEn(c);
+  });
+  texto.addEventListener('dblclick', (e) => {
+    if (!e.target.closest('.marco')) return;
+    if (activa.dataset.imagen) encuadrar(!encuadrando);
+    else if (!activa.dataset.video) accionesCaja.foto();
+  });
+  tiradores.addEventListener('pointerdown', (e) => arrastrar(e, e.target.dataset.tira));
+  tiradores.addEventListener('mousedown', (e) => e.preventDefault());
+
+  const empujar = (dx, dy) => {
+    const [x, y, w, h] = lugar(activa);
+    poner(activa, [Math.max(0, Math.min(40 - w, x + dx)), Math.max(0, y + dy), w, h]);
+    cambio();
+    apuntar();
+  };
+  const accionesCaja = {
+    foto() { const c = activa; elegirImagen((f) => ponerFoto(c, f)); },
+    encuadrar() {
+      if (activa.dataset.ajuste) { delete activa.dataset.ajuste; cambio(); apuntarYa(); }
+      encuadrar(!encuadrando);
+    },
+    delante() { capa(Math.max, 1); },
+    detras() { capa(Math.min, -1); },
+    duplicar() {
+      const c = activa.cloneNode(true);
+      nuevaCaja(c, true);
+    },
+    quitar() {
+      const m = activa.parentNode;
+      activa.remove();
+      if (!m.children.length) m.remove();
+      activar(null);
+      ordenar();
+      cambio();
+      apuntarYa();
+    },
+  };
+  const capa = (cual, d) => {
+    const v = cual(...[...activa.parentNode.children].filter((c) => c !== activa).map((c) => Number(c.dataset.capa || 0)), 0) + d;
+    activa.dataset.capa = v;
+    activa.style.setProperty('--capa', v);
+    cambio();
+    apuntarYa();
+  };
+  sobreCaja.addEventListener('mousedown', (e) => { if (!e.target.closest('select')) e.preventDefault(); });
+  sobreCaja.addEventListener('pointerdown', (e) => { if (e.target.dataset.caja === 'mover') { encuadrar(false); arrastrar(e, 'mover'); } });
+  sobreCaja.addEventListener('click', (e) => accionesCaja[e.target.dataset.caja]?.());
+  sobreCaja.addEventListener('change', (e) => {
+    const k = e.target.dataset.opcion;
+    if (e.target.value) activa.dataset[k] = e.target.value; else delete activa.dataset[k];
+    encuadrar(false);
+    cambio();
+    apuntarYa();
+  });
+  document.addEventListener('keydown', (e) => {
+    // Con un marco elegido, o recién quitado, el cursor no está en el texto
+    if ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key) && document.activeElement === document.body) {
+      e.preventDefault();
+      return void irA(/y/i.test(e.key) || e.shiftKey ? 1 : -1);
+    }
+    const enMover = document.activeElement.dataset.caja === 'mover';
+    if (!activa || !(enMover || (activa.matches('.marco') && document.activeElement === document.body))) return;
+    const flecha = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    const k = e.key.toLowerCase();
+    if (flecha) { e.preventDefault(); empujar(...flecha); }
+    else if (!enMover && (k === 'delete' || k === 'backspace')) { e.preventDefault(); accionesCaja.quitar(); }
+    else if (k === 'escape') activar(null);
   });
 
   /* ---- Datos ---- */

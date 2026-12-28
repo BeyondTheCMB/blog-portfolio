@@ -10,8 +10,8 @@
         <button type="button" data-orden="deshacer" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5 3.5 8.5 7 12"/><path d="M4 8.5h7.5a4 4 0 0 1 0 8H8"/></svg></button>
         <button type="button" data-orden="rehacer" title="Rehacer (Ctrl+Y)" aria-label="Rehacer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 5 3.5 3.5L13 12"/><path d="M16 8.5H8.5a4 4 0 0 0 0 8H12"/></svg></button>
         <i class="sep"></i>
-        <select data-orden="estilo" title="Estilo" aria-label="Estilo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option><option value="blockquote">Cita</option></select>
-        <select data-orden="letra" title="Fuente" aria-label="Fuente"><option value="normal">Fuente normal</option><option value="instrument">Instrument Sans</option><option value="unbounded">Unbounded</option><option value="literata">Literata</option><option value="jetbrains">JetBrains Mono</option><option value="caveat">Caveat</option></select>
+        <select data-orden="estilo" title="Estilo" aria-label="Estilo"><option value="p">Texto</option><option value="h2">Título</option><option value="h3">Subtítulo</option><option value="blockquote">Cita</option></select>
+        <select data-orden="letra" title="Fuente" aria-label="Fuente"><option value="normal">Fuente</option><option value="instrument">Instrument Sans</option><option value="unbounded">Unbounded</option><option value="literata">Literata</option><option value="jetbrains">JetBrains Mono</option><option value="caveat">Caveat</option></select>
         <select data-orden="tamano" title="Tamaño" aria-label="Tamaño"><option value="2">Pequeño</option><option value="3">Mediano</option><option value="5">Grande</option><option value="6">Muy grande</option></select>
         <i class="sep"></i>
         <button type="button" data-orden="bold" title="Negrita (Ctrl+B)" aria-label="Negrita"><b>N</b></button>
@@ -32,6 +32,9 @@
         <button type="button" data-orden="enlace" title="Enlace" aria-label="Enlace"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3 3 0 0 0 4.3 0l2.7-2.7a3 3 0 0 0-4.3-4.3l-1 1"/><path d="M11.5 8.5a3 3 0 0 0-4.3 0l-2.7 2.7a3 3 0 0 0 4.3 4.3l1-1"/></svg></button>
         <button type="button" data-orden="imagen" title="Imagen" aria-label="Imagen"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><circle cx="7" cy="8.3" r="1.3"/><path d="m3 14.5 4.2-3.7 2.8 2.4 3-3 4.3 4"/></svg></button>
         <button type="button" data-orden="video" title="Vídeo de YouTube" aria-label="Vídeo de YouTube"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M8.5 7.5v5l4-2.5z" fill="currentColor"/></svg></button>
+        <i class="sep"></i>
+        <button type="button" data-orden="cuadro" title="Cuadro de texto. Si hay párrafos seleccionados, los mete dentro" aria-label="Cuadro de texto"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13"/><path d="M6.5 7h7M10 7v6.5"/></svg></button>
+        <button type="button" data-orden="marco" title="Marco de imagen" aria-label="Marco de imagen"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13"/><path d="m2.5 3.5 15 13M17.5 3.5l-15 13" stroke-width="1.2"/></svg></button>
         <i class="sep"></i>
         <button type="button" data-orden="limpiar" title="Quitar formato" aria-label="Quitar formato"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4.5h11M10.5 4.5 8.5 15.5"/><path d="m12.5 11.5 4.5 4.5M17 11.5 12.5 16"/></svg></button>
       </div>
@@ -61,4 +64,20 @@
       <button type="button" data-lado="izquierda">Izquierda</button><button type="button" data-lado="centro">Centro</button><button type="button" data-lado="derecha">Derecha</button><button type="button" data-lado="">Quitar</button>
     </div>
     <div class="guias" id="guias" hidden></div>
+    <!-- Lo que sale alrededor del cuadro o marco elegido -->
+    <div class="tiradores" id="tiradores" hidden>
+<?php foreach (['no', 'n', 'ne', 'e', 'se', 's', 'so', 'o'] as $l): ?>
+      <i data-tira="<?= $l ?>"></i>
+<?php endforeach ?>
+    </div>
+    <div class="sobre-foto" id="sobre-caja" role="toolbar" aria-label="Cuadro elegido" hidden>
+      <button type="button" class="mover" data-caja="mover" title="Arrastra para mover (o usa las flechas del teclado)">✥ Mover</button>
+      <select data-opcion="fondo" data-de="texto" aria-label="Fondo del cuadro"><option value="">Sin fondo</option><option value="oscuro">Fondo oscuro</option><option value="lila">Fondo lila</option><option value="azul">Fondo azul</option><option value="claro">Fondo claro</option><option value="linea">Solo línea</option></select>
+      <button type="button" data-caja="foto" data-de="marco">Elegir imagen</button>
+      <button type="button" data-caja="encuadrar" data-de="foto" title="Mover la foto dentro del marco (o doble clic en ella)">Encuadrar</button>
+      <select data-opcion="ajuste" data-de="foto" aria-label="Ajuste de la imagen"><option value="">Llenar el marco</option><option value="entera">Imagen entera</option></select>
+      <select data-opcion="forma" data-de="marco" aria-label="Forma del marco"><option value="">Recto</option><option value="redonda">Redondeado</option><option value="circulo">Círculo</option></select>
+      <button type="button" data-caja="delante" title="Traer delante">Delante</button><button type="button" data-caja="detras" title="Llevar detrás">Detrás</button>
+      <button type="button" data-caja="duplicar">Duplicar</button><button type="button" data-caja="quitar">Quitar</button>
+    </div>
     <dialog id="pedir"><form method="dialog"><label><span></span><input type="url" required placeholder="https://"></label><div><button value="no" formnovalidate>Cancelar</button><button class="principal" value="si">Añadir</button></div></form></dialog>

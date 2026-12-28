@@ -112,6 +112,8 @@ function video(string $codigo, string $imagen, string $titulo): string {
 // Formato de unas palabras: [así]{literata, grande}
 const LETRAS = ['instrument', 'unbounded', 'literata', 'jetbrains', 'caveat'];
 const TAMANOS = ['pequeño', 'grande', 'enorme'];
+// Fondos de un cuadro de texto
+const FONDOS = ['oscuro', 'lila', 'azul', 'claro', 'linea'];
 const MARCAS = ['subrayado' => 'u', 'arriba' => 'sup', 'abajo' => 'sub'];
 
 function con_formato(string $texto, string $formato): string {
@@ -160,8 +162,58 @@ function frase(string $t): string {
   return preg_replace_callback('/\x03(\d+)\x04/', fn($m) => limpio(chr($m[1])), $t);
 }
 
+/* Una maqueta: cuadros de texto y marcos de imagen colocados en una rejilla de 40 columnas.
+   Cada uno empieza con {caja: x y ancho alto; …} o {marco: x y ancho alto; imagen: foto.jpg; …}, medidos en casillas */
+function maqueta(string $t): string {
+  $html = '';
+  $trozos = preg_split('/^\{(caja|marco): *([^{}]+)\}[ \t]*$/mu', $t, -1, PREG_SPLIT_DELIM_CAPTURE);
+  for ($i = 1; $i < count($trozos); $i += 3) {
+    [$tipo, $datos, $dentro] = array_slice($trozos, $i, 3);
+    $partes = explode(';', $datos);
+    if (!preg_match('/^(\d{1,2}) (\d{1,3}) (\d{1,2}) (\d{1,3})$/D', trim(array_shift($partes)), $m)) $m = [0, 0, 0, 40, 6];
+    [$x, $y, $w, $h] = array_map('intval', array_slice($m, 1));
+    $x = min($x, 38);
+    $w = max(2, min($w, 40 - $x));
+    $h = max(1, $h);
+    $o = [];
+    foreach ($partes as $par) {
+      [$que, $valor] = array_map('trim', array_pad(explode(':', $par, 2), 2, ''));
+      $o[$que] = $valor;
+    }
+    $estilo = "--x:$x;--y:$y;--w:$w;--h:$h;";
+    $atributos = " data-lugar=\"$x $y $w $h\"";
+    if (preg_match('/^-?\d{1,3}$/D', $o['capa'] ?? '')) {
+      $atributos .= " data-capa=\"$o[capa]\"";
+      $estilo .= "--capa:$o[capa];";
+    }
+    if (preg_match('/^(\d{1,2}|100) (\d{1,2}|100)$/D', $o['foco'] ?? '', $f)) {
+      $atributos .= " data-foco=\"$o[foco]\"";
+      $estilo .= "--foco:$f[1]% $f[2]%;";
+    }
+    foreach (['fondo' => FONDOS, 'forma' => ['redonda', 'circulo'], 'ajuste' => ['entera']] as $que => $valores) {
+      if (in_array($o[$que] ?? '', $valores, true)) $atributos .= " data-$que=\"$o[$que]\"";
+    }
+    if ($tipo === 'caja') {
+      $html .= "<div class=\"caja\"$atributos style=\"$estilo\"><div class=\"dentro\">" . texto($dentro) . "</div></div>\n";
+      continue;
+    }
+    $foto = $o['imagen'] ?? '';
+    $v = codigo_youtube($o['video'] ?? '');
+    if ($v) $atributos .= ' data-video="https://www.youtube.com/watch?v=' . $v . '"';
+    elseif ($foto !== '') $atributos .= ' data-imagen="' . limpio($foto) . '"';
+    $html .= "<div class=\"caja marco\"$atributos style=\"$estilo\">"
+      . ($v ? video($v, "https://i.ytimg.com/vi/$v/hqdefault.jpg", 'Vídeo de YouTube') : ($foto === '' ? '' : '<img src="' . limpio(imagen($foto)) . '" alt="" loading="lazy">'))
+      . "</div>\n";
+  }
+  return "<div class=\"maqueta\">\n$html</div>\n";
+}
+
 /* Convierte el texto del artículo en HTML, bloque a bloque */
 function texto(string $t): string {
+  $partes = preg_split('/^\{maqueta\}[ \t]*\n(.*?)^\{fin\}[ \t]*$/msu', $t, -1, PREG_SPLIT_DELIM_CAPTURE);
+  if (count($partes) > 1) {
+    return implode('', array_map(fn($p, $i) => $i % 2 ? maqueta($p) : texto($p), $partes, array_keys($partes)));
+  }
   // Títulos, imágenes, vídeos, piezas y listas cuentan como bloque aunque no se deje una línea en blanco
   $t = preg_replace('~^(#{2,3} .+|!\[.*\]\(.+\)(?:\{\w+\})?|https?://\S+|\[pieza:.*\]|\{[^{}]+\})[ \t]*$~mu', "\n$1\n", $t);
   $t = preg_replace('/^(?!- |\d+\. |\s)(.+)\n(?=- |\d+\. )/mu', "$1\n\n", $t);

@@ -4,6 +4,12 @@
     <h1>Artículos</h1>
     <a class="boton" href="/admin/?accion=nuevo">Escribir uno nuevo</a>
   </header>
+<?php if ($n = count(por_traer())): ?>
+  <form class="traer" method="post" action="/admin/?accion=traer">
+    <p><?= $n === 1 ? 'Hay un artículo del WordPress ya adaptado' : "Hay $n artículos del WordPress ya adaptados" ?> al formato nuevo. Los que ya has escrito aquí no se tocan.</p>
+    <button class="boton">Traerlos a la web</button>
+  </form>
+<?php endif ?>
   <ul class="articulos">
 <?php foreach ($articulos as $a): $fuera = $a['texto'] === '' && !$a['borrador'] ?>
     <li>

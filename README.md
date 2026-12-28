@@ -12,6 +12,7 @@ Son archivos normales de HTML, CSS, JavaScript y un poco de PHP. No hay nada que
 | `web/admin/` | El editor |
 | `web/lib/` | Leer los artículos y la contraseña del editor |
 | `web/articulos/` | Artículos con los que se estrena el editor |
+| `web/pdf/` | Los PDF que se descargan desde los artículos |
 | `web/articulo.php` y `web/partes/pagina-articulo.php` | Página de artículo |
 | `web/partes/` | Barra y pie de los artículos. La portada tiene su propia copia en `index.php` |
 | `web/piezas/` | Dibujos hechos a medida para un artículo |
@@ -32,6 +33,7 @@ En la carpeta `datos-web/`, al lado de la carpeta de la web y no dentro, porque 
 
 - **El diseño** está en GitHub. **Los artículos**, en el servidor. Lo que se escribe en `/admin` no aparece en GitHub.
 - La primera vez que se entra, el editor copia los artículos de `web/articulos/`. Desde ese momento manda `datos-web/`, y cambiar los de `web/articulos/` no hace nada.
+- La excepción son las fichas «En WordPress», las que aún no tienen texto: si su artículo ya está adaptado en `web/articulos/`, la lista de `/admin` ofrece traerlo con un botón. Lo que ya tenga texto no se toca nunca.
 - «Descargar una copia de todo» baja un zip con los artículos y las imágenes. Para llevarlos a otra web, se estrena allí el editor y se copia el contenido del zip en su `datos-web/`.
 - Si se olvida la contraseña: borrar `datos-web/clave.php` desde Hostinger y volver a entrar en `/admin` con el código de instalación.
 

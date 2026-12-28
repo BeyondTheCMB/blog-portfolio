@@ -44,6 +44,25 @@ function preparar(): bool {
   return true;
 }
 
+/* Las fichas «En WordPress» cuyo artículo ya está adaptado en web/articulos/. Nunca incluye nada que ya tenga texto.
+   Cada una sale con el contenido listo para guardar: lo que la ficha ya tuviera relleno manda sobre lo de GitHub */
+function por_traer(): array {
+  $salida = [];
+  foreach (lista() as $a) {
+    $archivo = dirname(__DIR__) . "/articulos/$a[nombre].md";
+    if ($a['texto'] !== '' || !is_file($archivo)) continue;
+    $listo = interpretar($a['nombre'], file_get_contents($archivo));
+    if (!$listo || $listo['texto'] === '') continue;
+    $cabecera = '';
+    foreach (CAMPOS as $campo => $rotulo) {
+      $valor = $a[$campo] !== '' ? $a[$campo] : $listo[$campo];
+      if ($valor !== '') $cabecera .= "$rotulo: $valor\n";
+    }
+    $salida[$a['nombre']] = "---\n$cabecera---\n\n$listo[texto]\n";
+  }
+  return $salida;
+}
+
 /* Como mucho diez intentos fallidos cada cuarto de hora desde la misma conexión */
 function intentos(bool $fallo = false): int {
   $archivo = DATOS . '/intentos.json';
@@ -138,6 +157,11 @@ if ($post && $accion === 'guardar') {
   if (!escribir(DATOS . "/articulos/$nombre.md", $md)) responder(['error' => 'El servidor no ha podido guardar el archivo.'], 500);
   if ($actual && $nombre !== $antes) unlink(DATOS . "/articulos/$antes.md");
   responder(['nombre' => $nombre, 'enlace' => $nuevo['enlace']]);
+}
+
+if ($post && $accion === 'traer') {
+  foreach (por_traer() as $nombre => $md) escribir(DATOS . "/articulos/$nombre.md", $md);
+  ir('/admin/');
 }
 
 if ($post && $accion === 'imagen') {

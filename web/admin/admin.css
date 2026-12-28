@@ -24,7 +24,10 @@ button, input, select, textarea { font: inherit; }
 .estado { font-size: 15px; font-weight: 600; color: #9BE3B4; }
 .estado.borrador { color: #FFC98A; }
 .estado.fuera { color: var(--gris); }
-.lista-admin :is(form button, .ver, footer a) { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--blanco); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; display: inline-flex; align-items: center; }
+.traer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; padding: 20px 24px; background: #1E1B2E; }
+.traer p { flex: 1 1 320px; margin: 0; }
+.traer .boton { border: 0; cursor: pointer; }
+.lista-admin :is(form:not(.traer) button, .ver, footer a) { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--blanco); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; display: inline-flex; align-items: center; }
 .lista-admin > footer { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-top: 24px; border-top: 1px solid var(--linea); }
 
 /* ---- Barra del editor ---- */

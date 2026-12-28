@@ -35,6 +35,7 @@
 :is(.texto, .dentro) > :is(ul, ol) { padding-left: 1.4em; }
 :is(.texto, .dentro) > :is(ul, ol) li + li { margin-top: .4em; }
 :is(.texto, .dentro) > :is(ul, ol) li::marker { color: var(--lila-claro); font-weight: 700; }
+.texto a[href*="#page="] { white-space: nowrap; }
 :is(.texto, .dentro) > blockquote { padding: .2em 0 .2em 1.1em; border-left: 4px solid var(--lila); font-size: 1.2em; line-height: 1.5; }
 .texto figure img { width: 100%; height: auto; max-height: 85svh; object-fit: contain; object-position: left; }
 .texto figcaption { margin-top: 10px; font-size: 16px; line-height: 1.5; color: var(--gris); }

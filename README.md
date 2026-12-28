@@ -9,8 +9,10 @@ Son archivos normales de HTML, CSS y JavaScript. No hay nada que instalar ni com
 | Dónde | Qué es |
 | --- | --- |
 | `web/index.html` | Página principal: textos, enlaces y publicaciones |
+| `web/de-que-esta-hecho-…/index.html` | Artículo del bizcocho. Cada artículo es una carpeta con el nombre de su dirección |
 | `web/css/estilo.css` | Aspecto. Los colores, las letras y los márgenes están al principio |
-| `web/js/` | Animaciones: `cabecera.js` (círculo del banner), `plasma.js` (sus partículas) y `escalas.js` (ondas, taza y galaxia) |
+| `web/css/articulo.css` | Aspecto de las páginas de artículo |
+| `web/js/` | Animaciones: `cabecera.js` (círculo del banner), `plasma.js` (sus partículas) y `escalas.js` (ondas, taza y galaxia). `articulo.js` carga el vídeo y abre el bizcocho |
 | `web/img/` y `web/fuentes/` | Imágenes y tipografías |
 | `web/404.html` | Página de error |
 | `web/.htaccess` | Ajustes del servidor: error 404, caché y que Google no muestre las pruebas |

@@ -1,10 +1,12 @@
 /* Escenas de «¿Por dónde quieres empezar?»: ondas cuánticas, una taza de café y una galaxia.
    La espiral de la galaxia y la de la leche en el café son la misma, a propósito.
    En reposo se mueven muy despacio, y a velocidad normal la zona que tiene el cursor encima
-   (en pantallas táctiles, la que queda en el centro). */
+   (en pantallas táctiles, la que queda en el centro).
+   Las páginas de artículo usan la misma escena de fondo en su cabecera (clase «escena»), siempre en reposo;
+   en Cosmos salen solo las estrellas, porque el vídeo taparía la galaxia. */
 (() => {
-  const escalas = document.querySelector('.escalas');
-  if (!escalas) return;
+  const zonas = [...document.querySelectorAll('.escala, .escena')];
+  if (!zonas.length) return;
   const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
   const VUELTA = Math.PI * 2;
   const REPOSO = 0.12;          // velocidad sin cursor, respecto a la normal
@@ -166,6 +168,7 @@
           g.arc(x, y, r, 0, VUELTA);
           g.fill();
         }
+        if (zona.classList.contains('escena')) return;
         g.save();
         g.translate(w - radio * 1.02, h - radio * 0.6);
         g.rotate(-0.45);
@@ -226,16 +229,17 @@
   };
 
   const crear = { cuantica: escenaOndas, galaxia: escenaGalaxia, cafe: escenaCafe };
-  const escenas = [...escalas.querySelectorAll('.escala')].map((zona) => {
+  const escenas = zonas.map((zona) => {
     const tipo = Object.keys(crear).find((c) => zona.classList.contains(c));
     const lienzo = zona.querySelector('canvas');
     const escena = { ...crear[tipo](zona, lienzo), ritmo: REPOSO, activa: false, visible: false };
     new IntersectionObserver((e) => { escena.visible = e[0].isIntersecting; }).observe(zona);
+    // El lienzo no cambia de tamaño al ensancharse la zona, así que esto solo salta al cambiar la ventana
+    new ResizeObserver(() => { escena.medir(); escena.pintar(0); }).observe(lienzo);
+    if (zona.classList.contains('escena')) return escena;
     if (matchMedia('(hover: none)').matches) {
       new IntersectionObserver((e) => { escena.activa = e[0].isIntersecting; }, { rootMargin: '-50% 0px' }).observe(zona);
     }
-    // El lienzo no cambia de tamaño al ensancharse la zona, así que esto solo salta al cambiar la ventana
-    new ResizeObserver(() => { escena.medir(); escena.pintar(0); }).observe(lienzo);
     zona.addEventListener('mouseenter', () => { escena.activa = true; });
     zona.addEventListener('mouseleave', () => { escena.activa = false; });
     zona.addEventListener('focus', () => { escena.activa = true; });

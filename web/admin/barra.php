@@ -37,6 +37,7 @@
         <i class="sep"></i>
         <button type="button" data-orden="cuadro" title="Cuadro de texto. Si hay párrafos seleccionados, los mete dentro" aria-label="Cuadro de texto"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13"/><path d="M6.5 7h7M10 7v6.5"/></svg></button>
         <button type="button" data-orden="marco" title="Marco de imagen" aria-label="Marco de imagen"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13"/><path d="m2.5 3.5 15 13M17.5 3.5l-15 13" stroke-width="1.2"/></svg></button>
+        <button type="button" data-orden="premio" title="Premio" aria-label="Premio"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3h8v5a4 4 0 0 1-8 0zM6 4.5H3.2c0 2.8 1 4 3 4.3M14 4.5h2.8c0 2.8-1 4-3 4.3M10 12v3M6.5 17h7M8 15h4v2H8z"/></svg></button>
         <button type="button" id="abrir-formas" popovertarget="formas" title="Formas y líneas" aria-label="Formas y líneas"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="8.5" width="9" height="8.5"/><circle cx="12.7" cy="7.3" r="4.8"/></svg></button>
         <i class="sep"></i>
         <button type="button" data-orden="limpiar" title="Quitar formato" aria-label="Quitar formato"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4.5h11M10.5 4.5 8.5 15.5"/><path d="m12.5 11.5 4.5 4.5M17 11.5 12.5 16"/></svg></button>
@@ -83,7 +84,7 @@
     </div>
     <div class="sobre-foto" id="sobre-caja" role="toolbar" aria-label="Cuadro elegido" hidden>
       <button type="button" class="mover" data-caja="mover" title="Arrastra para mover (o usa las flechas del teclado)">✥ Mover</button>
-      <select data-opcion="fondo" data-de="texto" aria-label="Fondo del cuadro"><option value="">Sin fondo</option><option value="oscuro">Fondo oscuro</option><option value="lila">Fondo lila</option><option value="azul">Fondo azul</option><option value="claro">Fondo claro</option><option value="linea">Solo línea</option></select>
+      <select data-opcion="fondo" data-de="texto" aria-label="Fondo del cuadro"><option value="">Sin fondo</option><option value="oscuro">Fondo oscuro</option><option value="lila">Fondo lila</option><option value="azul">Fondo azul</option><option value="claro">Fondo claro</option><option value="linea">Solo línea</option><option value="premio">Premio</option></select>
       <select data-opcion="vertical" data-de="texto" aria-label="Altura del texto en el cuadro"><option value="">Texto arriba</option><option value="centro">Texto al medio</option><option value="abajo">Texto abajo</option></select>
       <button type="button" data-caja="foto" data-de="marco">Elegir imagen</button>
       <button type="button" data-caja="encuadrar" data-de="foto" title="Mover la foto dentro del marco (o doble clic en ella)">Encuadrar</button>

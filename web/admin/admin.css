@@ -45,10 +45,10 @@ button, input, select, textarea { font: inherit; }
 .formato sub { top: .5em; }
 .formato select { height: 34px; margin-right: 4px; padding: 0 4px; border: 1px solid #4A465C; border-radius: 6px; background: #15141D; color: var(--blanco); font-size: 15px; color-scheme: dark; cursor: pointer; }
 .formato [data-orden=estilo] { width: 104px; }
-.formato [data-orden=letra] { width: 116px; }
+.formato [data-orden=letra] { width: 100px; }
 .formato [data-orden=tamano] { width: 96px; }
 .formato [data-orden=interlineado] { width: 74px; margin-left: 4px; }
-.sep { width: 1px; height: 22px; margin: 0 2px; background: #3A3748; }
+.sep { width: 1px; height: 22px; margin: 0; background: #3A3748; }
 
 /* ---- Regla: mide lo mismo que la columna de texto ---- */
 .regla { position: relative; height: 24px; margin: 0 var(--margen); border-top: 1px solid #2A2833; background: repeating-linear-gradient(90deg, #5A5670 0 1px, transparent 1px 5%) 0 100% / 100% 6px no-repeat, repeating-linear-gradient(90deg, #8F8AA8 0 1px, transparent 1px 25%) 0 100% / 100% 11px no-repeat; touch-action: none; }

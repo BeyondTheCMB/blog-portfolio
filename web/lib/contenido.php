@@ -122,7 +122,7 @@ function video(string $codigo, string $imagen, string $titulo, string $clase = '
 const LETRAS = ['instrument', 'unbounded', 'literata', 'jetbrains', 'caveat'];
 const TAMANOS = ['pequeño', 'grande', 'enorme'];
 // Fondos de un cuadro de texto
-const FONDOS = ['oscuro', 'lila', 'azul', 'claro', 'linea'];
+const FONDOS = ['oscuro', 'lila', 'azul', 'claro', 'linea', 'premio'];
 const MARCAS = ['subrayado' => 'u', 'arriba' => 'sup', 'abajo' => 'sub'];
 
 function con_formato(string $texto, string $formato): string {

@@ -461,6 +461,17 @@
     },
     imagen() { elegirImagen(meterImagen); },
     cuadro() { encajar() || nuevaCaja(cajaDe()); },
+    // Un premio ya montado: solo hay que escribir encima
+    premio() {
+      const c = cajaDe();
+      c.firstChild.innerHTML = '<p>Vídeo premiado</p><h3>Nombre del premio</h3><p><b>Categoría</b><br>Concurso y año</p>';
+      Object.assign(c.dataset, { fondo: 'premio', vertical: 'centro' });
+      poner(c, [0, 0, 19, 10]);
+      nuevaCaja(c);
+      marca = document.createRange();
+      marca.selectNodeContents(c.querySelector('h3'));
+      volverAMarca();
+    },
     marco() { (elegida && encajar()) || nuevaCaja(marcoDe({})); },
     limpiar() {
       if (!elegida) {
@@ -539,7 +550,7 @@
     b.addEventListener('click', () => {
       const o = b.dataset.orden;
       // Con un marco elegido no hay texto al que dar formato
-      if (activa?.matches('.marco, .forma') && !['deshacer', 'rehacer', 'cuadro', 'marco', 'imagen', 'video'].includes(o)) return;
+      if (activa?.matches('.marco, .forma') && !['deshacer', 'rehacer', 'cuadro', 'premio', 'marco', 'imagen', 'video'].includes(o)) return;
       empezar();
       if (ordenes[o]) return void ordenes[o]();
       volverAMarca();

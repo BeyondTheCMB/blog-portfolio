@@ -465,7 +465,7 @@
     premio() {
       const c = cajaDe();
       c.firstChild.innerHTML = '<p>Vídeo premiado</p><h3>Nombre del premio</h3><p><b>Categoría</b><br>Concurso y año</p>';
-      Object.assign(c.dataset, { fondo: 'premio', vertical: 'centro' });
+      Object.assign(c.dataset, { fondo: 'premio' });
       poner(c, [0, 0, 19, 10]);
       nuevaCaja(c);
       marca = document.createRange();

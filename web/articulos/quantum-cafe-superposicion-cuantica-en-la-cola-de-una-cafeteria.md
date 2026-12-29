@@ -16,7 +16,7 @@ vídeo: https://www.youtube.com/watch?v=sZScUES2c2A
 En la cola de una cafetería **pasa de todo**, incluso más de lo que pueda parecer. ¿Y si te dijera que las cosas que pasan en esta cola pueden explicar **algunos de los fenómenos más extraños de la física cuántica**? Un muy buen ejemplo es **la superposición cuántica.** Y es que las dudas que nos surgen en la cola antes de pedir tienen **bastantes similitudes** con este fenómeno cuántico.
 
 Aquí arriba te dejo el vídeo que presenté [al concurso de vídeos de divulgación «OnZientzia»](https://www.onzientzia.tv/es/ediciones-anteriores/2024-2025/), donde explico en qué y cómo se parecen exactamente dos cosas que parecen tan diferentes: **escoger desayuno y la superposición cuántica**.
-{caja: 26 0 14 12; fondo: premio; vertical: centro}
+{caja: 26 0 14 12; fondo: premio}
 ¡Vídeo premiado!
 
 ### Premio BasQ

@@ -80,6 +80,20 @@
 .caja[data-fondo=claro] { --fondo: #CDBDFF; color: var(--negro); }
 .caja[data-fondo=claro] a { text-decoration-color: currentColor; }
 .caja[data-fondo=linea] { border: 2px solid var(--lila); }
+/* Premio: la corona, una línea de presentación, el nombre del premio (título pequeño) y los detalles.
+   En un cuadro ancho la corona pasa a la izquierda */
+.caja[data-fondo=premio] { container-type: inline-size; border: 2px solid transparent; border-radius: 14px; color: #FFF;
+  background: radial-gradient(90% 75% at 50% 0, rgba(255, 138, 43, .3), transparent) padding-box, linear-gradient(#17131F, #17131F) padding-box, linear-gradient(135deg, #FFE9B0, #FF8A2B 35%, #8466FF) border-box; }
+.caja[data-fondo=premio] > .dentro { padding: 1.4em 1.3em 1.5em; line-height: 1.5; text-align: center; text-wrap: balance; }
+.caja[data-fondo=premio] > .dentro::before { content: ''; display: block; width: 6.2em; aspect-ratio: 120/108; margin: 0 auto .7em; background: url(../img/premio.svg) center/contain no-repeat; }
+.caja[data-fondo=premio] > .dentro > * { margin-bottom: .4em; }
+.caja[data-fondo=premio] > .dentro > :last-child { margin-bottom: 0; }
+.caja[data-fondo=premio] > .dentro > h3 { margin: 0 0 .35em; font-size: 1.5em; color: #FFE3A3; }
+.caja[data-fondo=premio] p:has(+ h3) { font-size: .85em; font-weight: 600; }
+@container (min-width: 600px) {
+  .caja[data-fondo=premio] > .dentro { position: relative; padding: 1.6em 1.6em 1.6em 10em; text-align: left; }
+  .caja[data-fondo=premio] > .dentro::before { position: absolute; left: 1.9em; top: 50%; margin: 0; transform: translateY(-50%); }
+}
 /* Dónde queda el texto si sobra alto */
 .caja[data-vertical] { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
 .caja[data-vertical=abajo] { align-content: end; }

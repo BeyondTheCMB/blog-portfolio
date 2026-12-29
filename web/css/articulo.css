@@ -80,20 +80,19 @@
 .caja[data-fondo=claro] { --fondo: #CDBDFF; color: var(--negro); }
 .caja[data-fondo=claro] a { text-decoration-color: currentColor; }
 .caja[data-fondo=linea] { border: 2px solid var(--lila); }
-/* Premio: la portada en pequeño, con el borde de las miniaturas. El CMB llena el fondo, apagado,
-   y se funde con el negro detrás del texto; el logo va en el círculo blanco. Primero una línea de presentación, luego el nombre (título pequeño) y los detalles.
-   En un cuadro ancho se funde de derecha a izquierda y el logo va a la derecha */
-.caja[data-fondo=premio][data-fondo] { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: stretch; border: .28em solid #FFF; background: var(--negro) url(../img/cmb.webp) 30% 40%/1500px; color: #FFF; }
-.caja[data-fondo=premio] > .dentro { position: relative; align-self: end; padding: 6.4em 1.2em 1.2em; line-height: 1.5; }
-.caja[data-fondo=premio]::before { content: ''; position: absolute; inset: 0; background: linear-gradient(200deg, rgba(5, 5, 7, .3), rgba(5, 5, 7, .95) 62%); }
+/* Premio: la portada en pequeño, con el borde de las miniaturas. Arriba el CMB, debajo el texto sobre negro
+   y el logo, en el círculo blanco, en el borde. Primero una línea de presentación, luego el nombre (título pequeño) y los detalles.
+   En un cuadro ancho el CMB ocupa todo el fondo y el logo va a la derecha */
+.caja[data-fondo=premio][data-fondo] { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: stretch; border: .28em solid #FFF; background: var(--negro) url(../img/cmb.webp) 30% 40%/900px; color: #FFF; }
+.caja[data-fondo=premio] > .dentro { position: relative; align-self: end; padding: 6.4em 1.2em 1.2em; background: linear-gradient(transparent 4.6em, var(--negro) 0); line-height: 1.5; }
 .caja[data-fondo=premio] > .dentro::before { content: ''; position: absolute; right: 1.1em; top: 1.7em; width: 5.4em; aspect-ratio: 1; background: url(../img/premio.svg?v=3) center/contain no-repeat; }
 .caja[data-fondo=premio] > .dentro > * { margin-bottom: .4em; }
 .caja[data-fondo=premio] > .dentro > :last-child { margin-bottom: 0; }
 .caja[data-fondo=premio] > .dentro > h3 { margin: 0 0 .4em; font-weight: 700; font-size: 1.55em; line-height: 1.08; letter-spacing: -.055em; }
 .caja[data-fondo=premio] p:has(+ h3) { padding-right: 6em; font-size: .85em; font-weight: 600; color: var(--lila-claro); }
 @container (min-width: 600px) {
-  .caja[data-fondo=premio]::before { background: linear-gradient(90deg, rgba(5, 5, 7, .95) 35%, rgba(5, 5, 7, .3)); }
-  .caja[data-fondo=premio] > .dentro { align-self: center; padding: 1.8em 11em 1.8em 1.6em; }
+  .caja[data-fondo=premio]::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5, 5, 7, .94) 35%, rgba(5, 5, 7, .1)); }
+  .caja[data-fondo=premio] > .dentro { align-self: center; padding: 1.8em 11em 1.8em 1.6em; background: none; }
   .caja[data-fondo=premio] > .dentro::before { right: 1.8em; top: 50%; width: 7.4em; transform: translateY(-50%); }
   .caja[data-fondo=premio] > .dentro > h3 { font-size: 2em; }
 }

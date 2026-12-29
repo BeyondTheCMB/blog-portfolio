@@ -81,11 +81,11 @@
 .caja[data-fondo=claro] a { text-decoration-color: currentColor; }
 .caja[data-fondo=linea] { border: 2px solid var(--lila); }
 /* Premio: la portada en pequeño, con el borde de las miniaturas. Arriba el CMB, debajo el texto sobre negro
-   y la medalla en el borde. Primero una línea de presentación, luego el nombre (título pequeño) y los detalles.
-   En un cuadro ancho el CMB ocupa todo el fondo y la medalla va a la derecha */
+   y el logo, en el círculo blanco, en el borde. Primero una línea de presentación, luego el nombre (título pequeño) y los detalles.
+   En un cuadro ancho el CMB ocupa todo el fondo y el logo va a la derecha */
 .caja[data-fondo=premio][data-fondo] { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: stretch; border: .28em solid #FFF; background: var(--negro) url(../img/cmb.webp) 30% 40%/900px; color: #FFF; }
 .caja[data-fondo=premio] > .dentro { position: relative; align-self: end; padding: 6.4em 1.2em 1.2em; background: linear-gradient(transparent 4.6em, var(--negro) 0); line-height: 1.5; }
-.caja[data-fondo=premio] > .dentro::before { content: ''; position: absolute; right: 1.1em; top: 1.7em; width: 5.4em; aspect-ratio: 1; background: url(../img/premio.svg?v=2) center/contain no-repeat; }
+.caja[data-fondo=premio] > .dentro::before { content: ''; position: absolute; right: 1.1em; top: 1.7em; width: 5.4em; aspect-ratio: 1; background: url(../img/premio.svg?v=3) center/contain no-repeat; }
 .caja[data-fondo=premio] > .dentro > * { margin-bottom: .4em; }
 .caja[data-fondo=premio] > .dentro > :last-child { margin-bottom: 0; }
 .caja[data-fondo=premio] > .dentro > h3 { margin: 0 0 .4em; font-weight: 700; font-size: 1.55em; line-height: 1.08; letter-spacing: -.055em; }

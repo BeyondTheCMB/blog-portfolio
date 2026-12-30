@@ -229,6 +229,14 @@ function maqueta(string $t): string {
     foreach (['fondo' => FONDOS, 'vertical' => ['centro', 'abajo'], 'forma' => ['redonda', 'circulo'], 'ajuste' => ['entera']] as $que => $valores) {
       if (in_array($o[$que] ?? '', $valores, true)) $atributos .= " data-$que=\"$o[$que]\"";
     }
+    // Logo y texto de un premio recolocados a mano: x, y y ancho, en tanto por ciento del ancho del cuadro
+    foreach (['logo', 'texto'] as $que) {
+      if ($tipo === 'caja' && preg_match('/^\d{1,3}(\.\d)? \d{1,3}(\.\d)? \d{1,3}(\.\d)?$/D', $o[$que] ?? '')) {
+        $p = explode(' ', $o[$que]);
+        $atributos .= " data-$que=\"$o[$que]\"";
+        $estilo .= "--$que-x:$p[0];--$que-y:$p[1];--$que-w:$p[2];";
+      }
+    }
     if ($tipo === 'forma') {
       $que = isset(FORMAS[$o['tipo'] ?? '']) ? $o['tipo'] : 'rectangulo';
       $hacia = in_array($o['hacia'] ?? '', ['so', 'ne', 'no'], true) ? $o['hacia'] : 'se';

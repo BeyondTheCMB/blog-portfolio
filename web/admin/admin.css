@@ -182,4 +182,12 @@ dialog div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18p
 #sobre-caja input[type=color] { width: 44px; height: 40px; padding: 3px; border: 1px solid #4A465C; border-radius: 6px; background: #15141D; cursor: pointer; }
 
 /* En una pantalla estrecha los cuadros van en columna y no se colocan */
+/* Logo y texto de un premio */
+.parte { position: absolute; border: 1px dashed var(--lila-claro); }
+.parte[data-parte=logo] { pointer-events: auto; cursor: move; touch-action: none; }
+.parte b { position: absolute; left: -1px; bottom: 100%; width: 26px; height: 24px; background: var(--lila); color: var(--blanco); font-size: 15px; line-height: 24px; text-align: center; cursor: move; pointer-events: auto; touch-action: none; }
+.parte i { left: 100%; }
+.parte [data-parte=logo-ancho] { top: 100%; cursor: nwse-resize; }
+.parte [data-parte=texto-ancho] { top: 50%; cursor: ew-resize; }
+.parte i::before { inset: 6px; border-radius: 50%; }
 @media (max-width: 760px) { .tiradores, #sobre-caja .mover { display: none; } #sobre-caja { flex-wrap: wrap; max-width: calc(100vw - 24px); } }

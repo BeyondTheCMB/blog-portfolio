@@ -80,6 +80,9 @@
       <i data-tira="<?= $l ?>"></i>
 <?php endforeach ?>
       <i data-tira="punta0"></i><i data-tira="punta1"></i>
+      <!-- Solo en los premios: el logo y el texto, cada uno por su lado -->
+      <div class="parte" data-parte="logo" title="Arrastra el logo"><i data-parte="logo-ancho" title="Tamaño del logo"></i></div>
+      <div class="parte" data-parte="texto"><b data-parte="texto-mover" title="Arrastra el texto">✥</b><i data-parte="texto-ancho" title="Ancho del texto"></i></div>
       <i data-tira="gira" title="Arrastra para girar. Doble clic: sin giro"></i>
     </div>
     <div class="sobre-foto" id="sobre-caja" role="toolbar" aria-label="Cuadro elegido" hidden>
@@ -96,6 +99,7 @@
       <select data-opcion="grosor" data-de="trazo" aria-label="Grosor"><option value="fino">Fino</option><option value="">Medio</option><option value="grueso">Grueso</option></select>
       <select data-opcion="trazo" data-de="trazo" aria-label="Tipo de línea"><option value="">Continua</option><option value="rayas">A rayas</option><option value="puntos">De puntos</option></select>
       <select data-opcion="opacidad" data-de="forma" aria-label="Transparencia"><option value="">Opaca</option><option value="media">Algo transparente</option><option value="baja">Muy transparente</option></select>
+      <button type="button" data-caja="recolocar" data-de="premio" title="Devolver el logo y el texto a su sitio">Recolocar</button>
       <button type="button" data-caja="delante" title="Traer delante">Delante</button><button type="button" data-caja="detras" title="Llevar detrás">Detrás</button>
       <button type="button" data-caja="duplicar">Duplicar</button><button type="button" data-caja="quitar">Quitar</button>
     </div>

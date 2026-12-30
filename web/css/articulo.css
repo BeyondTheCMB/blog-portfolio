@@ -83,6 +83,10 @@
 /* Premio: el logo en grande y entero, en la esquina, sobre negro.
    Primero una línea de presentación, luego el nombre (título pequeño) y los detalles. En un cuadro ancho el logo crece a la derecha */
 .caja[data-fondo=premio][data-fondo] { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: stretch; overflow: hidden; background: var(--negro); color: #FFF; }
+/* El fondo del premio va con la categoría de la cabecera; vale también en el editor, donde cambia al momento */
+.caja[data-fondo=premio][data-fondo] { background: linear-gradient(115deg, #1B3A85, #11265C 55%, #0C1A40); }
+body:has(.apertura.cafe) .caja[data-fondo=premio][data-fondo] { background: linear-gradient(115deg, #2850BE, #1B3D9A 55%, #11306F); }
+body:has(.apertura.cuantica) .caja[data-fondo=premio][data-fondo] { background: linear-gradient(115deg, #5535B8, #38208F 55%, #22106A); }
 .caja[data-fondo=premio]::before { content: ''; position: absolute; right: 1.2em; top: 1.2em; width: 7.4em; aspect-ratio: 1; background: url(../img/premio.svg?v=4) center/contain no-repeat; }
 .caja[data-fondo=premio] > .dentro { position: relative; z-index: 1; align-self: end; padding: 8.4em 1.3em 1.3em; line-height: 1.5; }
 .caja[data-fondo=premio] > .dentro > * { margin-bottom: .4em; }

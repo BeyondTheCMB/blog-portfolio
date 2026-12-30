@@ -80,20 +80,18 @@
 .caja[data-fondo=claro] { --fondo: #CDBDFF; color: var(--negro); }
 .caja[data-fondo=claro] a { text-decoration-color: currentColor; }
 .caja[data-fondo=linea] { border: 2px solid var(--lila); }
-/* Premio: el logo en grande, cortado por la esquina, sobre negro. En el logo el arco es el CMB, y aquí se ve su mapa.
+/* Premio: el logo en grande y entero, en la esquina, sobre negro.
    Primero una línea de presentación, luego el nombre (título pequeño) y los detalles. En un cuadro ancho el logo crece a la derecha */
 .caja[data-fondo=premio][data-fondo] { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: stretch; overflow: hidden; background: var(--negro); color: #FFF; }
-.caja[data-fondo=premio]::before, .caja[data-fondo=premio]::after { content: ''; position: absolute; right: -2.4em; top: -3.4em; width: 12.5em; aspect-ratio: 1; }
-.caja[data-fondo=premio]::before { background: url(../img/premio-hojas.svg) center/contain no-repeat; }
-.caja[data-fondo=premio]::after { background: url(../img/cmb.webp) 32% 45%/34em; mask: url(../img/premio-arco.svg) center/contain no-repeat; }
-.caja[data-fondo=premio] > .dentro { position: relative; z-index: 1; align-self: end; padding: 8.2em 1.3em 1.3em; line-height: 1.5; }
+.caja[data-fondo=premio]::before { content: ''; position: absolute; right: 1.2em; top: 1.2em; width: 7.4em; aspect-ratio: 1; background: url(../img/premio.svg?v=4) center/contain no-repeat; }
+.caja[data-fondo=premio] > .dentro { position: relative; z-index: 1; align-self: end; padding: 8.4em 1.3em 1.3em; line-height: 1.5; }
 .caja[data-fondo=premio] > .dentro > * { margin-bottom: .4em; }
 .caja[data-fondo=premio] > .dentro > :last-child { margin-bottom: 0; }
 .caja[data-fondo=premio] > .dentro > h3 { margin: 0 0 .4em; font-weight: 700; font-size: 1.75em; line-height: 1.08; letter-spacing: -.055em; }
 .caja[data-fondo=premio] p:has(+ h3) { font-size: .85em; font-weight: 600; color: var(--lila-claro); }
 @container (min-width: 600px) {
   .caja[data-fondo=premio] > .dentro { align-self: center; padding: 2em 15em 2em 1.6em; }
-  .caja[data-fondo=premio]::before, .caja[data-fondo=premio]::after { right: -1.6em; top: 50%; width: 16em; transform: translateY(-59%); }
+  .caja[data-fondo=premio]::before { right: 1.8em; top: 50%; width: auto; height: min(100% - 3em, 13em); transform: translateY(-50%); }
   .caja[data-fondo=premio] > .dentro > h3 { font-size: 2em; }
 }
 /* Dónde queda el texto si sobra alto */

@@ -84,7 +84,7 @@
 
   // Los cuadros se guardan en orden de lectura, que es como salen en el móvil
   const lugar = (c) => c.dataset.lugar.split(' ').map(Number);
-  const OPCIONES = ['capa', 'fondo', 'vertical', 'forma', 'ajuste', 'foco', 'imagen', 'video', 'tipo', 'hacia', 'color', 'grosor', 'trazo', 'relleno', 'opacidad', 'giro'];
+  const OPCIONES = ['capa', 'fondo', 'logo', 'texto', 'vertical', 'forma', 'ajuste', 'foco', 'imagen', 'video', 'tipo', 'hacia', 'color', 'grosor', 'trazo', 'relleno', 'opacidad', 'giro'];
   const maquetaAMarcas = (m) => {
     const cajas = [...m.children].sort((a, b) => lugar(a)[1] - lugar(b)[1] || lugar(a)[0] - lugar(b)[0]);
     // Un texto pegado justo debajo de una imagen es su pie: va detrás de ella
@@ -817,6 +817,23 @@
   const chocan = ([x, y, w, h], [x2, y2, w2, h2]) => x < x2 + w2 && x2 < x + w && y < y2 + h2 && y2 < y + h;
   const fondoDe = (m) => Math.max(0, ...[...m.children].map((c) => lugar(c)[1] + lugar(c)[3]));
 
+  // Un premio tiene dentro el logo y el texto, que se pueden recolocar. Todo en tanto por ciento del ancho del cuadro
+  const esPremio = (c) => c?.dataset.fondo === 'premio';
+  const partes = (c) => {
+    const ancho = c.clientWidth, d = c.firstElementChild, s = getComputedStyle(d), l = getComputedStyle(c, '::before'), n = parseFloat;
+    const mide = (...v) => v.map((x) => Math.round(x / ancho * 1000) / 10);
+    return {
+      logo: mide(n(l.left), n(l.top) + new DOMMatrix(l.transform).f, n(l.width)),
+      texto: mide(n(s.paddingLeft), d.offsetTop + n(s.paddingTop), d.clientWidth - n(s.paddingLeft) - n(s.paddingRight)),
+      alto: mide(d.clientHeight - n(s.paddingTop) - n(s.paddingBottom))[0],
+    };
+  };
+  const ponerParte = (c, que, v) => {
+    const m = v.map((x) => Math.round(Math.max(0, x) * 10) / 10);
+    c.dataset[que] = m.join(' ');
+    ['x', 'y', 'w'].forEach((k, i) => c.style.setProperty(`--${que}-${k}`, m[i]));
+  };
+
   // Si el texto no cabe en su cuadro, el cuadro crece y empuja lo que tiene debajo
   // Cuando se borra texto vuelve a encoger, hasta el alto que tenía antes de crecer (o del todo, con minimo = 1)
   const altos = new WeakMap();
@@ -824,7 +841,11 @@
     if (c.matches('.marco, .forma') || getComputedStyle(c.parentNode).display !== 'grid') return;
     const [x, y, w, h] = lugar(c), borde = c.offsetHeight - c.clientHeight;
     if (minimo || !altos.has(c)) altos.set(c, minimo || h);
-    const justo = Math.ceil((c.firstElementChild.offsetHeight + borde) / (c.parentNode.clientWidth / 40) - 0.03);
+    let justo = Math.ceil((c.firstElementChild.offsetHeight + borde) / (c.parentNode.clientWidth / 40) - 0.03);
+    if (esPremio(c) && c.dataset.logo) {
+      const [, ly, lw] = c.dataset.logo.split(' ').map(Number);
+      justo = Math.max(justo, Math.ceil((ly + lw) / 100 * w - 0.03));
+    }
     const falta = Math.max(altos.get(c), justo) - h;
     if (!falta) return;
     const bajan = [c], resto = [...c.parentNode.children].filter((o) => o !== c);
@@ -865,7 +886,7 @@
     const suyos = [];    // qué botones del menú le tocan
     if (activa.matches('.marco')) suyos.push('marco', activa.dataset.imagen && 'foto');
     else if (activa.matches('.forma')) suyos.push('forma', recta ? 'trazo' : 'figura', activa.dataset.relleno && 'trazo');
-    else suyos.push('texto');
+    else suyos.push('texto', esPremio(activa) && activa.dataset.logo && 'premio');
     tiradores.dataset.de = recta ? 'linea' : figura ? 'figura' : '';
     if (recta) puntas(activa).forEach(([px, py], i) => Object.assign(tiradores.querySelector(`[data-tira=punta${i}]`).style, { left: `${px}%`, top: `${py}%` }));
     for (const n of sobreCaja.children) {
@@ -875,6 +896,13 @@
     sobreCaja.querySelector('[data-caja=foto]').textContent = activa.dataset.imagen || activa.dataset.video ? 'Cambiar' : 'Elegir imagen';
     const r = activa.getBoundingClientRect(), base = tiradores.offsetParent?.getBoundingClientRect() || { left: -scrollX, top: -scrollY };
     Object.assign(tiradores.style, { left: `${r.left - base.left}px`, top: `${r.top - base.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    const p = esPremio(activa) && partes(activa), k = activa.clientWidth / 100;
+    for (const n of tiradores.querySelectorAll('.parte')) {
+      n.hidden = !p;
+      if (!p) continue;
+      const [x, y, w] = p[n.dataset.parte];
+      Object.assign(n.style, { left: `${x * k - 2}px`, top: `${y * k - 2}px`, width: `${w * k}px`, height: `${(n.dataset.parte === 'logo' ? w : p.alto) * k}px` });
+    }
     // El menú va encima del cuadro; si ahí lo tapa la barra, justo debajo de ella
     const alto = sobreCaja.offsetHeight, tope = editor.getBoundingClientRect().bottom + 6;
     const arriba = Math.min(Math.max(r.top - alto - 14, tope), Math.max(r.bottom + 14, r.top - alto - 14));
@@ -1091,7 +1119,49 @@
     if (activa.dataset.imagen) encuadrar(!encuadrando);
     else if (!activa.dataset.video) accionesCaja.foto();
   });
-  tiradores.addEventListener('pointerdown', (e) => arrastrar(e, e.target.dataset.tira));
+  // Mover o estirar el logo o el texto dentro de un premio
+  const arrastrarParte = (e, modo) => {
+    if (e.button) return;
+    e.preventDefault();
+    if (espera) apuntarYa();
+    const c = activa, k = c.clientWidth / 100, p = partes(c), alto = c.clientHeight / k, x0 = e.clientX, y0 = e.clientY;
+    const [que, ancho] = modo.split('-'), [x, y, w] = p[que], h = que === 'logo' ? w : p.alto;
+    let movido = false;
+    const mover = (ev) => {
+      const dx = (ev.clientX - x0) / k, dy = (ev.clientY - y0) / k;
+      if (!movido && Math.hypot(dx, dy) * k < 4) return;
+      // Al tocar uno por primera vez, el otro se queda donde está
+      if (!movido) for (const o of ['logo', 'texto']) ponerParte(c, o, p[o]);
+      movido = true;
+      if (ancho !== 'ancho') {
+        // Al llegar al borde derecho, el texto se estrecha; el logo se para
+        const nx = Math.max(0, Math.min(que === 'logo' ? 100 - w : 80, x + dx));
+        ponerParte(c, que, [nx, Math.min(Math.max(0, alto - h), y + dy), Math.min(w, 100 - nx)]);
+      }
+      else if (que === 'logo') ponerParte(c, que, [x, y, Math.max(8, Math.min(100 - x, alto - y, w + Math.max(dx, dy)))]);
+      else ponerParte(c, que, [x, y, Math.max(20, Math.min(100 - x, w + dx))]);
+      crecer(c);
+      colocar();
+    };
+    const fin = () => {
+      removeEventListener('pointermove', mover);
+      removeEventListener('pointerup', fin);
+      removeEventListener('pointercancel', fin);
+      if (!movido) return;
+      const nada = (ev) => ev.stopPropagation();
+      addEventListener('click', nada, true);
+      setTimeout(() => removeEventListener('click', nada, true));
+      cambio();
+      apuntarYa();
+    };
+    addEventListener('pointermove', mover);
+    addEventListener('pointerup', fin);
+    addEventListener('pointercancel', fin);
+  };
+  tiradores.addEventListener('pointerdown', (e) => {
+    if (e.target.dataset.parte) arrastrarParte(e, e.target.dataset.parte);
+    else arrastrar(e, e.target.dataset.tira);
+  });
   tiradores.addEventListener('dblclick', (e) => {
     if (e.target.dataset.tira !== 'gira') return;
     delete activa.dataset.giro;
@@ -1112,6 +1182,14 @@
     encuadrar() {
       if (activa.dataset.ajuste) { delete activa.dataset.ajuste; cambio(); apuntarYa(); }
       encuadrar(!encuadrando);
+    },
+    recolocar() {
+      for (const que of ['logo', 'texto']) {
+        delete activa.dataset[que];
+        ['x', 'y', 'w'].forEach((k) => activa.style.removeProperty(`--${que}-${k}`));
+      }
+      cambio();
+      apuntarYa();
     },
     delante() { capa(Math.max, 1); },
     detras() { capa(Math.min, -1); },

@@ -101,8 +101,13 @@ main { background: #0A0A14; }
 /* ---- Últimas publicaciones ----
    La primera de la lista sale en grande y con la descripción larga; las demás, con la corta */
 .publicaciones { scroll-margin-top: 44px; }
-/* Azul noche con estrellas quietas, los colores de Cosmos */
-.lista { background: url(../img/estrellas.svg) center top / 900px, linear-gradient(115deg, #152D68, #0D1E48 45%, #0A0A18); }
+/* Las líneas unen puntos de igual temperatura del mapa del CMB del banner (img/cmb.webp). --velo-lineas las apaga:
+   cuanto más alto, más sutiles */
+.lista {
+  --velo-lineas: 80%;
+  --capa: color-mix(in srgb, #1D1738 var(--velo-lineas), transparent);
+  background: linear-gradient(var(--capa) 0 0), url(../img/lineas-cmb.svg) center top / max(1360px, 100%) auto, #1D1738;
+}
 .lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px 28px; padding: clamp(32px, 3.4cqw, 52px) var(--margen-secciones) clamp(52px, 5cqw, 84px); }
 .post { min-width: 0; }
 .post a { display: flex; flex-direction: column; gap: 14px; }

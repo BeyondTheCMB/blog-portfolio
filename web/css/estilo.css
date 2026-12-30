@@ -19,8 +19,6 @@
   --blanco: #FFFFFF;
   --gris: #E6E4EC;
   --linea: rgba(255, 255, 255, .25);
-  --mancha-azul: rgba(0, 112, 222, .75);
-  --mancha-naranja: rgba(205, 80, 12, .65);
   --lila: #8466FF;
   --lila-oscuro: #4A25C4;
   --lila-claro: #D5C8FF;
@@ -95,18 +93,7 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
   to { transform: scale(1.12) translate(2%, 2%); }
 }
 
-/* ---- Fondo de la página: manchas difuminadas con los colores del CMB ----
-   Cada mancha se repite hacia abajo cada --paso, así que cubre páginas de cualquier largo */
-main {
-  --paso: max(1500px, 118cqw);
-  --mancha: max(300px, 46cqw) max(430px, 40cqw);
-  background:
-    radial-gradient(var(--mancha) at 0 50%, var(--mancha-azul), transparent) 0 calc(var(--paso) * .12) / 100% var(--paso),
-    radial-gradient(var(--mancha) at 100% 50%, var(--mancha-naranja), transparent) 0 calc(var(--paso) * .32) / 100% var(--paso),
-    radial-gradient(var(--mancha) at 6% 50%, var(--mancha-naranja), transparent) 0 calc(var(--paso) * .62) / 100% var(--paso),
-    radial-gradient(var(--mancha) at 96% 50%, var(--mancha-azul), transparent) 0 calc(var(--paso) * .82) / 100% var(--paso),
-    #0A0A14;
-}
+main { background: #0A0A14; }
 
 /* ---- Franja negra con el título de cada sección ---- */
 .franja { padding: clamp(18px, 1.9cqw, 28px) var(--margen-secciones); background: var(--negro); font-weight: 600; font-size: clamp(24px, 2.7cqw, 40px); line-height: 1.15; letter-spacing: -.045em; }
@@ -114,6 +101,13 @@ main {
 /* ---- Últimas publicaciones ----
    La primera de la lista sale en grande y con la descripción larga; las demás, con la corta */
 .publicaciones { scroll-margin-top: 44px; }
+/* Las líneas unen puntos de igual temperatura del mapa del CMB del banner (img/cmb.webp). --velo-lineas las apaga:
+   cuanto más alto, más sutiles */
+.lista {
+  --velo-lineas: 80%;
+  --capa: color-mix(in srgb, #1D1738 var(--velo-lineas), transparent);
+  background: linear-gradient(var(--capa) 0 0), url(../img/lineas-cmb.svg) center top / max(1360px, 100%) auto, #1D1738;
+}
 .lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px 28px; padding: clamp(32px, 3.4cqw, 52px) var(--margen-secciones) clamp(52px, 5cqw, 84px); }
 .post { min-width: 0; }
 .post a { display: flex; flex-direction: column; gap: 14px; }

@@ -464,9 +464,9 @@
     // Un premio ya montado: solo hay que escribir encima
     premio() {
       const c = cajaDe();
-      c.firstChild.innerHTML = '<p>Vídeo premiado</p><h3>Nombre del premio</h3><p><b>Categoría</b><br>Concurso y año</p>';
+      c.firstChild.innerHTML = '<p>¡Este vídeo tiene premio!</p><h3>Nombre del premio</h3><p><b>Categoría del premio</b></p><p>Edición y año</p>';
       Object.assign(c.dataset, { fondo: 'premio' });
-      poner(c, [0, 0, 19, 10]);
+      poner(c, [0, 0, 17, 11]);
       nuevaCaja(c);
       marca = document.createRange();
       marca.selectNodeContents(c.querySelector('h3'));

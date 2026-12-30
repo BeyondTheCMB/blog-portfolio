@@ -80,8 +80,8 @@
 .caja[data-fondo=claro] { --fondo: #CDBDFF; color: var(--negro); }
 .caja[data-fondo=claro] a { text-decoration-color: currentColor; }
 .caja[data-fondo=linea] { border: 2px solid var(--lila); }
-/* Premio: el logo en grande y entero, en la esquina, sobre negro.
-   Primero una línea de presentación, luego el nombre (título pequeño) y los detalles. En un cuadro ancho el logo crece a la derecha */
+/* Premio: el logo en grande y entero, en la esquina de arriba a la derecha.
+   Primero una línea de presentación, luego el nombre (título pequeño) y los detalles. */
 .caja[data-fondo=premio][data-fondo] { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); align-content: stretch; overflow: hidden; background: var(--negro); color: #FFF; }
 /* El fondo del premio va con la categoría de la cabecera; vale también en el editor, donde cambia al momento */
 .caja[data-fondo=premio][data-fondo] { background: linear-gradient(115deg, #152D68, #0D1E48 55%, #091432); }
@@ -93,10 +93,12 @@ body:has(.apertura.cuantica) .caja[data-fondo=premio][data-fondo] { background: 
 .caja[data-fondo=premio] > .dentro > :last-child { margin-bottom: 0; }
 .caja[data-fondo=premio] > .dentro > h3 { margin: 0 0 .4em; font-weight: 700; font-size: 1.75em; line-height: 1.08; letter-spacing: -.055em; }
 .caja[data-fondo=premio] p:has(+ h3) { font-size: .85em; font-weight: 600; color: var(--lila-claro); }
-@container (min-width: 600px) {
-  .caja[data-fondo=premio] > .dentro { align-self: center; padding: 2em 15em 2em 1.6em; }
-  .caja[data-fondo=premio]::before { right: 1.8em; top: 50%; width: auto; height: min(100% - 3em, 13em); transform: translateY(-50%); }
-  .caja[data-fondo=premio] > .dentro > h3 { font-size: 2em; }
+/* Distribución estándar, la que montó Enric: logo arriba a la derecha y texto abajo a la izquierda, uno al lado del otro */
+@container (min-width: 440px) {
+  .caja[data-fondo=premio] > .dentro { padding: 1.6em min(40cqw, 17em) 1.2em min(5cqw, 2em); line-height: 1.15; }
+  .caja[data-fondo=premio] > .dentro > * { margin-bottom: .42em; }
+  .caja[data-fondo=premio]::before { right: min(6.6cqw, 3em); top: min(4.2cqw, 1.5em); width: auto; height: min(100% - 3em, 33.5cqw, 13em); }
+  .caja[data-fondo=premio] > .dentro > h3 { font-size: min(2em, 8.4cqw); }
 }
 /* Recolocado a mano desde el editor. En el móvil se queda en su sitio de siempre */
 @media (min-width: 760px) {

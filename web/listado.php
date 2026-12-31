@@ -38,6 +38,10 @@ $publicaciones = listado($cual);
   <link rel="stylesheet" href="/css/estilo.css">
   <link rel="stylesheet" href="/css/articulo.css">
   <script src="/js/escalas.js" defer></script>
+<?php if (!$fondo): ?>
+  <script src="/js/plasma.js" defer></script>
+<?php endif ?>
+  <script src="/js/juegos.js" defer></script>
 </head>
 <body>
   <div class="pagina">
@@ -56,6 +60,7 @@ $publicaciones = listado($cual);
           <p class="entradilla"><?= frase($p) ?></p>
 <?php endforeach ?>
         </div>
+<?php require __DIR__ . '/partes/juego.php' ?>
       </header>
 
       <section class="publicaciones" id="publicaciones" aria-label="Publicaciones">

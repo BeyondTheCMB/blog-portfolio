@@ -172,8 +172,7 @@
         g.save();
         if (grande) {
           g.globalAlpha = 0.75;
-          if (zona.classList.contains('indice') && w >= 900) g.translate(w * 0.76, h * 0.56);   // a la derecha del texto
-          else g.translate(w * 0.3, h * 0.98);
+          g.translate(w * 0.3, h * 0.98);
         } else {
           g.translate(w - radio * 1.02, h - radio * 0.6);
         }

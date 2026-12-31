@@ -39,6 +39,9 @@ $fecha = fecha($a['fecha']);
   <script src="/admin/editor.js" defer></script>
 <?php else: ?>
   <script src="/js/articulo.js" defer></script>
+<?php if (preg_match('/^\[pieza: *(doble-rendija|agua-que-hierve|luz-del-pasado)\]/m', $a['texto'])): ?>
+  <script src="/js/juegos.js" defer></script>
+<?php endif ?>
 <?php endif ?>
 </head>
 <body>

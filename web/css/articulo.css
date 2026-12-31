@@ -23,11 +23,13 @@
 .video .boton::before { content: ''; border-left: 14px solid currentColor; border-block: 9px solid transparent; }
 .video:is(:hover, :focus-visible) .boton { background: var(--lila-oscuro); color: var(--blanco); }
 
-/* Páginas de sección y de tipo: solo el texto, y el dibujo del fondo a la vista */
+/* Páginas de sección y de tipo: el título a un lado y el texto al otro, sobre el dibujo del fondo */
 .apertura.indice { align-content: center; padding-block: 44px; }
+.indice .presentacion div { display: grid; gap: 18px; }
 .apertura.indice h1 { font-size: clamp(38px, 11cqw, 84px); }
-/* Lo que hay a la derecha del título (partes/juego.php) */
-.juego { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 18px 20px 20px; background: rgb(5 5 7 / .5); }
+@container (max-width: 899.9px) { .apertura.indice.galaxia { padding-bottom: 130px; } }   /* sitio para la galaxia, debajo del texto */
+/* Experimentos dentro de un artículo (js/juegos.js) */
+.juego { max-width: 760px; margin-inline: auto; display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 18px 20px 20px; background: rgb(5 5 7 / .5); }
 .juego h2 { font-weight: 600; font-size: 19px; line-height: 1.2; letter-spacing: -.04em; }
 .juego canvas { display: block; width: 100%; height: 210px; touch-action: pan-y; }
 .mandos { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -36,11 +38,8 @@
 .mandos input { width: 100%; height: 28px; margin: 0; accent-color: var(--lila-claro); cursor: pointer; }
 .mandos output { min-height: 3em; font-size: 17px; line-height: 1.5; }
 [data-juego=hervir] output b { font-family: var(--titulares); font-size: 26px; line-height: 1; letter-spacing: -.04em; }
-.juego.azar { position: relative; isolation: isolate; overflow: hidden; align-items: center; justify-content: center; justify-self: center; width: min(100%, 340px); aspect-ratio: 1; border-radius: 50%; background: #FFFEF9 url(../img/niebla.webp) center/cover; color: var(--negro); text-align: center; }
-.juego.azar canvas { position: absolute; inset: 0; z-index: -1; height: 100%; }
-.juego.azar h2 { max-width: 9em; font-weight: 700; font-size: 28px; line-height: 1.05; letter-spacing: -.055em; }
 .apertura.indice .entradilla a { text-decoration: underline; text-underline-offset: .2em; }
-.apertura.planck { background: linear-gradient(90deg, rgb(5 5 7 / .9), rgb(5 5 7 / .78) 45%, rgb(5 5 7 / .3)), url(../img/cmb.webp) center/cover; }
+.apertura.planck { background: linear-gradient(90deg, rgb(5 5 7 / var(--titulo, .84)), rgb(5 5 7 / .84) 48%), url(../img/cmb.webp) center/cover; }
 p.lista { display: block; font-size: 20px; }
 
 /* ---- Texto: todo el ancho, con los mismos márgenes que la cabecera, sobre un fondo liso ---- */
@@ -189,10 +188,12 @@ body:has(.apertura.cuantica) .caja[data-fondo=premio][data-fondo] { background: 
 @container (min-width: 900px) {
   .apertura { grid-template-columns: minmax(0, 1fr) min(56cqw, (100svh - 152px) * 16 / 9, 1080px); align-items: center; gap: 3.4cqw; min-height: min(100svh - 72px, 760px); padding-block: 36px; }
   .apertura h1 { font-size: clamp(32px, 3.3cqw, 58px); }
-  .apertura.indice { grid-template-columns: minmax(0, 1fr) minmax(0, 46cqw); min-height: clamp(320px, 30cqw, 460px); padding-block: 32px; }
+  .apertura.indice { grid-template-columns: minmax(0, 1fr); min-height: clamp(280px, 25cqw, 400px); padding-block: 40px; }
+  .apertura.planck { --titulo: .4; }
+  .indice .presentacion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 43cqw); align-items: center; gap: 4cqw; }
+  .indice .entradilla { max-width: none; font-size: clamp(19px, 1.6cqw, 24px); }
   .juego canvas { height: clamp(200px, 17cqw, 280px); }
-  .juego.azar { width: min(30cqw, 440px); }
-  .apertura.indice h1 { font-size: min(5.4cqw, 84px); }
+    .apertura.indice h1 { font-size: min(5.4cqw, 84px); }
   /* Imagen a un lado: el texto la rodea */
   :is(.texto, .dentro) > .derecha { float: right; width: 42%; margin: .4em 0 1.2em 3.4cqw; }
   :is(.texto, .dentro) > .izquierda { float: left; width: 42%; margin: .4em 3.4cqw 1.2em 0; }

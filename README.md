@@ -15,7 +15,7 @@ Son archivos normales de HTML, CSS, JavaScript y un poco de PHP. No hay nada que
 | `web/pdf/` | Los PDF que se descargan desde los artículos |
 | `web/articulo.php` y `web/partes/pagina-articulo.php` | Página de artículo |
 | `web/listado.php` | Páginas de Cuántica, Ciencia cotidiana, Cosmos, Vídeos y Artículos. Se rellenan solas; sus textos están en `LISTADOS`, en `web/lib/contenido.php` |
-| `web/partes/` | Lo que se repite: barra con el menú (`barra.php`), pie, las tres secciones (`empezar.php`) y lo interactivo de los listados (`juego.php`, con `js/juegos.js`) |
+| `web/partes/` | Lo que se repite: barra con el menú (`barra.php`), pie y las tres secciones (`empezar.php`) |
 | `web/piezas/` | Dibujos hechos a medida para un artículo |
 | `web/css/estilo.css` | Aspecto. Los colores, las letras y los márgenes están al principio |
 | `web/css/articulo.css` | Aspecto de las páginas de artículo |
@@ -73,7 +73,7 @@ Para el texto:
 | `[palabras]{literata, grande}` | Fuente (`instrument`, `unbounded`, `literata`, `jetbrains`, `caveat`), tamaño (`pequeño`, `grande`, `enorme`), `subrayado`, `arriba` o `abajo` |
 | `{ancho: 20-70; interlineado: 2; alinear: centro}` | En la línea de antes de un párrafo o imagen: dónde empieza y acaba (en %), interlineado y alineación (`centro`, `derecha`, `justificado`) |
 | `{maqueta}` … `{fin}` | Cuadros colocados en una rejilla de 40 columnas. Dentro, cada cuadro empieza con `{caja: x y ancho alto}` y su texto debajo, o es un `{marco: x y ancho alto; imagen: foto.jpg}`. Opciones, separadas por `;`: `fondo` (`oscuro`, `lila`, `azul`, `claro`, `linea`, `premio`, y en este `logo: x y ancho` y `texto: x y ancho`, en tanto por ciento del ancho del cuadro), `vertical` (`centro`, `abajo`), `capa`, y en los marcos `forma` (`redonda`, `circulo`), `ajuste: entera`, `foco: 50 20` o `video`. También hay `{forma: x y ancho alto; tipo: flecha; color: #8466ff}`: los tipos están en `FORMAS`, en `web/lib/contenido.php`, y sus opciones son `grosor` (`fino`, `grueso`), `trazo` (`rayas`, `puntos`), `relleno: no`, `opacidad` (`media`, `baja`), `giro` (en grados) y `hacia` (`so`, `ne`, `no`) para las líneas. En el móvil van en columna, en el orden del archivo, y de las formas solo salen las líneas horizontales |
-| `[pieza: receta-universo]` | Un dibujo a medida de `web/piezas/` |
+| `[pieza: receta-universo]` | Un dibujo a medida de `web/piezas/`. Hay tres experimentos interactivos: `doble-rendija`, `agua-que-hierve` y `luz-del-pasado` |
 
 Los archivos que solo tienen los datos de arriba son artículos que siguen en WordPress: salen en «Sigue explorando» y enlazan allí. Al añadirles el texto pasan a verse aquí.
 

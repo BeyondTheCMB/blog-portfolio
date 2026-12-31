@@ -23,6 +23,14 @@
 .video .boton::before { content: ''; border-left: 14px solid currentColor; border-block: 9px solid transparent; }
 .video:is(:hover, :focus-visible) .boton { background: var(--lila-oscuro); color: var(--blanco); }
 
+/* Páginas de sección y de tipo: solo el texto, y el dibujo del fondo a la vista */
+.apertura.indice { align-content: center; padding-block: 44px; }
+.apertura.indice h1 { font-size: clamp(38px, 11cqw, 84px); }
+@container (max-width: 899.9px) { .apertura.indice.galaxia { padding-bottom: 150px; } }   /* sitio para la galaxia, debajo del texto */
+.apertura.indice a { text-decoration: underline; text-underline-offset: .2em; }
+.apertura.planck { background: linear-gradient(90deg, rgb(5 5 7 / .9), rgb(5 5 7 / .78) 45%, rgb(5 5 7 / .3)), url(../img/cmb.webp) center/cover; }
+p.lista { display: block; font-size: 20px; }
+
 /* ---- Texto: todo el ancho, con los mismos márgenes que la cabecera, sobre un fondo liso ---- */
 .texto { display: flow-root; background: #0B0B12; color: #F1EFF6; padding: clamp(40px, 4.4cqw, 72px) var(--margen) clamp(52px, 5cqw, 84px); font-size: clamp(18px, 1.65cqw, 26px); line-height: 1.7; }
 :is(.texto, .dentro) > * { margin: 0 0 1.3em; }
@@ -169,6 +177,8 @@ body:has(.apertura.cuantica) .caja[data-fondo=premio][data-fondo] { background: 
 @container (min-width: 900px) {
   .apertura { grid-template-columns: minmax(0, 1fr) min(56cqw, (100svh - 152px) * 16 / 9, 1080px); align-items: center; gap: 3.4cqw; min-height: min(100svh - 72px, 760px); padding-block: 36px; }
   .apertura h1 { font-size: clamp(32px, 3.3cqw, 58px); }
+  .apertura.indice { grid-template-columns: minmax(0, 1fr); min-height: clamp(320px, 30cqw, 460px); }
+  .apertura.indice h1 { font-size: min(5.4cqw, 84px); }
   /* Imagen a un lado: el texto la rodea */
   :is(.texto, .dentro) > .derecha { float: right; width: 42%; margin: .4em 0 1.2em 3.4cqw; }
   :is(.texto, .dentro) > .izquierda { float: left; width: 42%; margin: .4em 3.4cqw 1.2em 0; }

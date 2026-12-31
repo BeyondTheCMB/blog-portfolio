@@ -60,7 +60,12 @@
             <option data-fondo="<?= SECCIONES[sencillo($s)][0] ?>" <?= sencillo($s) === sencillo($a['seccion']) ? 'selected' : '' ?>><?= $s ?></option>
 <?php endforeach ?>
           </select></label>
-        <label>Tipo <input data-campo="tipo" list="tipos" value="<?= limpio($a['tipo']) ?>"><datalist id="tipos"><option>Artículo<option>Vídeo<option>Experimentos</datalist></label>
+        <label>Tipo
+          <select data-campo="tipo">
+<?php foreach (TIPOS as $t): ?>
+            <option <?= $t === $a['tipo'] ? 'selected' : '' ?>><?= $t ?></option>
+<?php endforeach ?>
+          </select></label>
         <label>Fecha <input type="date" data-campo="fecha" value="<?= limpio($a['fecha']) ?>"></label>
         <label>Vídeo de YouTube (opcional) <input type="url" data-campo="video" placeholder="https://www.youtube.com/watch?v=…" value="<?= limpio($a['video']) ?>"></label>
         <label class="ancho">Dirección en la web <input id="nombre" value="<?= $a['nombre'] ?>" placeholder="Sale sola del título" autocapitalize="none" <?= $a['nombre'] !== '' && !$a['borrador'] ? 'readonly title="No se puede cambiar porque ya está publicado"' : '' ?>></label>

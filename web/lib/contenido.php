@@ -10,9 +10,31 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 
 // Cada sección: el fondo de la cabecera y su página
 const SECCIONES = [
-  'cuantica' => ['cuantica', 'https://beyondthecmb.com/cuantica/'],
-  'ciencia cotidiana' => ['cafe', 'https://beyondthecmb.com/ciencia-cotidiana/'],
-  'cosmos' => ['galaxia', 'https://beyondthecmb.com/cosmos-es/'],
+  'cuantica' => ['cuantica', '/cuantica/'],
+  'ciencia cotidiana' => ['cafe', '/ciencia-cotidiana/'],
+  'cosmos' => ['galaxia', '/cosmos/'],
+];
+
+// Todo artículo es de uno de estos dos tipos
+const TIPOS = ['Vídeo', 'Artículo'];
+
+// Las páginas que reúnen publicaciones: su dirección, qué dato y qué valor las elige, el título y los párrafos de
+// presentación. Si se añade una, hay que ponerla también en el menú (partes/barra.php) y en .htaccess
+const LISTADOS = [
+  'cuantica' => ['seccion', 'Cuántica', [
+    'Lo más pequeño: átomos, bosones, fotones y… ¿cuerdas? Este es el territorio de la física cuántica y todas sus reglas tan extrañas y fascinantes.',
+    'Gatos que están vivos y muertos, ondas que son partículas y partículas que son ondas… Aquí hablamos de los ladrillos del Universo y de las 3 fuerzas que los gobiernan.']],
+  'ciencia-cotidiana' => ['seccion', 'Ciencia cotidiana', [
+    'La ciencia detrás de las cosas que nos rodean en el día a día. ¿Por qué esa hamburguesa está TAN buena? ¿Cómo puede enfriar una nevera? ¿Por qué el cielo es azul y esa nube tiene forma de yunque?',
+    'Aquí hablamos de todas esas preguntas que nos surgen en el día a día y, finalmente, les damos solución.']],
+  'cosmos' => ['seccion', 'Cosmos', [
+    'Lo más grande: planetas, estrellas, galaxias e incluso el propio Universo entero. Este es el territorio de la Relatividad General, del Redshift y de los ingredientes que forman el Universo a gran escala.',
+    'Aquí hablamos del Universo y su inmensidad y del Fondo Cósmico de Microondas que inspira el nombre de este blog.']],
+  'videos' => ['tipo', 'Vídeo', [
+    'Dicen que una imagen vale más que mil palabras. Y con esa misma lógica, 25 imágenes por segundo valen más que 25.000 palabras por segundo.',
+    'Aquí encontrarás vídeos explicando cualquier temática científica que se te ocurra. También están todos en [mi canal de YouTube](https://www.youtube.com/@BeyondTheCMB).']],
+  'articulos' => ['tipo', 'Artículo', [
+    'Para leer con calma: historias, comparaciones y experimentos para entender la ciencia a tu ritmo.']],
 ];
 
 // Capa negra sobre el fondo de la cabecera, en %. Cada artículo puede llevar la suya con «oscuridad»
@@ -69,6 +91,9 @@ function interpretar(string $nombre, string $todo): ?array {
   $a['texto'] = trim($m[2] ?? '');
   $a['borrador'] = sencillo($a['estado']) === 'borrador';
   $a['codigo'] = codigo_youtube($a['video']);
+  // «Experimentos» y cualquier otro tipo antiguo cuentan como artículo
+  $tipo = sencillo($a['tipo']);
+  $a['tipo'] = TIPOS[str_starts_with($tipo, 'video') || ($tipo === '' && $a['codigo']) ? 0 : 1];
   [$a['fondo'], $a['pagina']] = SECCIONES[sencillo($a['seccion'])] ?? ['galaxia', '/'];
   $a['capa'] = preg_match('/^\d{1,2}$/D', $a['oscuridad']) ? min(80, (int) $a['oscuridad']) : OSCURIDAD;
   // Los que todavía no tienen texto enlazan al WordPress
@@ -85,6 +110,12 @@ function lista(bool $borradores = false): array {
   }
   usort($todos, fn($x, $y) => [$y['fecha'], $x['nombre']] <=> [$x['fecha'], $y['nombre']]);
   return $todos;
+}
+
+/* Las publicaciones de una página de LISTADOS */
+function listado(string $cual): array {
+  [$dato, $valor] = LISTADOS[$cual];
+  return array_values(array_filter(lista(), fn($a) => sencillo($a[$dato]) === sencillo($valor)));
 }
 
 function fecha(string $f): string {

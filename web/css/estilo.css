@@ -46,13 +46,24 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .saltar { position: absolute; left: -9999px; z-index: 20; padding: 14px 20px; background: var(--blanco); color: var(--negro); font-weight: 700; }
 .saltar:focus { left: 12px; top: 12px; }
 
-/* ---- Barra superior: en móvil solo se queda fija la fila del menú ---- */
-.barra { position: sticky; top: -57px; z-index: 10; padding: 0 var(--margen); background: var(--negro); border-bottom: 1px solid #2A2833; }
+/* ---- Barra superior: en pantallas estrechas el menú se abre con un botón ---- */
+.barra { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 var(--margen); background: var(--negro); border-bottom: 1px solid #2A2833; }
 .barra .logo { height: 57px; }
 .logo { display: inline-flex; align-items: center; gap: 12px; font-family: var(--titulares); font-weight: 600; font-size: 24px; letter-spacing: -.04em; }
 .logo:hover { text-decoration: none; }
-.menu { display: flex; gap: 24px; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-.menu::-webkit-scrollbar { display: none; }
+.abrir-menu { flex: none; min-height: 44px; padding: 0 18px; border: 2px solid currentColor; border-radius: 22px; background: none; color: inherit; font: 700 16px var(--texto); cursor: pointer; }
+.abrir-menu:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+@container (max-width: 480px) {
+  .barra { gap: 8px; }
+  .barra .logo { gap: 8px; font-size: clamp(15px, 5cqw, 24px); }
+  .barra .logo svg { width: 38px; }
+}
+.menu { position: fixed; inset: 58px 0 auto; width: auto; height: auto; max-height: calc(100dvh - 58px); margin: 0; padding: 8px var(--margen) 20px; overflow: auto; border: 0; border-bottom: 1px solid #2A2833; background: var(--negro); color: inherit; }
+.menu:popover-open { display: flex; flex-direction: column; }
+.menu::backdrop { top: 58px; background: rgb(5 5 7 / .6); }
+.menu a { min-height: 52px; }
+.menu i { flex: none; height: 1px; margin: 8px 0; background: #2A2833; }
+.menu a[aria-current] { color: var(--lila-claro); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .45em; }
 .menu a, .redes a { flex: none; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 17px; }
 
 /* ---- Cabecera con el CMB y el círculo de plasma ---- */
@@ -100,7 +111,7 @@ main { background: #0A0A14; }
 
 /* ---- Últimas publicaciones ----
    La primera de la lista sale en grande y con la descripción larga; las demás, con la corta */
-.publicaciones { scroll-margin-top: 44px; }
+.publicaciones { scroll-margin-top: 58px; }
 /* Las líneas unen puntos de igual temperatura del mapa del CMB del banner (img/cmb.webp). --velo-lineas las apaga:
    cuanto más alto, más sutiles */
 .lista {
@@ -150,12 +161,14 @@ main { background: #0A0A14; }
 .escala.cuantica::before { top: 32px; }
 .tamano { position: relative; font-size: 16px; font-weight: 600; line-height: 20px; white-space: nowrap; }
 .tamano::before { content: ''; position: absolute; left: -32px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: currentColor; transition: transform .3s; }
-.escala:is(:hover, :focus-visible) .tamano::before { transform: scale(1.6); }
+.escala:not(.actual):is(:hover, :focus-visible) .tamano::before { transform: scale(1.6); }
 .escala b { font-family: var(--titulares); font-weight: 600; font-size: clamp(28px, 2.6cqw, 40px); line-height: 1.06; letter-spacing: -.045em; }
 .que { max-width: 15em; font-size: 18px; line-height: 1.4; }
 .entrar { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding: 0 22px; border: 2px solid currentColor; border-radius: 22px; font-weight: 700; font-size: 16px; transition: background .25s, color .25s; }
+.escala.actual { cursor: default; }
+.aqui { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; font-weight: 700; font-size: 16px; }
 .escala.galaxia .entrar { background: #0A0A18; }
-.escala:is(:hover, :focus-visible) .entrar { background: var(--blanco); border-color: var(--blanco); color: var(--negro); }
+.escala:not(.actual):is(:hover, :focus-visible) .entrar { background: var(--blanco); border-color: var(--blanco); color: var(--negro); }
 
 /* ---- Pie ---- */
 .pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 32px var(--margen); border-top: 1px solid var(--linea); }
@@ -177,8 +190,6 @@ main { background: #0A0A14; }
   .publicaciones, .empezar { --margen-secciones: 7cqw; }
   /* El mosaico va centrado y es más estrecho que los títulos */
   .lista { padding-inline: calc((100cqw - min(74cqw, 1240px)) / 2); }
-  .barra { top: 0; display: flex; align-items: center; justify-content: space-between; gap: 32px; height: 72px; }
-  .menu { gap: clamp(16px, 1.9cqw, 24px); }
   .velo { background: linear-gradient(90deg, rgba(5, 5, 7, .86) 0%, rgba(5, 5, 7, .78) 34%, rgba(5, 5, 7, .12) 66%, rgba(5, 5, 7, 0) 100%); }
   /* La cabecera cabe entera en la ventana (72px es la barra) y el círculo nunca es más alto que ella */
   .bajar { display: block; }
@@ -200,6 +211,10 @@ main { background: #0A0A14; }
   .publicaciones { scroll-margin-top: 72px; }
 }
 @container (min-width: 1000px) {
+  .barra { gap: 32px; height: 72px; }
+  .abrir-menu { display: none; }
+  .menu, .menu:popover-open { position: static; display: flex; flex-direction: row; align-items: center; gap: clamp(14px, 1.8cqw, 24px); max-height: none; padding: 0; overflow: visible; border: 0; background: none; }
+  .menu i { width: 1px; height: 20px; margin: 0; background: #55516A; }
   .lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .lista { gap: 36px clamp(28px, 2.8cqw, 44px); }
   .post:first-child { grid-row: span 2; }
@@ -207,8 +222,8 @@ main { background: #0A0A14; }
   .post .resumen { font-size: 16px; }
   .post .larga { font-size: 18px; }
   /* Al pasar el cursor, la zona se ensancha y las otras dos ceden sitio */
-  .escalas:has(.escala:is(:hover, :focus-visible)) .escala { width: 30%; }
-  .escalas:has(.escala:is(:hover, :focus-visible)) .escala:is(:hover, :focus-visible) { width: 40%; }
+  .escalas:has(.escala:not(.actual):is(:hover, :focus-visible)) .escala { width: 30%; }
+  .escalas:has(.escala:not(.actual):is(:hover, :focus-visible)) .escala:not(.actual):is(:hover, :focus-visible) { width: 40%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

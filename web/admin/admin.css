@@ -121,6 +121,8 @@ button, input, select, textarea { font: inherit; }
 
 /* ---- Maqueta ---- */
 .maqueta .caja { outline: 1px dashed #6B6685; outline-offset: -1px; }
+.arrastrando { overflow-anchor: none; scroll-behavior: auto; }
+.maqueta.moviendo { align-content: start; }
 .maqueta.moviendo { background: repeating-linear-gradient(90deg, rgba(164, 140, 255, .22) 0 1px, transparent 1px 2.5%); }
 .dentro { outline: none; caret-color: var(--lila-claro); }
 .caja[data-fondo=claro] .dentro { caret-color: currentColor; }

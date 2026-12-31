@@ -1013,19 +1013,36 @@
     } catch (e) { avisar(e.message, true); }
   }
 
+  // Mientras se arrastra, la página no se recoloca sola: ni para compensar lo que crece ni con desplazamiento suave
+  const paginaQuieta = (si) => document.documentElement.classList.toggle('arrastrando', si);
+
   // Arrastrar: mover el cuadro, estirarlo por un lado o mover la foto dentro de su marco
   const arrastrar = (e, modo) => {
     if (e.button || getComputedStyle(activa.parentNode).display !== 'grid') return;
     e.preventDefault();
     if (espera) apuntarYa();
-    const c = activa, m = c.parentNode, celda = m.clientWidth / 40, antes = [...m.children].map((n) => [n, lugar(n)]);
-    const [x, y, w, h] = lugar(c), x0 = e.clientX, y0 = e.clientY + scrollY, foto = c.querySelector('img');
+    const c = activa, m = c.parentNode, antes = [...m.children].map((n) => [n, lugar(n)]);
+    // La posición del ratón se mide desde la esquina de la maqueta: así da igual que la página se desplace
+    const enMaqueta = (ev) => { const r = m.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+    const [x, y, w, h] = lugar(c), [x0, y0] = enMaqueta(e), foto = c.querySelector('img');
     const foco = (c.dataset.foco || '50 50').split(' ').map(Number);
     const centro = c.getBoundingClientRect(), extremos = esLinea(c) && puntas(c);
-    let movido = false;
+    const vertical = /^(mover|punta.|n.?|s.?)$/.test(modo);
+    let movido = false, raton, cuadro = 0;
+    // Con el ratón en el borde de la ventana, la página avanza poco a poco; solo si se ha ido hacia ese borde
+    const avanzar = () => {
+      cuadro = 0;
+      const y1 = raton.clientY, techo = editor.getBoundingClientRect().bottom + 10, suelo = innerHeight - 30;
+      const pasa = y1 > suelo && y1 > e.clientY + 4 ? y1 - suelo
+        : y1 < techo && y1 < e.clientY - 4 && m.getBoundingClientRect().top < techo + 60 ? y1 - techo : 0;
+      const habia = scrollY;
+      if (pasa) scrollBy(0, Math.sign(pasa) * Math.min(6, 1 + Math.abs(pasa) / 8));
+      if (scrollY !== habia) mover(raton);
+    };
     const mover = (ev) => {
-      const px = ev.clientX - x0, py = ev.clientY + scrollY - y0;
+      const [ax, ay] = enMaqueta(ev), px = ax - x0, py = ay - y0, celda = m.clientWidth / 40;
       if (!movido && Math.hypot(px, py) < 4) return;
+      if (!movido) paginaQuieta(true);
       movido = true;
       if (modo === 'foto') {
         const k = Math.max(c.clientWidth / foto.naturalWidth, c.clientHeight / foto.naturalHeight);
@@ -1044,6 +1061,8 @@
         return;
       }
       m.classList.add('moviendo');
+      // La maqueta no encoge hasta soltar: si no, al final de la página todo se movería bajo el ratón
+      m.style.minHeight = `${m.offsetHeight}px`;
       const dx = Math.round(px / celda), dy = Math.round(py / celda);
       for (const [n, l] of antes) poner(n, l);
       let de = x, a = x + w, arriba = y, abajo = y + h;
@@ -1070,17 +1089,30 @@
       if (extremos) dibujar(c);
       altos.delete(c);    // el alto que se deja a mano es el que cuenta
       crecer(c);
+      const justo = lugar(c)[3];
+      if (/^n/.test(modo) && justo > abajo - arriba) {
+        // Al bajar el borde de arriba, se para donde ya no cabe el texto; el de abajo no se mueve
+        for (const [n, l] of antes) poner(n, l);
+        poner(c, [de, Math.max(0, abajo - justo), a - de, justo]);
+        altos.delete(c);
+        crecer(c);
+      }
       colocar();
       pintarRegla();
-      if (ev.clientY > innerHeight - 30) scrollBy(0, 20);
-      else if (ev.clientY < editor.getBoundingClientRect().bottom + 10 && scrollY) scrollBy(0, -20);
+      raton = ev;
+      if (vertical && !cuadro) cuadro = requestAnimationFrame(avanzar);
     };
     const fin = () => {
       removeEventListener('pointermove', mover);
       removeEventListener('pointerup', fin);
       removeEventListener('pointercancel', fin);
+      cancelAnimationFrame(cuadro);
       m.classList.remove('moviendo');
+      m.style.minHeight = '';
+      if (!m.getAttribute('style')) m.removeAttribute('style');
       if (!movido) return;
+      paginaQuieta(false);
+      colocar();
       // Al soltar llega un clic, que puede caer fuera del cuadro y quitarle la selección
       const nada = (ev) => ev.stopPropagation();
       addEventListener('click', nada, true);
@@ -1124,12 +1156,14 @@
     if (e.button) return;
     e.preventDefault();
     if (espera) apuntarYa();
-    const c = activa, k = c.clientWidth / 100, p = partes(c), alto = c.clientHeight / k, x0 = e.clientX, y0 = e.clientY;
+    const c = activa, k = c.clientWidth / 100, p = partes(c), alto = c.clientHeight / k;
+    const enCuadro = (ev) => { const r = c.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }, [x0, y0] = enCuadro(e);
     const [que, ancho] = modo.split('-'), [x, y, w] = p[que], h = que === 'logo' ? w : p.alto;
     let movido = false;
     const mover = (ev) => {
-      const dx = (ev.clientX - x0) / k, dy = (ev.clientY - y0) / k;
+      const [ax, ay] = enCuadro(ev), dx = (ax - x0) / k, dy = (ay - y0) / k;
       if (!movido && Math.hypot(dx, dy) * k < 4) return;
+      if (!movido) paginaQuieta(true);
       // Al tocar uno por primera vez, el otro se queda donde está
       if (!movido) for (const o of ['logo', 'texto']) ponerParte(c, o, p[o]);
       movido = true;
@@ -1148,6 +1182,7 @@
       removeEventListener('pointerup', fin);
       removeEventListener('pointercancel', fin);
       if (!movido) return;
+      paginaQuieta(false);
       const nada = (ev) => ev.stopPropagation();
       addEventListener('click', nada, true);
       setTimeout(() => removeEventListener('click', nada, true));

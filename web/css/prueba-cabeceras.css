@@ -1,0 +1,21 @@
+/* PRUEBA (temporal): cabeceras interactivas de los listados. Ver js/prueba-cabeceras.js */
+.interactiva { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+
+/* 1 · En Vídeos y Artículos, un círculo de plasma alrededor del cursor. Dentro, el mismo texto en negro */
+.asoma { position: absolute; inset: 0; display: grid; grid-template-columns: inherit; align-content: center; padding: inherit; overflow: hidden; pointer-events: none; background: #FFFEF9 url(../img/niebla.webp) center/cover; color: var(--negro); clip-path: circle(0px at 50% 50%); }
+.asoma canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.asoma .presentacion { position: relative; }
+
+/* 3 · Texto a la izquierda y un objeto que se gira a la derecha */
+.objeto { touch-action: pan-y; cursor: grab; }
+.objeto:active { cursor: grabbing; }
+.apertura.con-objeto > .objeto { position: relative; z-index: 0; inset: auto; width: 100cqw; height: 320px; margin: -20px calc(-1 * var(--margen)); opacity: 1; }
+.apertura.con-objeto.cuantica > canvas:first-child { opacity: .22; }
+.apertura.con-objeto.planck { --titulo: .84; }
+.apertura.indice.con-objeto.galaxia { padding-bottom: 44px; }
+@container (min-width: 900px) {
+  .apertura.indice.con-objeto { grid-template-columns: minmax(0, 1fr) minmax(0, 46cqw); min-height: 0; padding-block: 20px; }
+  .indice.con-objeto .presentacion { display: flex; align-items: flex-start; }
+  .indice.con-objeto .entradilla { max-width: 29em; font-size: 19px; }
+  .apertura.con-objeto > .objeto { width: 100%; height: calc(clamp(360px, 31cqw, 480px) + 40px); margin: -20px 0; }
+}

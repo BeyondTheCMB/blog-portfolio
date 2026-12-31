@@ -87,6 +87,22 @@
     });
   };
 
+  // Dónde está el puntero dentro de una cabecera «interactiva», y las pulsaciones pendientes
+  const seguir = (zona, lienzo) => {
+    if (!zona.classList.contains('interactiva')) return null;
+    const r = { x: 0, y: 0, ax: 0, ay: 0, dentro: false, pulsados: [] };
+    const mover = (e) => {
+      const c = lienzo.getBoundingClientRect();
+      const antes = r.dentro;
+      Object.assign(r, { x: e.clientX - c.left, y: e.clientY - c.top, dentro: true });
+      if (!antes) Object.assign(r, { ax: r.x, ay: r.y });
+    };
+    zona.addEventListener('pointermove', mover);
+    zona.addEventListener('pointerdown', (e) => { mover(e); r.pulsados.push({ x: r.x, y: r.y }); });
+    for (const s of ['pointerleave', 'pointercancel']) zona.addEventListener(s, () => { r.dentro = false; });
+    return r;
+  };
+
   // Doble rendija: dos ondas que salen por la izquierda e interfieren.
   // Los puntos son electrones: aparecen al azar, pero solo donde las dos ondas se refuerzan
   const escenaOndas = (zona, lienzo) => {
@@ -96,6 +112,7 @@
     const campo = document.createElement('canvas');
     const c = campo.getContext('2d');
     let l, imagen, fases, puntos = [], textos = [], t = 0;
+    let agua, previa, resto = 0, gota = 1.5;      // ondas que levanta el cursor, en la misma cuadrícula
     const distancias = (x, y) => [Math.hypot(x + 30, y - l.h * 0.28), Math.hypot(x + 30, y - l.h * 0.72)];
     const sortear = (p) => {
       for (;;) {
@@ -103,6 +120,37 @@
         if (textos.some(([tx, ty, w, h]) => x > tx - 5 && x < tx + w + 5 && y > ty - 4 && y < ty + h + 4)) continue;
         const [a, b] = distancias(x, y);
         if (Math.random() < Math.cos(K * (a - b) / 2) ** 6) return Object.assign(p, { x, y, edad: 0, vida: azar(0.8, 2.4) });
+      }
+    };
+    const raton = seguir(zona, lienzo);
+    const golpe = (x, y, fuerza, radio) => {
+      const cx = x / CELDA, cy = y / CELDA;
+      for (let j = Math.max(1, Math.floor(cy - radio * 2)); j <= Math.min(campo.height - 2, cy + radio * 2); j++) {
+        for (let i = Math.max(1, Math.floor(cx - radio * 2)); i <= Math.min(campo.width - 2, cx + radio * 2); i++) {
+          agua[j * campo.width + i] += fuerza * Math.exp(-((i - cx) ** 2 + (j - cy) ** 2) / radio ** 2);
+        }
+      }
+    };
+    // Ecuación de ondas: cada celda tira de sus vecinas. Las ondas del cursor interfieren entre sí y con las del fondo
+    const mojar = (real) => {
+      gota -= real;
+      if (gota < 0) {
+        gota = azar(1.6, 3);
+        if (!raton.dentro) golpe(azar(0.3, 0.6) * l.w, azar(0.2, 0.8) * l.h, 1.6, 2.2);   // si nadie lo toca, caen gotas
+      }
+      for (const p of raton.pulsados.splice(0)) golpe(p.x, p.y, 4, 3);
+      for (resto = Math.min(resto + real, 0.05); resto > 1 / 60; resto -= 1 / 60) {
+        const paso = Math.min(30, Math.hypot(raton.x - raton.ax, raton.y - raton.ay));
+        if (raton.dentro && paso > 0.5) golpe(raton.x, raton.y, paso * 0.035, 1.8);
+        raton.ax = raton.x;
+        raton.ay = raton.y;
+        const n = campo.width;
+        for (let j = 1; j < campo.height - 1; j++) {
+          for (let k = j * n + 1; k < (j + 1) * n - 1; k++) {
+            previa[k] = (2 * agua[k] - previa[k] + 0.22 * (agua[k - 1] + agua[k + 1] + agua[k - n] + agua[k + n] - 4 * agua[k])) * 0.986;
+          }
+        }
+        [agua, previa] = [previa, agua];
       }
     };
     return {
@@ -114,6 +162,8 @@
         imagen = c.createImageData(campo.width, campo.height);
         imagen.data.fill(255);
         fases = new Float32Array(campo.width * campo.height * 2);
+        agua = new Float32Array(campo.width * campo.height);
+        previa = new Float32Array(agua.length);
         for (let k = 0; k < fases.length / 2; k++) {
           const [a, b] = distancias((k % campo.width) * CELDA, Math.floor(k / campo.width) * CELDA);
           fases[2 * k] = K * a;
@@ -125,13 +175,14 @@
           return p;
         });
       },
-      pintar(dt) {
+      pintar(dt, real = 0) {
         t += dt;
         const { g, w, h } = l;
         const avance = t * 3.2;
+        if (raton) mojar(real);
         for (let k = 0; k < fases.length / 2; k++) {
-          const onda = Math.cos(fases[2 * k] - avance) + Math.cos(fases[2 * k + 1] - avance);
-          imagen.data[4 * k + 3] = onda > 0 ? 42 * onda * onda : 0;
+          const onda = Math.cos(fases[2 * k] - avance) + Math.cos(fases[2 * k + 1] - avance) + (raton ? 2.4 * agua[k] : 0);
+          imagen.data[4 * k + 3] = onda > 0 ? Math.min(235, 42 * onda * onda) : 0;
         }
         c.putImageData(imagen, 0, 0);
         g.clearRect(0, 0, w, h);
@@ -152,14 +203,49 @@
   const escenaGalaxia = (zona, lienzo) => {
     const grande = zona.classList.contains('escena');
     let l, radio, imagen, estrellas = [], t = 0;
+    const raton = seguir(zona, lienzo), sinGalaxia = zona.classList.contains('sin-galaxia');
+    // El cursor hace de lente gravitatoria: cada punto de la imagen, a distancia θ del centro, enseña lo que hay de verdad
+    // en θ − θE²/θ. Hacia el borde el efecto se apaga para que no se note dónde acaba
+    const ANILLO = 60, LENTE = 190;
+    let x = null, y = 0, mapa, lado, salidaLente;
+    const prepararLente = () => {
+      const R = Math.round(LENTE * ESCALA);
+      lado = 2 * R;
+      mapa = new Int32Array(lado * lado).fill(-1);
+      for (let j = 0; j < lado; j++) {
+        for (let i = 0; i < lado; i++) {
+          const dx = i - R, dy = j - R, d = Math.hypot(dx, dy) || 1;
+          if (d >= R) { mapa[j * lado + i] = j * lado + i; continue; }
+          const u = d / R, f = 1 - (ANILLO * ESCALA) ** 2 / (d * d) * (1 - u ** 4);
+          const a = Math.round(R + dx * f), b = Math.round(R + dy * f);
+          if (a >= 0 && b >= 0 && a < lado && b < lado) mapa[j * lado + i] = b * lado + a;
+        }
+      }
+    };
+    const curvar = (real) => {
+      const { g, w, h } = l;
+      const [ox, oy] = raton.dentro ? [raton.x, raton.y] : [w * (0.44 + 0.13 * Math.sin(tl * 0.3)), h * (0.42 + 0.2 * Math.sin(tl * 0.43))];
+      tl += real;
+      if (x === null) [x, y] = [ox, oy];
+      x += (ox - x) * Math.min(1, real * (raton.dentro ? 12 : 2));
+      y += (oy - y) * Math.min(1, real * (raton.dentro ? 12 : 2));
+      const px = Math.round((x - LENTE) * ESCALA), py = Math.round((y - LENTE) * ESCALA);
+      const antes = new Uint32Array(g.getImageData(px, py, lado, lado).data.buffer);
+      salidaLente ??= g.createImageData(lado, lado);
+      const despues = new Uint32Array(salidaLente.data.buffer);
+      for (let k = 0; k < mapa.length; k++) despues[k] = mapa[k] < 0 ? 0 : antes[mapa[k]];
+      g.putImageData(salidaLente, px, py);
+    };
+    let tl = 0;
     return {
       medir() {
         l = preparar(lienzo);
+        if (raton) prepararLente();
         radio = grande ? Math.min(l.w * 0.5, l.h * 0.95) : Math.min(l.w * 0.28, l.h * 0.43);
         imagen = dibujarGalaxia(radio);
-        estrellas = Array.from({ length: Math.round(l.w * l.h / 2200) }, () => [azar(0, l.w), azar(0, l.h), azar(0.5, 1.5), azar(0, VUELTA), azar(0.6, 2)]);
+        estrellas = Array.from({ length: Math.round(l.w * l.h / (raton ? 700 : 2200)) }, () => [azar(0, l.w), azar(0, l.h), azar(0.5, 1.5), azar(0, VUELTA), azar(0.6, 2)]);
       },
-      pintar(dt) {
+      pintar(dt, real = 0) {
         t += dt;
         const { g, w, h } = l;
         g.clearRect(0, 0, w, h);
@@ -169,9 +255,10 @@
           g.arc(x, y, r, 0, VUELTA);
           g.fill();
         }
+        if (sinGalaxia) return;
         g.save();
         if (grande) {
-          g.globalAlpha = 0.75;
+          g.globalAlpha = raton ? 1 : 0.75;
           g.translate(w * 0.3, h * 0.98);
         } else {
           g.translate(w - radio * 1.02, h - radio * 0.6);
@@ -181,6 +268,7 @@
         g.rotate(-t * 0.14);
         g.drawImage(imagen, -radio, -radio, radio * 2, radio * 2);
         g.restore();
+        if (raton) curvar(real);
       },
     };
   };
@@ -235,17 +323,54 @@
 
   // Burbujas que suben: crecen un poco por el camino, porque arriba hay menos presión
   const escenaBurbujas = (zona, lienzo) => {
-    let l, burbujas = [], t = 0;
-    const nueva = (b, y) => Object.assign(b, { x: azar(0, l.w), y, r: 3 + 26 * Math.random() ** 3, fase: azar(0, VUELTA) });
+    let l, burbujas = [], gotas = [], t = 0;
+    const raton = seguir(zona, lienzo);
+    const nueva = (b, y) => Object.assign(b, { x: azar(0, l.w), y, r: 3 + 26 * Math.random() ** 3, fase: azar(0, VUELTA), vx: 0, vy: 0 });
+    const donde = (b) => { const r = b.r * (1.25 - 0.4 * b.y / l.h); return [b.x + Math.sin(b.fase + t * 5) * r * 0.35, b.y, r]; };
+    // Se apartan del cursor. Al pulsar una, explota; si no hay ninguna, salen unas cuantas nuevas
+    const jugar = (real) => {
+      for (const p of raton.pulsados.splice(0)) {
+        const tocadas = burbujas.filter((b) => { const [x, y, r] = donde(b); return Math.hypot(x - p.x, y - p.y) < r + 10; });
+        for (const b of tocadas) {
+          const [x, y, r] = donde(b);
+          for (let k = 0; k < 9; k++) gotas.push({ x, y, r, a: k * VUELTA / 9 + azar(-0.2, 0.2), s: 0 });
+          nueva(b, l.h + 40);
+        }
+        if (!tocadas.length) for (let k = 0; k < 5; k++) burbujas.push({ ...nueva({}, p.y + azar(-12, 12)), x: p.x + azar(-22, 22), r: azar(4, 13), vx: azar(-60, 60), vy: azar(-90, 0), extra: true });
+      }
+      for (const b of burbujas) {
+        if (raton.dentro) {
+          const [x, y, r] = donde(b), d = Math.hypot(x - raton.x, y - raton.y) || 1, alcance = 85 + r;
+          if (d < alcance) {
+            b.vx += (x - raton.x) / d * (1 - d / alcance) * 1500 * real;
+            b.vy += (y - raton.y) / d * (1 - d / alcance) * 1500 * real;
+          }
+        }
+        b.x += b.vx * real;
+        b.y += b.vy * real;
+        b.vx *= Math.exp(-2.2 * real);
+        b.vy *= Math.exp(-2.2 * real);
+      }
+      gotas = gotas.filter((q) => (q.s += real * 2.6) < 1);
+      for (const q of gotas) {
+        const d = q.r * (1 + 1.1 * q.s);
+        l.g.fillStyle = `rgba(230,240,255,${(0.9 * (1 - q.s)).toFixed(2)})`;
+        l.g.beginPath();
+        l.g.arc(q.x + Math.cos(q.a) * d, q.y + Math.sin(q.a) * d + 14 * q.s ** 2, Math.max(1, q.r * 0.11), 0, VUELTA);
+        l.g.fill();
+      }
+    };
     return {
       medir() {
         l = preparar(lienzo);
         burbujas = Array.from({ length: Math.round(l.w * l.h / 9000) }, () => nueva({}, azar(0, l.h)));
       },
-      pintar(dt) {
+      pintar(dt, real = 0) {
         t += dt;
         const { g, w, h } = l;
         g.clearRect(0, 0, w, h);
+        if (raton) jugar(real);
+        burbujas = burbujas.filter((b) => !b.extra || b.y > -40);
         for (const b of burbujas) {
           b.y -= dt * (90 + b.r * 9);       // las grandes suben más deprisa
           if (b.y < -40) nueva(b, h + 40);
@@ -307,7 +432,7 @@
     for (const e of escenas) {
       e.ritmo += ((e.activa ? 1 : REPOSO) - e.ritmo) * 0.06;   // acelera y frena con suavidad
       if (!e.visible) continue;
-      e.pintar(dt * e.ritmo);
+      e.pintar(dt * e.ritmo, dt);
     }
   };
   requestAnimationFrame(paso);

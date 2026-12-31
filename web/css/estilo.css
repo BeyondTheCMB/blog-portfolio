@@ -211,10 +211,6 @@ main { background: #0A0A14; }
   .publicaciones { scroll-margin-top: 72px; }
 }
 @container (min-width: 1000px) {
-  .barra { gap: 32px; height: 72px; }
-  .abrir-menu { display: none; }
-  .menu, .menu:popover-open { position: static; display: flex; flex-direction: row; align-items: center; gap: clamp(14px, 1.8cqw, 24px); max-height: none; padding: 0; overflow: visible; border: 0; background: none; }
-  .menu i { width: 1px; height: 20px; margin: 0; background: #55516A; }
   .lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .lista { gap: 36px clamp(28px, 2.8cqw, 44px); }
   .post:first-child { grid-row: span 2; }
@@ -224,6 +220,14 @@ main { background: #0A0A14; }
   /* Al pasar el cursor, la zona se ensancha y las otras dos ceden sitio */
   .escalas:has(.escala:not(.actual):is(:hover, :focus-visible)) .escala { width: 30%; }
   .escalas:has(.escala:not(.actual):is(:hover, :focus-visible)) .escala:not(.actual):is(:hover, :focus-visible) { width: 40%; }
+}
+
+/* El menú entero cabe en la barra */
+@container (min-width: 1080px) {
+  .barra { gap: 32px; height: 72px; }
+  .abrir-menu { display: none; }
+  .menu, .menu:popover-open { position: static; display: flex; flex-direction: row; align-items: center; gap: clamp(14px, 1.8cqw, 24px); max-height: none; padding: 0; overflow: visible; border: 0; background: none; }
+  .menu i { width: 1px; height: 20px; margin: 0; background: #55516A; }
 }
 
 @media (prefers-reduced-motion: reduce) {

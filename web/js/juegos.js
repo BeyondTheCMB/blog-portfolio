@@ -1,8 +1,6 @@
-/* Los juegos de las cabeceras de listado (partes/juego.php): las dos rendijas en Cuántica, el agua que hierve en
-   Ciencia cotidiana, la luz del pasado en Cosmos y el círculo de plasma en Vídeos y Artículos */
-(() => {
-  const juego = document.querySelector('.juego');
-  if (!juego) return;
+/* Experimentos para meter en un artículo, cada uno en su pieza: [pieza: doble-rendija], [pieza: agua-que-hierve]
+   y [pieza: luz-del-pasado]. El HTML está en piezas/ */
+document.querySelectorAll('.juego').forEach((juego) => {
   const lienzo = juego.querySelector('canvas');
   const salida = juego.querySelector('output');
   const g = lienzo.getContext('2d');
@@ -289,22 +287,8 @@
     return pintar;
   };
 
-  const plasma = () => {
-    const p = window.crearPlasma(lienzo);
-    let textos = [], antes = 0;
-    return (dt) => {
-      if (antes !== w) {
-        antes = w;
-        p.sembrar(w, h);
-        const base = lienzo.getBoundingClientRect(), r = juego.querySelector('h2').getBoundingClientRect();
-        textos = [[r.left - base.left, r.top - base.top, r.width, r.height]];
-      }
-      p.pintar(dt, textos);
-    };
-  };
-
   medir();
-  const pintar = { rendijas, hervir, pasado, plasma }[juego.dataset.juego]();
+  const pintar = { rendijas, hervir, pasado }[juego.dataset.juego]();
   let visible = true, anterior = 0;
   new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(juego);
   new ResizeObserver(() => { medir(); pintar(0); }).observe(lienzo);
@@ -315,4 +299,4 @@
     if (visible && !quieto.matches) pintar(dt);
   };
   requestAnimationFrame(paso);
-})();
+});

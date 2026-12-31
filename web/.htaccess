@@ -1,12 +1,17 @@
 Options -Indexes
-ErrorDocument 404 /404.html
+ErrorDocument 404 /404.php
 DirectoryIndex index.php index.html
 
 # Artículos: /nombre/ lo enseña articulo.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
   # Archivos internos: no se abren directamente
-  RewriteRule ^(lib|partes|piezas|articulos)/ - [F]
+  RewriteRule ^(lib|partes|piezas)/ - [F]
+  RewriteRule ^articulos/. - [F]
+  # Páginas de cada sección y de cada tipo. /articulos/ es también una carpeta, por eso van antes que lo demás
+  RewriteRule ^cosmos-es/?$ /cosmos/ [R=301,L]
+  RewriteRule ^(cuantica|ciencia-cotidiana|cosmos|videos|articulos)$ /$1/ [R=301,L]
+  RewriteRule ^(cuantica|ciencia-cotidiana|cosmos|videos|articulos)/$ /listado.php?l=$1 [L]
   RewriteRule ^admin/(?!index\.php)[a-z]+\.php$ - [F]
   # Imágenes subidas desde el editor
   RewriteCond %{REQUEST_FILENAME} !-f

@@ -14,13 +14,14 @@ Son archivos normales de HTML, CSS, JavaScript y un poco de PHP. No hay nada que
 | `web/articulos/` | Artículos con los que se estrena el editor |
 | `web/pdf/` | Los PDF que se descargan desde los artículos |
 | `web/articulo.php` y `web/partes/pagina-articulo.php` | Página de artículo |
-| `web/partes/` | Barra y pie de los artículos. La portada tiene su propia copia en `index.php` |
+| `web/listado.php` | Páginas de Cuántica, Ciencia cotidiana, Cosmos, Vídeos y Artículos. Se rellenan solas; sus textos están en `LISTADOS`, en `web/lib/contenido.php` |
+| `web/partes/` | Lo que se repite: barra con el menú (`barra.php`), pie y las tres secciones (`empezar.php`) |
 | `web/piezas/` | Dibujos hechos a medida para un artículo |
 | `web/css/estilo.css` | Aspecto. Los colores, las letras y los márgenes están al principio |
 | `web/css/articulo.css` | Aspecto de las páginas de artículo |
 | `web/js/` | Animaciones: `cabecera.js` (círculo del banner), `plasma.js` (sus partículas) y `escalas.js` (ondas, taza y galaxia, y los fondos de los artículos). `articulo.js` carga el vídeo y abre el bizcocho |
 | `web/img/` y `web/fuentes/` | Imágenes y tipografías |
-| `web/404.html` | Página de error |
+| `web/404.php` | Página de error |
 | `web/.htaccess` | Ajustes del servidor: error 404, caché y que Google no muestre las pruebas |
 
 ## Escribir un artículo
@@ -48,7 +49,7 @@ Datos de arriba:
 | `título` y `subtítulo` | El subtítulo puede quedar vacío |
 | `entradilla` | Una o dos frases junto a la imagen |
 | `descripción corta` y `descripción larga` | Las frases de la tarjeta. La larga sale cuando es la última publicación |
-| `tipo` | Vídeo, Artículo, Experimentos… |
+| `tipo` | `Vídeo` o `Artículo`. Cualquier otra cosa cuenta como artículo |
 | `sección` | Cuántica, Ciencia cotidiana o Cosmos: decide el color de la cabecera |
 | `fecha` | Año-mes-día: `2026-12-28` |
 | `imagen` | Nombre del archivo en `web/img/` |
@@ -111,4 +112,4 @@ La portada está en http://localhost:8000 y los artículos en http://localhost:8
 
 ## De momento
 
-Los enlaces del menú y de casi todas las publicaciones llevan a la web actual en WordPress, porque esas páginas todavía no están aquí.
+Portfolio, EN, Contacto y «¿tú quién eres?» llevan a la web actual en WordPress, porque esas páginas todavía no están aquí.

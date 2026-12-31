@@ -45,7 +45,10 @@ $fecha = fecha($a['fecha']);
   <div class="pagina">
     <a class="saltar" href="#texto">Saltar al contenido</a>
 
-<?php $editar ? require dirname(__DIR__) . '/admin/barra.php' : readfile(__DIR__ . '/barra.html') ?>
+<?php
+[$actual, $dentro_de] = [$a['pagina'], true];
+require $editar ? dirname(__DIR__) . '/admin/barra.php' : __DIR__ . '/barra.php';
+?>
 
     <main>
       <article>

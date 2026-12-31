@@ -134,7 +134,7 @@ if ($post && $accion === 'guardar') {
   if (!preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/D', $nombre) || strlen($nombre) > 120) {
     responder(['error' => 'La dirección solo puede llevar minúsculas sin tildes, números y guiones.'], 422);
   }
-  if (is_dir("$raiz/$nombre")) responder(['error' => 'Esa dirección ya la usa la web. Elige otra.'], 422);
+  if (is_dir("$raiz/$nombre") || isset(LISTADOS[$nombre])) responder(['error' => 'Esa dirección ya la usa la web. Elige otra.'], 422);
   $actual = $antes === '' ? null : leer($antes);
   if ($nombre !== $antes && leer($nombre)) responder(['error' => 'Ya hay otro artículo con esa dirección. Elige otra.'], 422);
   if ($nombre !== $antes && $actual && !$actual['borrador']) responder(['error' => 'Un artículo publicado no puede cambiar de dirección: los enlaces dejarían de funcionar.'], 422);

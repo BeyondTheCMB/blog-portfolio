@@ -116,8 +116,8 @@ main { background: #0A0A14; }
    cuanto más alto, más sutiles */
 .lista {
   --velo-lineas: 80%;
-  --capa: color-mix(in srgb, #1D1738 var(--velo-lineas), transparent);
-  background: linear-gradient(var(--capa) 0 0), url(../img/lineas-cmb.svg) center top / max(1360px, 100%) auto, #1D1738;
+  --capa: color-mix(in srgb, var(--fondo-lista, #1D1738) var(--velo-lineas), transparent);
+  background: linear-gradient(var(--capa) 0 0), url(../img/lineas-cmb.svg) center top / max(1360px, 100%) auto, var(--fondo-lista, #1D1738);
 }
 .lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px 28px; padding: clamp(32px, 3.4cqw, 52px) var(--margen-secciones) clamp(52px, 5cqw, 84px); }
 .post { min-width: 0; }

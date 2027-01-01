@@ -3,7 +3,8 @@
    En reposo se mueven muy despacio, y a velocidad normal la zona que tiene el cursor encima
    (en pantallas táctiles, la que queda en el centro).
    Las cabeceras de los artículos (clase «escena») llevan el fondo de su sección, siempre en reposo:
-   ondas en Cuántica, burbujas en Ciencia cotidiana y una galaxia grande y tenue en Cosmos. */
+   ondas en Cuántica, burbujas en Ciencia cotidiana y una galaxia grande y tenue en Cosmos.
+   Las de /cuantica/, /videos/ y demás listados (clase «interactiva») además responden al cursor. */
 (() => {
   const zonas = [...document.querySelectorAll('.escala, .escena')];
   if (!zonas.length) return;
@@ -81,8 +82,11 @@
   // Rectángulos [x, y, ancho, alto] de los textos, para no pintar partículas encima
   const medirTextos = (zona, lienzo) => {
     const base = lienzo.getBoundingClientRect();
-    return [...zona.querySelectorAll('.tamano, b, .que, .entrar, .presentacion > *')].map((e) => {
-      const r = e.getBoundingClientRect();
+    return [...zona.querySelectorAll('.tamano, b, .que, .entrar, .presentacion > :not(div), .presentacion p')].map((e) => {
+      // Lo que ocupan las palabras, no el bloque entero
+      const palabras = document.createRange();
+      palabras.selectNodeContents(e);
+      const r = (e.matches('.presentacion *') ? palabras : e).getBoundingClientRect();
       return [r.left - base.left, r.top - base.top, r.width, r.height];
     });
   };
@@ -203,7 +207,7 @@
   const escenaGalaxia = (zona, lienzo) => {
     const grande = zona.classList.contains('escena');
     let l, radio, imagen, estrellas = [], t = 0;
-    const raton = seguir(zona, lienzo), sinGalaxia = zona.classList.contains('sin-galaxia');
+    const raton = seguir(zona, lienzo);
     // El cursor hace de lente gravitatoria: cada punto de la imagen, a distancia θ del centro, enseña lo que hay de verdad
     // en θ − θE²/θ. Hacia el borde el efecto se apaga para que no se note dónde acaba
     const ANILLO = 60, LENTE = 190;
@@ -255,7 +259,6 @@
           g.arc(x, y, r, 0, VUELTA);
           g.fill();
         }
-        if (sinGalaxia) return;
         g.save();
         if (grande) {
           g.globalAlpha = raton ? 1 : 0.75;
@@ -395,7 +398,124 @@
     };
   };
 
-  const crear = { cuantica: escenaOndas, galaxia: escenaGalaxia, cafe: escenaCafe };
+  const enTexto = (textos, x, y, m = 8) => textos.some(([tx, ty, w, h]) => x > tx - m && x < tx + w + m && y > ty - m && y < ty + h + m);
+
+  // Una pantalla vista muy de cerca: cada punto son tres barras, roja, verde y azul, que juntas dan blanco.
+  // El cursor la enciende y deja un rastro; al pulsar sale un anillo de luz. Si nadie la toca, se ve el signo de reproducir
+  const escenaPantalla = (zona, lienzo) => {
+    const P = 12, NIVELES = 14;
+    const raton = seguir(zona, lienzo);
+    let l, nx, ny, luz, apagado, anillos = [], t = 0, reposo = 1;
+    return {
+      medir() {
+        l = preparar(lienzo);
+        nx = Math.ceil(l.w / P);
+        ny = Math.ceil(l.h / P);
+        luz = new Float32Array(nx * ny);
+        const textos = medirTextos(zona, lienzo);
+        apagado = Float32Array.from({ length: nx * ny }, (_, k) => enTexto(textos, (k % nx + 0.5) * P, (Math.floor(k / nx) + 0.5) * P) ? 0.35 : 1);
+      },
+      pintar(dt, real = 0) {
+        t += real;
+        const { g, w, h } = l;
+        if (raton) {
+          for (const p of raton.pulsados.splice(0)) anillos.push({ ...p, s: 0 });
+          anillos = anillos.filter((a) => (a.s += real * 1.1) < 1);
+          reposo += ((raton.dentro ? 0.25 : 1) - reposo) * Math.min(1, real * 3);
+        }
+        const [cx, cy, T] = w >= 900 ? [w * 0.435, h / 2, Math.min(78, h * 0.26)] : [w / 2, h - 72, 46];
+        const rojas = [], verdes = [], azules = [];
+        for (const grupo of [rojas, verdes, azules]) for (let n = 0; n <= NIVELES; n++) grupo.push(new Path2D());
+        const olvido = Math.exp(-1.7 * real), ax = raton?.ax ?? 0, ay = raton?.ay ?? 0;
+        const sx = (raton?.x ?? 0) - ax, sy = (raton?.y ?? 0) - ay, largo = sx * sx + sy * sy;
+        for (let j = 0; j < ny; j++) {
+          for (let i = 0; i < nx; i++) {
+            const k = j * nx + i, x = (i + 0.5) * P, y = (j + 0.5) * P;
+            luz[k] *= olvido;
+            if (raton?.dentro) {
+              // Distancia al tramo recorrido desde la última vez, para que el rastro no quede a trozos
+              const s = largo ? Math.max(0, Math.min(1, ((x - ax) * sx + (y - ay) * sy) / largo)) : 1;
+              const d = Math.hypot(x - ax - s * sx, y - ay - s * sy);
+              if (d < 62) luz[k] = Math.max(luz[k], (1 - d / 62) ** 0.8);
+            }
+            let blanco = luz[k];
+            for (const a of anillos) blanco += Math.max(0, 1 - Math.abs(Math.hypot(x - a.x, y - a.y) - a.s * 360) / 26) * (1 - a.s);
+            const ux = (x - cx) / T, uy = (y - cy) / T;
+            if (ux > -0.7 && Math.abs(uy) < (1 - ux) * 0.56) blanco += reposo * (0.85 + 0.15 * Math.sin(t * 1.6 - ux * 2.5));
+            const o1 = Math.sin(x * 0.011 + t * 0.5) + Math.sin(y * 0.021 - t * 0.37), o2 = Math.sin(x * 0.007 - y * 0.013 + t * 0.29);
+            const f = apagado[k];
+            const r = f * Math.min(1, 0.34 + 0.11 * o1 + blanco), v = f * Math.min(1, 0.1 + 0.07 * o2 + blanco), b = f * Math.min(1, 0.26 + 0.13 * o2 - 0.05 * o1 + blanco);
+            rojas[Math.round(Math.max(0, r) * NIVELES)].rect(i * P + 1, j * P + 1, 2.6, P - 3);
+            verdes[Math.round(Math.max(0, v) * NIVELES)].rect(i * P + 4.6, j * P + 1, 2.6, P - 3);
+            azules[Math.round(Math.max(0, b) * NIVELES)].rect(i * P + 8.2, j * P + 1, 2.6, P - 3);
+          }
+        }
+        if (raton) [raton.ax, raton.ay] = [raton.x, raton.y];
+        g.clearRect(0, 0, w, h);
+        for (const [grupo, color] of [[rojas, '255,86,92'], [verdes, '110,255,150'], [azules, '110,140,255']]) {
+          for (let n = 1; n <= NIVELES; n++) { g.fillStyle = `rgba(${color},${(n / NIVELES).toFixed(2)})`; g.fill(grupo[n]); }
+        }
+      },
+    };
+  };
+
+  // Letras sueltas que, cerca del cursor, vuelven a su sitio y se pueden leer: son las entradillas de los artículos.
+  // Al pulsar salen despedidas. Si nadie toca nada, la zona ordenada pasea sola
+  const escenaLetras = (zona, lienzo) => {
+    const raton = seguir(zona, lienzo);
+    const frases = [...`${lienzo.dataset.texto || 'BeyondTheCMB'} `];
+    const LETRA = '600 21px Literata, Georgia, serif';
+    let l, letras = [], t = azar(0, 20);
+    const medir = () => {
+      l = preparar(lienzo);
+      const textos = medirTextos(zona, lienzo);
+      letras = [];
+      l.g.font = LETRA;
+      const ancho = {};
+      for (let y = 20, n = 0; y < l.h + 10; y += 33) {
+        for (let x = 6; x < l.w - 6; n++) {
+          const c = frases[n % frases.length];
+          ancho[c] ??= l.g.measureText(c).width;
+          if (c !== ' ' && !enTexto(textos, x + ancho[c] / 2, y, 26)) letras.push({ c, x: x + ancho[c] / 2, y, dx: azar(-34, 34), dy: azar(-24, 24), giro: azar(-2.6, 2.6), fase: azar(0, VUELTA), orden: 0, golpe: 0 });
+          x += ancho[c];
+        }
+      }
+    };
+    document.fonts?.load(LETRA).then(() => { if (l) { medir(); pintar(0); } });
+    const pintar = (dt, real = 0) => {
+      t += real;
+      const { g, w, h } = l;
+      const [fx, fy] = raton?.dentro ? [raton.x, raton.y]
+        : w >= 900 ? [w * (0.42 + 0.05 * Math.sin(t * 0.31)), h * (0.5 + 0.22 * Math.sin(t * 0.47))] : [w * (0.5 + 0.22 * Math.sin(t * 0.31)), h - 70];
+      const alcance = w >= 900 ? 165 : 105;
+      const golpes = raton ? raton.pulsados.splice(0) : [];
+      g.clearRect(0, 0, w, h);
+      g.font = LETRA;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillStyle = '#FFF3E4';
+      for (const q of letras) {
+        for (const p of golpes) {
+          const d = Math.hypot(q.x - p.x, q.y - p.y);
+          if (d < 260) { q.golpe = 1 - d / 260; q.gx = (q.x - p.x) / (d + 20); q.gy = (q.y - p.y) / (d + 20); }
+        }
+        const cerca = Math.max(0, Math.min(1, 1.7 * (1 - Math.hypot((q.x - fx) * 0.8, (q.y - fy) * 1.25) / alcance)));
+        const meta = cerca * cerca * (3 - 2 * cerca);
+        q.orden += (meta - q.orden) * Math.min(1, real * (meta > q.orden ? 7 : 1.5));   // se ordenan deprisa y se desordenan despacio
+        q.golpe *= Math.exp(-2 * real);
+        const s = 1 - q.orden * (1 - q.golpe), e = q.golpe * 120;
+        const a = s * (q.giro + 0.25 * Math.sin(t * 0.5 + q.fase)), cos = Math.cos(a) * ESCALA, sen = Math.sin(a) * ESCALA;
+        g.globalAlpha = 0.26 + 0.74 * q.orden;
+        g.setTransform(cos, sen, -sen, cos, (q.x + s * (q.dx + 7 * Math.sin(t * 0.4 + q.fase)) + e * (q.gx || 0)) * ESCALA, (q.y + s * (q.dy + 7 * Math.cos(t * 0.33 + q.fase)) + e * (q.gy || 0)) * ESCALA);
+        g.fillText(q.c, 0, 0);
+      }
+      g.globalAlpha = 1;
+      g.setTransform(ESCALA, 0, 0, ESCALA, 0, 0);
+    };
+    return { medir, pintar };
+  };
+
+  const crear = { cuantica: escenaOndas, galaxia: escenaGalaxia, cafe: escenaCafe, pantalla: escenaPantalla, letras: escenaLetras };
   const montar = (zona) => {
     const tipo = Object.keys(crear).find((c) => zona.classList.contains(c));
     const lienzo = zona.querySelector('canvas');

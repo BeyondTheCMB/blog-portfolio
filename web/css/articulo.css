@@ -27,7 +27,13 @@
 .apertura.indice { align-content: center; padding-block: 44px; }
 .indice .presentacion div { display: grid; gap: 18px; }
 .apertura.indice h1 { font-size: clamp(38px, 11cqw, 84px); }
-@container (max-width: 899.9px) { .apertura.indice.galaxia { padding-bottom: 130px; } }   /* sitio para la galaxia, debajo del texto */
+@container (max-width: 899.9px) { .apertura.indice:is(.galaxia, .pantalla, .letras) { padding-bottom: 140px; } }   /* sitio para el dibujo, debajo del texto */
+/* El fondo de las publicaciones recuerda al de la cabecera. El patrón es el de siempre */
+.de-cuantica { --fondo-lista: #26155A; }
+.de-cafe { --fondo-lista: #10234F; }
+.de-galaxia { --fondo-lista: #0A1228; }
+.de-pantalla { --fondo-lista: #331330; }
+.de-letras { --fondo-lista: #341812; }
 /* Experimentos dentro de un artículo (js/juegos.js) */
 .juego { max-width: 760px; margin-inline: auto; display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 18px 20px 20px; background: rgb(5 5 7 / .5); }
 .juego h2 { font-weight: 600; font-size: 19px; line-height: 1.2; letter-spacing: -.04em; }
@@ -39,7 +45,9 @@
 .mandos output { min-height: 3em; font-size: 17px; line-height: 1.5; }
 [data-juego=hervir] output b { font-family: var(--titulares); font-size: 26px; line-height: 1; letter-spacing: -.04em; }
 .apertura.indice .entradilla a { text-decoration: underline; text-underline-offset: .2em; }
-.apertura.planck { background: linear-gradient(90deg, rgb(5 5 7 / var(--titulo, .84)), rgb(5 5 7 / .84) 48%), url(../img/cmb.webp) center/cover; }
+.interactiva { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.apertura.pantalla { background: linear-gradient(90deg, #6E2149 0%, #4D1739 45%, #280C26 100%); }
+.apertura.letras { background: linear-gradient(90deg, #B84D1E 0%, #86331A 45%, #451814 100%); }
 p.lista { display: block; font-size: 20px; }
 
 /* ---- Texto: todo el ancho, con los mismos márgenes que la cabecera, sobre un fondo liso ---- */
@@ -189,7 +197,6 @@ body:has(.apertura.cuantica) .caja[data-fondo=premio][data-fondo] { background: 
   .apertura { grid-template-columns: minmax(0, 1fr) min(56cqw, (100svh - 152px) * 16 / 9, 1080px); align-items: center; gap: 3.4cqw; min-height: min(100svh - 72px, 760px); padding-block: 36px; }
   .apertura h1 { font-size: clamp(32px, 3.3cqw, 58px); }
   .apertura.indice { grid-template-columns: minmax(0, 1fr); min-height: clamp(280px, 25cqw, 400px); padding-block: 40px; }
-  .apertura.planck { --titulo: .4; }
   .indice .presentacion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 43cqw); align-items: center; gap: 4cqw; }
   .indice .entradilla { max-width: none; font-size: clamp(19px, 1.6cqw, 24px); }
   .juego canvas { height: clamp(200px, 17cqw, 280px); }

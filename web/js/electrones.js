@@ -63,33 +63,25 @@ document.querySelectorAll('[data-electrones]').forEach((juego) => {
       ${[0, 1, 2, 3].map((l) => `<text class="eje" x="${X(l)}" y="74" text-anchor="middle"><tspan>${LETRAS[l]}</tspan>, l = ${l}</text>`).join('')}
       <path class="linea" d="${camino(xy.length - 1)}"/><path class="linea hecha" d="${camino(xy.length - 1)}"/>
       ${pisos.map((p) => `<g class="parada" transform="translate(${X(p.l)} ${Y(p.n)})"><circle r="15.5"/><text y="5" text-anchor="middle">${p.nombre}</text></g>`).join('')}
-      <g class="bus"><path d="M-15-30q0-5 5-5h20q5 0 5 5v21h-30z"/><path class="vidrio" d="M-11-31h22v6h-22zM-11-20h13v6h-13zM5-20h6v11h-6z"/><circle cx="-8" cy="-8" r="3.6"/><circle cx="8" cy="-8" r="3.6"/></g>
     </svg>`;
-    const hecha = tablero.querySelector('.hecha'), bus = tablero.querySelector('.bus'), paradas = [...tablero.querySelectorAll('.parada')];
+    const hecha = tablero.querySelector('.hecha'), paradas = [...tablero.querySelectorAll('.parada')];
     const regla = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     for (const p of pisos) { regla.setAttribute('d', camino(p.en)); p.largo = regla.getTotalLength(); }
     const total = pisos.at(-1).largo;
-    let va = 0, cuadro = 0;
+    let va = 0, cuadro = 0, reloj = 0, solo = !quieto.matches, visible = false;
+    // Cada parada se enciende cuando la línea llega a ella
     const colocar = (largo) => {
       va = largo;
-      const { x, y } = hecha.getPointAtLength(largo);
-      bus.setAttribute('transform', `translate(${x} ${y - 9})`);
       hecha.style.strokeDasharray = `${largo} ${total + 1}`;
+      const i = barra.value - 1;
+      paradas.forEach((q, k) => {
+        const llega = pisos[k].largo <= largo + 0.5;
+        q.classList.toggle('llena', llega && k !== i);
+        q.classList.toggle('actual', llega && k === i);
+      });
     };
-    const ver = () => {
+    const contar = () => {
       const i = barra.value - 1, p = pisos[i], antes = pisos[i - 1], luego = pisos[i + 1];
-      paradas.forEach((q, k) => { q.classList.toggle('llena', k < i); q.classList.toggle('actual', k === i); });
-      cancelAnimationFrame(cuadro);
-      if (quieto.matches) colocar(p.largo);
-      else {
-        const desde = va, t0 = performance.now(), dura = Math.min(1100, 350 + Math.abs(p.largo - desde) * 2);
-        const paso = (t) => {
-          const k = Math.max(0, Math.min(1, (t - t0) / dura));
-          colocar(desde + (p.largo - desde) * k * k * (3 - 2 * k));
-          if (k < 1) cuadro = requestAnimationFrame(paso);
-        };
-        cuadro = requestAnimationFrame(paso);
-      }
       let por = 'Es la suma más baja que queda.';
       if (!antes) por = 'El piso que menos pereza da se llena el primero.';
       else if (p.nombre === '4s') por = 'Empata con el 3p, que está más abajo y va antes. Pero gana al 3d, que suma 5.';
@@ -98,17 +90,33 @@ document.querySelectorAll('[data-electrones]').forEach((juego) => {
       decir(`${p.nombre}: ${p.n} + ${p.l} = ${p.suma}`, por);
       barra.setAttribute('aria-valuetext', `${i + 1}.º, ${p.nombre}`);
     };
-    // La primera vez que se ve, recorre la línea solo hasta que alguien toca la barra o una parada
-    let reloj = 0;
-    const parar = () => { clearInterval(reloj); reloj = -1; };
-    barra.addEventListener('input', () => { parar(); ver(); });
-    paradas.forEach((q, k) => q.addEventListener('click', () => { parar(); barra.value = k + 1; ver(); }));
-    new IntersectionObserver(([e]) => {
-      if (reloj < 0 || quieto.matches) return;
-      clearInterval(reloj);
-      if (e.isIntersecting) reloj = setInterval(() => { if (barra.value >= 19) return parar(); barra.value++; ver(); }, 1900);
-    }, { threshold: 0.6 }).observe(tablero);
-    ver();
+    const ir = (alLlegar) => {
+      const desde = va, hasta = pisos[barra.value - 1].largo, lejos = Math.abs(hasta - desde);
+      cancelAnimationFrame(cuadro);
+      if (quieto.matches || !lejos) { colocar(hasta); return alLlegar?.(); }
+      const dura = alLlegar ? Math.min(3600, 1100 + lejos * 6) : Math.min(2400, 700 + lejos * 4);
+      let t0;
+      const paso = (t) => {
+        t0 ??= t;
+        const k = Math.min(1, (t - t0) / dura);
+        colocar(k < 1 ? desde + (hasta - desde) * (1 - Math.cos(Math.PI * k)) / 2 : hasta);
+        if (k < 1) cuadro = requestAnimationFrame(paso);
+        else alLlegar?.();
+      };
+      cuadro = requestAnimationFrame(paso);
+    };
+    // Mientras se ve, recorre la línea sola, con una pausa en cada parada, hasta que alguien toca la barra o una parada
+    const seguir = () => {
+      clearTimeout(reloj);
+      if (!solo || !visible || barra.value >= 19) return;
+      reloj = setTimeout(() => { barra.value++; ir(() => { contar(); seguir(); }); }, 1400);
+    };
+    const tocar = () => { solo = false; clearTimeout(reloj); contar(); ir(); };
+    barra.addEventListener('input', tocar);
+    paradas.forEach((q, k) => q.addEventListener('click', () => { barra.value = k + 1; tocar(); }));
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) ir(() => { contar(); seguir(); }); else clearTimeout(reloj); }, { threshold: 0.6 }).observe(tablero);
+    colocar(0);
+    contar();
   };
 
   /* El autobús visto desde arriba. Parte 1: cada viajero busca una isleta vacía. Parte 2: entran los que tienen que compartir */

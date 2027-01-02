@@ -66,14 +66,11 @@
 .ruta .linea { fill: none; stroke: #3B2230; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
 .ruta .linea.hecha { stroke: #E0203C; }
 .ruta .parada { cursor: pointer; }
-.ruta .parada circle { fill: #0B0B12; stroke: #6B5A66; stroke-width: 2.5; transition: fill .3s, stroke .3s; }
-.ruta .parada text { fill: #BDB6C4; transition: fill .3s; }
+.ruta .parada circle { fill: #0B0B12; stroke: #6B5A66; stroke-width: 2.5; transition: fill .7s, stroke .7s; }
+.ruta .parada text { fill: #BDB6C4; transition: fill .7s; }
 .ruta .parada.llena circle { fill: #FFF; stroke: #E0203C; }
 .ruta .parada.actual circle { fill: #FFD84A; stroke: #FFF; }
 .ruta .parada:is(.llena, .actual) text { fill: #15122A; }
-.ruta .bus { fill: #E0203C; stroke: #0B0B12; stroke-width: 1.5; pointer-events: none; }
-.ruta .bus .vidrio { fill: #BFEBFF; stroke: none; }
-.ruta .bus circle { fill: #FFF; }
 .electrones :is(input, button):focus-visible { outline: 3px solid var(--blanco); outline-offset: 2px; }
 [data-electrones=sentar] .planta { display: flex; justify-content: space-evenly; gap: 8px; padding: 26px 6px; border-block: 8px solid #C8102E; background: #0B0B12; }
 [data-electrones=sentar] .asiento { width: clamp(34px, 13cqw, 66px); cursor: pointer; }
@@ -98,7 +95,6 @@
 .electrones input[type=range]::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; border: 0; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #FFFBE0, #FFE45C 55%, #F5B91E); box-shadow: 0 0 12px rgb(255 216 74 / .55); }
 .electrones input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #FFFBE0, #FFE45C 55%, #F5B91E); box-shadow: 0 0 12px rgb(255 216 74 / .55); }
 .electrones .mandos p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--gris); }
-.electrones .repetir { padding: 6px 0; border: 0; background: none; color: #FFF; font: 600 16px var(--texto); text-decoration: underline; text-decoration-color: var(--lila-claro); text-underline-offset: .25em; cursor: pointer; }
 /* El autobús visto desde arriba */
 [data-electrones=pasillo] { gap: 36px; }
 .desde-arriba { position: relative; width: min(100%, 290px); margin-inline: auto; padding: 12px; border-radius: 30px 30px 44px 44px; background: #C8102E; }

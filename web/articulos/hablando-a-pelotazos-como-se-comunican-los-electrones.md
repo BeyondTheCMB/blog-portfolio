@@ -3,6 +3,8 @@ título: ¿Cómo pueden comunicarse los electrones?
 entradilla: Los electrones (y en general las partículas del mundo atómico) tienen una manera muy sorprendente de comunicarse: tirándose fotones los unos a los otros. ¡Descúbrelo en este vídeo!
 descripción corta: De una manera muy sorprendente: tirándose fotones los unos a los otros.
 descripción larga: Los electrones también necesitan comunicarse: ¿cómo si no van a decirse que se aparten o se acerquen? Nosotros utilizamos idiomas, pero ellos tienen una manera mucho más increíble y divertida de hacerlo: a «fotonazo» limpio. ¡Descúbrelo en este vídeo!
+idea sin traducir: Interacción electromagnética: dispersión e⁻e⁻ → e⁻e⁻ por intercambio de un fotón virtual.
+idea fuerza de la metáfora: Una conversación a pelotazos: nosotros utilizamos idiomas; los electrones se hablan a «fotonazo» limpio.
 tipo: Vídeo
 sección: Cuántica
 fecha: 2025-12-17

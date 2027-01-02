@@ -4,6 +4,8 @@ subtítulo: Quantum Café
 entradilla: ¿Qué tienen en común la cola de una cafetería y la superposición cuántica? Bastante más de lo que parece… ¡Coge algo para comer y descúbrelo en este vídeo!
 descripción corta: ¿Qué tienen en común? Mucho más de lo que parece…
 descripción larga: En la cola de una cafetería pasa de todo, incluso más de lo que pueda parecer. Las dudas que nos surgen antes de pedir tienen bastantes similitudes con uno de los fenómenos más extraños de la física cuántica: la superposición. ¡Coge algo para comer y descúbrelo en este vídeo!
+idea sin traducir: Superposición cuántica: el estado |ψ⟩ = α|0⟩ + β|1⟩, con amplitudes normalizadas.
+idea fuerza de la metáfora: La cola de una cafetería: mientras dudas, todos los desayunos siguen siendo posibles. Al pedir, te quedas con uno.
 tipo: Vídeo
 sección: Cuántica
 fecha: 2025-12-30

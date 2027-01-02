@@ -36,12 +36,11 @@
 /* El traductor: una idea cada vez, primero en física y luego en metáfora */
 .traductor { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; align-self: start; padding: 24px; background: #1D1738; }
 .traductor[hidden], .idea, .metafora { display: none; }
-.idea.actual { display: grid; gap: 12px; min-height: 300px; align-content: start; }
+.idea.actual { display: grid; gap: 12px; min-height: 264px; align-content: start; }
 .traducida .metafora { display: grid; gap: 10px; justify-items: start; }
 .traducida .fisica { display: none; }
 .traductor h3 { font-weight: 600; font-size: 20px; line-height: 1.15; letter-spacing: -.04em; }
 .traductor .metafora h3 { font-size: 27px; overflow-wrap: anywhere; }
-.fisica :is(sup, sub) { font-size: .65em; line-height: 0; }
 .que-es { font-size: 17px; font-weight: 600; color: var(--lila-claro); }
 .fisica { font: italic 400 23px/1.45 Literata, Georgia, serif; }
 .metafora p { font-size: 18px; line-height: 1.5; }

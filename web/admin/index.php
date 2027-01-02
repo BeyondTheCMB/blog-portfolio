@@ -141,7 +141,8 @@ if ($post && $accion === 'guardar') {
   $cabecera = '';
   foreach (CAMPOS as $campo => $rotulo) {
     $valor = trim(preg_replace('/\s+/u', ' ', (string) ($d['datos'][$campo] ?? '')));
-    if ($valor !== '') $cabecera .= "$rotulo: $valor\n";
+    // Las ideas se apuntan aunque estén vacías: así se sabe que se han quitado a propósito
+    if ($valor !== '' || (in_array($campo, IDEAS, true) && isset($d['datos'][$campo]))) $cabecera .= "$rotulo: $valor\n";
   }
   $md = "---\n$cabecera---\n\n" . trim(str_replace("\r", '', (string) ($d['texto'] ?? ''))) . "\n";
   $nuevo = interpretar($nombre, $md);

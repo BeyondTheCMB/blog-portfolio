@@ -149,7 +149,7 @@
   };
 
   /* ---- Escribir ---- */
-  for (const c of document.querySelectorAll('.campo')) {
+  for (const c of document.querySelectorAll('.campo, .idea-campo')) {
     c.contentEditable = 'true';
     c.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
     c.addEventListener('paste', (e) => {
@@ -159,6 +159,10 @@
     c.addEventListener('drop', (e) => e.preventDefault());
     c.addEventListener('input', () => { if (!c.textContent.trim()) c.textContent = ''; });
   }
+
+  // Las ideas del traductor admiten formato de letra, pero no el resto de la barra
+  const EN_IDEAS = ['bold', 'italic', 'underline', 'superscript', 'subscript'];
+  const ideaActual = () => document.activeElement?.closest('.idea-campo');
 
   const fijar = (raiz) => {
     for (const s of raiz.querySelectorAll('span[class*=letra-], span[class*=tam-]')) {
@@ -498,6 +502,10 @@
   const empezar = () => { guardarMarca(); if (espera) apuntarYa(); };
   const boton = (o) => $(`[data-orden=${o}]`);
   const pulsados = () => {
+    if (ideaActual()) {
+      for (const o of EN_IDEAS) boton(o).setAttribute('aria-pressed', document.queryCommandState(o));
+      return;
+    }
     const n = bloques()[0], dentro = n && !elegida;
     const letra = dentro && (marca.startContainer.nodeType === 1 ? marca.startContainer : marca.startContainer.parentElement);
     for (const o of ['bold', 'italic', 'underline', 'superscript', 'subscript', 'insertUnorderedList', 'insertOrderedList']) {
@@ -549,6 +557,10 @@
     b.addEventListener('mousedown', (e) => e.preventDefault());
     b.addEventListener('click', () => {
       const o = b.dataset.orden;
+      if (ideaActual()) {
+        if (EN_IDEAS.includes(o) || o === 'limpiar') document.execCommand(o === 'limpiar' ? 'removeFormat' : o);
+        return void pulsados();
+      }
       // Con un marco elegido no hay texto al que dar formato
       if (activa?.matches('.marco, .forma') && !['deshacer', 'rehacer', 'cuadro', 'premio', 'marco', 'imagen', 'video'].includes(o)) return;
       empezar();
@@ -1465,7 +1477,7 @@
     if (guardando) return;
     if (!nombre.value) nombre.value = aDireccion(titulo.textContent) || `borrador-${Date.now()}`;
     const d = { imagen, borde: borde.checked ? borde.value : '', estado: nuevoEstado };
-    for (const c of document.querySelectorAll('[data-campo]')) d[c.dataset.campo] = 'value' in c ? c.value : c.textContent;
+    for (const c of document.querySelectorAll('[data-campo]')) d[c.dataset.campo] = 'value' in c ? c.value : c.matches('.idea-campo') ? frase(trozos(c)) : c.textContent;
     // Con la oscuridad normal no se guarda nada, y así sigue a la base si un día cambia
     if (oscuridad.value === oscuridad.dataset.base) d.oscuridad = '';
     guardando = true;

@@ -81,7 +81,7 @@ function formula(string $t): string {
   $t = preg_replace('/ ([=+≈∝→%]) ?/u', "\u{A0}$1\u{A0}", $t);
   $t = str_replace("%\u{A0}", '% ', $t);
   // La letra del traductor no tiene el signo ⁻: el del electrón se dibuja como superíndice
-  return str_replace('e⁻', 'e<sup>−</sup>', limpio(str_replace('|', "\u{2060}|\u{2060}", $t)));
+  return str_replace('e⁻', 'e<sup>−</sup>', str_replace('|', "\u{2060}|\u{2060}", frase($t)));
 }
 
 /* Lee un artículo: los datos de arriba, entre las dos líneas ---, y el texto */
@@ -101,7 +101,9 @@ function leer(string $nombre): ?array {
 
 /* Separa «Título: explicación» y pone en mayúscula la explicación, salvo si empieza con una fórmula. Sin dos puntos, todo es título */
 function partir(string $idea): array {
-  [$titulo, $resto] = array_pad(explode(': ', $idea, 2), 2, '');
+  // «**Título:** explicación» también vale: la marca que se cierra tras los dos puntos se queda con el título
+  preg_match('/^(.+?):(\*{0,3}) +(.+)$/u', $idea, $m);
+  [$titulo, $resto] = $m ? [$m[1] . $m[2], $m[3]] : [$idea, ''];
   return [trim($titulo), preg_replace_callback('/^\p{Ll}(?=\p{Ll}|\s)/u', fn($m) => mb_strtoupper($m[0]), trim($resto))];
 }
 

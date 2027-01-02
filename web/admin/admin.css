@@ -68,6 +68,13 @@ button, input, select, textarea { font: inherit; }
 .datos label:has([type=url]) { grid-column: span 2; }
 .datos .ancho { grid-column: 1 / -1; }
 .datos .nota { margin-top: 6px; font-size: 16px; line-height: 1.45; color: var(--gris); }
+.datos div.ancho { display: grid; gap: 6px; font-weight: 600; font-size: 16px; }
+.idea-campo { min-height: 82px; padding: 10px 12px; border: 1px solid #5A5670; border-radius: 6px; background: #15141D; color: var(--blanco); font-weight: 400; line-height: 1.5; }
+.idea-campo:focus { outline: 3px solid var(--lila); outline-offset: 1px; }
+.idea-campo:empty::before { content: attr(data-hueco); opacity: .55; }
+.idea-campo :is(sup, sub) { line-height: 0; }
+/* Con el cursor en una idea, los botones que allí no sirven se apagan */
+.editor:has(.idea-campo:focus) .formato :is(select, button:not([data-orden=bold], [data-orden=italic], [data-orden=underline], [data-orden=superscript], [data-orden=subscript], [data-orden=limpiar])) { opacity: .3; pointer-events: none; }
 .datos [readonly] { opacity: .65; }
 
 /* ---- Textos editables ---- */

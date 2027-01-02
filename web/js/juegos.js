@@ -1,6 +1,6 @@
 /* Experimentos para meter en un artículo, cada uno en su pieza: [pieza: doble-rendija], [pieza: agua-que-hierve]
    y [pieza: luz-del-pasado]. El HTML está en piezas/ */
-document.querySelectorAll('.juego').forEach((juego) => {
+document.querySelectorAll('[data-juego]').forEach((juego) => {
   const lienzo = juego.querySelector('canvas');
   const salida = juego.querySelector('output');
   const g = lienzo.getContext('2d');

@@ -42,6 +42,9 @@ $fecha = fecha($a['fecha']);
 <?php if (preg_match('/^\[pieza: *(doble-rendija|agua-que-hierve|luz-del-pasado)\]/m', $a['texto'])): ?>
   <script src="/js/juegos.js" defer></script>
 <?php endif ?>
+<?php if (preg_match('/^\[pieza: *(orden-pisos|sienta-electrones|autobus-atomico)\]/m', $a['texto'])): ?>
+  <script src="/js/electrones.js" defer></script>
+<?php endif ?>
 <?php endif ?>
 </head>
 <body>

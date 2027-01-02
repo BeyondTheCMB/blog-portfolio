@@ -81,7 +81,7 @@ function formula(string $t): string {
   $t = preg_replace('/ ([=+≈∝→%]) ?/u', "\u{A0}$1\u{A0}", $t);
   $t = str_replace("%\u{A0}", '% ', $t);
   // La letra del traductor no tiene el signo ⁻: el del electrón se dibuja como superíndice
-  return str_replace('e⁻', 'e<sup>−</sup>', str_replace('|', "\u{2060}|\u{2060}", frase($t)));
+  return str_replace('e⁻', 'e<sup>−</sup>', str_replace('|', "\u{2060}|\u{2060}", preg_replace('/(?<=\p{Greek})\/(?=\p{Greek})/u', "\u{2060}/\u{2060}", frase($t))));
 }
 
 /* Lee un artículo: los datos de arriba, entre las dos líneas ---, y el texto */

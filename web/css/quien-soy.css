@@ -1,0 +1,112 @@
+/* Página «Quién soy». Colores, letras, barra, pie y botones vienen de estilo.css */
+
+.hola strong, .lema strong, .camino strong, .eureka strong { font-weight: 700; }
+#sobre-mi, #contacto { scroll-margin-top: 58px; }
+.hola ~ section { --margen-secciones: var(--margen); }
+.lema { max-width: 30em; font-size: clamp(22px, 2.3cqw, 32px); line-height: 1.4; color: #C9C4D8; text-wrap: pretty; }
+.lema strong, .camino p strong, .eureka p strong { color: var(--blanco); }
+
+/* ---- Saludo: Enric delante del círculo de plasma ---- */
+.hola { --circulo: min(84cqw, 460px); position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 36px var(--margen) 44px; }
+.hola .cmb, .hola .velo { z-index: -1; }
+.saludo { display: flex; flex-direction: column; gap: 18px; }
+.saludo h1 { font-weight: 700; font-size: clamp(34px, 9.6cqw, 72px); line-height: 1; letter-spacing: -.055em; text-wrap: balance; }
+.saludo h1 span { display: block; margin-top: .45em; font-weight: 500; font-size: .44em; line-height: 1.2; letter-spacing: -.04em; }
+.saludo p { max-width: 32em; font-size: 18px; line-height: 1.5; }
+.saludo .botones { margin-top: 6px; }
+.retrato { position: relative; justify-self: center; width: var(--circulo); aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: #FFFEF9 url(../img/niebla.webp) center/cover; }
+.retrato canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.retrato img { position: absolute; left: 50%; top: 9%; width: 76%; height: auto; translate: -50%; }
+
+/* ---- Una especie de traductor ---- */
+.traductor { display: grid; gap: 40px; padding: clamp(40px, 5cqw, 72px) var(--margen-secciones); background: #1D1738; }
+.diccionario, .palos ul { margin: 0; padding: 0; list-style: none; }
+.diccionario li { border-top: 1px solid var(--linea); }
+.diccionario li:last-child { border-bottom: 1px solid var(--linea); }
+.diccionario a { display: grid; grid-template-columns: minmax(0, 1fr) 104px; align-items: center; gap: 4px 20px; padding: 16px 0; }
+.diccionario a:hover { text-decoration: none; }
+.fisica { font: italic 400 19px/1.3 Literata, Georgia, serif; color: var(--lila-claro); }
+.historia { font-family: var(--titulares); font-weight: 600; font-size: clamp(20px, 2.5cqw, 34px); line-height: 1.12; letter-spacing: -.045em; }
+.diccionario img { grid-area: 1/2/3/3; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.diccionario a:is(:hover, :focus-visible) .historia { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+@font-face { font-family: Literata; src: url(../fuentes/literata-cursiva.woff2) format('woff2'); font-style: italic; font-weight: 400 700; font-display: swap; }
+
+/* ---- El camino del fotón ---- */
+.camino { position: relative; display: grid; gap: 56px; padding: clamp(56px, 7cqw, 104px) var(--margen-secciones); }
+.camino svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.camino path { fill: none; stroke-width: 2; }
+.recorrido { stroke: #FFFFFF2E; }
+.estela { stroke: #F59A00; }
+.camino circle { fill: #FFB22E; }
+.etapa { position: relative; padding-left: 44px; }
+.etapa i { position: absolute; z-index: 1; left: 0; top: 6px; width: 18px; height: 18px; border-radius: 50%; background: #3B5BFF; transition: box-shadow .5s; }
+.etapa:nth-of-type(even) i { left: 12px; }
+.etapa.alcanzada i { box-shadow: 0 0 0 7px rgb(245 154 0 / .35); }
+.camino h3, .eureka h3 { font-weight: 600; letter-spacing: -.045em; line-height: 1.12; text-wrap: balance; }
+.camino h3 { margin-bottom: 16px; font-size: clamp(25px, 2.8cqw, 40px); }
+.camino p, .eureka p { max-width: 36em; font-size: 18px; line-height: 1.6; color: var(--gris); }
+
+/* ---- Muchos palos ---- */
+.palos { display: grid; gap: 32px; padding: clamp(44px, 5cqw, 76px) var(--margen-secciones); border-top: 1px solid #2A2833; }
+.palos li { padding: 18px 0; border-top: 1px solid var(--linea); font-size: 18px; line-height: 1.45; color: var(--gris); }
+.palos li:first-child { border-top: 0; padding-top: 0; }
+.palos li strong { display: block; font-family: var(--titulares); font-weight: 600; font-size: clamp(22px, 2.4cqw, 34px); line-height: 1.2; letter-spacing: -.045em; color: var(--blanco); }
+
+/* ---- El vídeo, con el color de /videos/ ---- */
+.eureka { display: grid; gap: 36px; padding: clamp(44px, 5cqw, 76px) var(--margen-secciones); background: #331330; }
+.eureka h3 { margin-bottom: 22px; font-size: clamp(22px, 2.2cqw, 32px); line-height: 1.22; }
+.ultimo { display: grid; gap: 14px; align-self: center; font-size: 17px; line-height: 1.4; }
+.ultimo img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+
+.siguiente { display: grid; gap: 30px; padding: clamp(48px, 6cqw, 88px) var(--margen-secciones); }
+
+/* ---- Contacto: el mensaje viaja en la Voyager ---- */
+.contacto { position: relative; display: grid; gap: 36px; overflow: hidden; padding: clamp(36px, 4.5cqw, 64px) var(--margen-secciones) clamp(52px, 6cqw, 88px);
+  background: radial-gradient(circle, #fff 0 1px, #0000 1.6px) 20px 30px/190px 170px, radial-gradient(circle, #ffffff90 0 .8px, #0000 1.4px) 90px 110px/130px 150px, radial-gradient(circle, #D5C8FF80 0 1px, #0000 1.5px) 10px 70px/270px 230px, linear-gradient(90deg, #0C1A40, #0A0A18 60%); }
+.mision { display: flex; flex-direction: column; gap: 24px; }
+.mision p { max-width: 32em; font-size: 19px; line-height: 1.5; }
+.voyager { width: min(100%, 420px); rotate: -8deg; animation: flotar 9s ease-in-out infinite alternate; }
+@keyframes flotar { from { translate: 0 -5px; } to { translate: 8px 6px; } }
+.lanzada .voyager { animation: lanzar 2.6s cubic-bezier(.6, 0, .9, .5) forwards; }
+@keyframes lanzar { 15% { translate: -10px 10px; } to { translate: 110cqw -560px; scale: .25; } }
+.mision .firma { font-size: 17px; color: var(--gris); }
+.firma b { display: block; margin-bottom: 6px; font: 600 24px/1.15 var(--titulares); letter-spacing: -.045em; color: var(--blanco); }
+.directo { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.directo a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 17px; text-decoration: underline; text-underline-offset: .25em; }
+.contacto form { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.contacto label { display: grid; gap: 8px; width: 100%; font-weight: 600; font-size: 17px; }
+.contacto :is(input, textarea) { width: 100%; min-height: 50px; padding: 12px 14px; border: 2px solid #8C86A3; border-radius: 0; background: var(--negro); color: var(--blanco); font: 400 18px/1.45 var(--texto); }
+.contacto textarea { resize: vertical; }
+.contacto :is(input, textarea):focus { outline: 0; border-color: var(--blanco); }
+.contacto button { border: 0; font-family: var(--texto); cursor: pointer; }
+.contacto button:focus-visible { outline: 3px solid var(--blanco); outline-offset: 3px; }
+.contacto button:disabled { opacity: .6; cursor: default; }
+.contacto .trampa { position: absolute; left: -9999px; }
+.aviso { font-size: 18px; line-height: 1.5; }
+.aviso:empty { display: none; }
+
+/* ---- Pantallas más anchas ---- */
+@container (min-width: 900px) {
+  .hola ~ section { --margen-secciones: 7cqw; }
+  #sobre-mi, #contacto { scroll-margin-top: 72px; }
+  .hola { --circulo: clamp(340px, min(38cqw, 100svh - 128px), 760px); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4cqw; min-height: clamp(440px, min(51cqw, 100svh - 72px), 840px); padding-block: 28px; }
+  .saludo h1 { font-size: clamp(44px, 4.9cqw, 84px); }
+  .saludo p { font-size: clamp(17px, 1.45cqw, 21px); }
+  .traductor { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 6cqw; align-items: center; }
+  .diccionario a { grid-template-columns: minmax(0, 1fr) 148px; padding: 15px 0; }
+  /* Las etapas van a un lado y a otro, y el fotón rebota por el pasillo de en medio */
+  .camino { gap: 0; }
+  .etapa { width: 50%; padding: 0 9cqw 0 0; }
+  .etapa:nth-of-type(even) { margin-left: 50%; padding: 0 0 0 9cqw; }
+  .etapa + .etapa { margin-top: -24px; }
+  .etapa i { left: auto; right: 5cqw; top: 12px; }
+  .etapa:nth-of-type(even) i { left: 5cqw; }
+  .palos, .eureka { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6cqw; }
+  .palos .lema { position: sticky; top: 110px; align-self: start; }
+  .contacto { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6cqw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voyager, .lanzada .voyager { animation: none; }
+  .etapa i { transition: none; }
+}

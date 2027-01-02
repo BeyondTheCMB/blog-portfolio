@@ -1,0 +1,19 @@
+            <svg class="voyager" viewBox="0 0 420 220" aria-hidden="true" fill="none" stroke="#E6E4EC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <!-- mástil del magnetómetro -->
+              <path d="M214 128 404 196M222 122 404 196M240 138l4-9M262 146l5-10M284 153l6-10M306 161l6-9M328 169l6-8M350 177l5-7" stroke-width="1.6" opacity=".75"/>
+              <!-- antenas largas -->
+              <path d="M196 140 150 214M206 142 224 216" stroke-width="1.4" opacity=".6"/>
+              <!-- brazo de los instrumentos -->
+              <path d="M172 118 84 152M176 128 88 158"/>
+              <path d="M62 146l24-8 8 20-24 9z" fill="#4A25C4"/><path d="M58 166l16-5 4 12-16 5z" fill="#2A2742"/>
+              <!-- generadores -->
+              <path d="M216 112 262 98"/><path d="M262 88l46-14 6 19-46 14z" fill="#2A2742"/><path d="M277 84l6 19M292 79l6 19"/>
+              <!-- cuerpo y disco de oro -->
+              <path d="M166 106h54l6 14-8 22h-50l-8-22z" fill="#2A2742"/><path d="M178 107v35M208 107v35"/>
+              <circle cx="193" cy="125" r="11" fill="#FFB22E" stroke="#FFD98A"/><circle cx="193" cy="125" r="3" stroke="#8A5200" stroke-width="1.5"/>
+              <!-- antena parabólica -->
+              <path d="M172 106l8-18M214 106l-8-18"/>
+              <path d="M112 50C128 102 258 102 274 50Z" fill="#F4F2FA" stroke="#fff"/>
+              <ellipse cx="193" cy="50" rx="81" ry="15" fill="#C9C3DC" stroke="#fff"/>
+              <path d="M158 54 193 16 228 54M193 16v34" stroke="#fff"/><path d="M183 14h20" stroke-width="6" stroke="#fff"/>
+            </svg>

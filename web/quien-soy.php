@@ -77,7 +77,7 @@ $ideas = array_filter(lista(), fn($a) => $a[IDEAS[0]] !== '' && $a[IDEAS[1]] !==
               <div class="idea<?= $n ? '' : ' actual' ?>">
                 <div class="cara">
                   <h4><?= limpio($idea) ?></h4>
-                  <p class="fisica"><?= limpio($fisica) ?></p>
+                  <p class="fisica"><?= formula($fisica) ?></p>
                 </div>
                 <div class="cara metafora">
                   <p class="que-es"><?= limpio($idea) ?></p>

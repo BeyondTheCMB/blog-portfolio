@@ -3,7 +3,7 @@ título: La Regla de Hund y por qué los electrones van en autobús
 entradilla: Igual que los humanos cuando nos subimos en un autobús, los electrones también tienen reglas y manías a la hora de escoger su sitio en el átomo. ¡Descubre cuáles en este artículo!
 descripción corta: También tienen reglas y manías al escoger su sitio.
 descripción larga: Igual que los humanos cuando nos subimos en un autobús, los electrones también tienen reglas y manías a la hora de escoger su sitio en el átomo. ¡Descubre cuáles en este artículo!
-idea sin traducir: Regla de Hund: de todos los términos de una configuración electrónica, el de menor energía es el de máxima multiplicidad de espín.
+idea sin traducir: Regla de Hund: en un subnivel con orbitales degenerados, el estado fundamental es el de máxima multiplicidad de espín, 2S + 1. Los electrones ocupan orbitales distintos con espines paralelos.
 idea fuerza de la metáfora: Un viaje en autobús: mientras queden asientos libres, nadie se sienta al lado de otro. Los electrones hacen exactamente lo mismo.
 tipo: Artículo
 sección: Cuántica

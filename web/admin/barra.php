@@ -72,7 +72,7 @@
         <label class="ancho">Descripción corta, para las tarjetas <textarea data-campo="descripcion corta" rows="2"><?= limpio($a['descripcion corta']) ?></textarea></label>
         <label class="ancho">Descripción larga, para cuando sea la última publicación <textarea data-campo="descripcion larga" rows="3"><?= limpio($a['descripcion larga']) ?></textarea></label>
         <p class="ancho nota">Para el traductor de «Quién soy». Lo que va antes de los dos puntos sale como título. El artículo aparece allí si tiene las dos ideas y está publicado.</p>
-        <label class="ancho">Idea sin traducir <textarea data-campo="idea sin traducir" rows="3" placeholder="Regla de Hund: el término de menor energía es el de máxima multiplicidad de espín."><?= limpio($a['idea sin traducir']) ?></textarea></label>
+        <label class="ancho">Idea sin traducir <textarea data-campo="idea sin traducir" rows="3" placeholder="Regla de Hund: el estado fundamental es el de máxima multiplicidad de espín, 2S + 1."><?= limpio($a['idea sin traducir']) ?></textarea></label>
         <label class="ancho">Idea fuerza de la metáfora <textarea data-campo="idea fuerza de la metafora" rows="3" placeholder="Un viaje en autobús: nadie se sienta al lado de otro mientras queden asientos libres."><?= limpio($a['idea fuerza de la metafora']) ?></textarea></label>
       </div>
     </div>

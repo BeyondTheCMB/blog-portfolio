@@ -3,6 +3,7 @@ título: El Universo en Pañales
 subtítulo: Los primeros instantes del Universo
 entradilla: ¿Qué pasó en los primeros instantes del cosmos? Inflación cósmica, materia oscura, tensión de Hubble… ¡Descubre aquí cómo fue la vida del Universo bebé!
 descripción corta: ¿Qué pasó en los primeros instantes del cosmos?
+idea sin traducir: Inflación cósmica: en los primeros 10⁻³² segundos, el factor de escala crece de forma exponencial, a(t) ∝ exp(Ht). Tras unos 60 e-folds, las distancias se han multiplicado por 10²⁶.
 tipo: Vídeo
 sección: Cosmos
 fecha: 2023-07-01

@@ -76,6 +76,14 @@ function borde(array $a): string {
   return $a['borde'] === 'blanco' ? 'con-borde' : '';
 }
 
+/* Texto con fórmulas, para el traductor: que no se partan entre dos líneas */
+function formula(string $t): string {
+  $t = preg_replace('/ ([=+≈∝→%]) ?/u', "\u{A0}$1\u{A0}", $t);
+  $t = str_replace("%\u{A0}", '% ', $t);
+  // La letra del traductor no tiene el signo ⁻: el del electrón se dibuja como superíndice
+  return str_replace('e⁻', 'e<sup>−</sup>', limpio(str_replace('|', "\u{2060}|\u{2060}", $t)));
+}
+
 /* Lee un artículo: los datos de arriba, entre las dos líneas ---, y el texto */
 function leer(string $nombre): ?array {
   if (!preg_match('/^[a-z0-9-]+$/D', $nombre)) return null;

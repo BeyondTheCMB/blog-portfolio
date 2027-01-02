@@ -76,13 +76,13 @@ $ideas = array_filter(lista(), fn($a) => $a[IDEAS[0]] !== '' && $a[IDEAS[1]] !==
 <?php foreach (array_values($ideas) as $n => $a): [$idea, $fisica] = partir($a[IDEAS[0]]); [$metafora, $porque] = partir($a[IDEAS[1]]) ?>
               <div class="idea<?= $n ? '' : ' actual' ?>">
                 <div class="cara">
-                  <h4><?= limpio($idea) ?></h4>
+                  <h4><?= frase($idea) ?></h4>
                   <p class="fisica"><?= formula($fisica) ?></p>
                 </div>
                 <div class="cara metafora">
-                  <p class="que-es"><?= limpio($idea) ?></p>
-                  <h4><?= limpio($metafora) ?></h4>
-                  <p><?= limpio($porque) ?></p>
+                  <p class="que-es"><?= frase($idea) ?></p>
+                  <h4><?= frase($metafora) ?></h4>
+                  <p><?= frase($porque) ?></p>
                   <a href="<?= $a['enlace'] ?>"><?= $a['tipo'] === 'Vídeo' ? 'Ver el vídeo' : 'Leer el artículo' ?></a>
                 </div>
               </div>

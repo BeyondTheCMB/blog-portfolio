@@ -11,16 +11,17 @@
 
   // Las letras salen de un revoltijo de símbolos y se van colocando de izquierda a derecha
   const descifrar = (e) => {
-    const texto = e.dataset.texto ??= e.textContent;
+    const html = e.dataset.html ??= e.innerHTML;
     cancelAnimationFrame(reloj);
-    e.textContent = texto;
+    e.innerHTML = html;
+    const texto = e.textContent;
     if (quieto.matches) return;
     e.setAttribute('aria-label', texto);
     const inicio = performance.now();
     const paso = (t) => {
       const hechas = Math.floor((t - inicio) / 700 * texto.length);
       e.textContent = [...texto].map((l, k) => (k < hechas || l === ' ' ? l : SIGNOS[Math.floor(Math.random() * SIGNOS.length)])).join('');
-      if (hechas < texto.length) reloj = requestAnimationFrame(paso);
+      if (hechas < texto.length) reloj = requestAnimationFrame(paso); else e.innerHTML = html;
     };
     reloj = requestAnimationFrame(paso);
   };

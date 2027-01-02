@@ -50,7 +50,7 @@ Datos de arriba:
 | `título` y `subtítulo` | El subtítulo puede quedar vacío |
 | `entradilla` | Una o dos frases junto a la imagen |
 | `descripción corta` y `descripción larga` | Las frases de la tarjeta. La larga sale cuando es la última publicación |
-| `idea sin traducir` e `idea fuerza de la metáfora` | Las dos caras del traductor de «Quién soy», como `Título: explicación`. La entrada sale allí si tiene las dos |
+| `idea sin traducir` e `idea fuerza de la metáfora` | Las dos caras del traductor de «Quién soy», como `Título: explicación`, con negrita, cursiva, superíndice y subíndice si hace falta. La entrada sale allí si tiene las dos |
 | `tipo` | `Vídeo` o `Artículo`. Cualquier otra cosa cuenta como artículo |
 | `sección` | Cuántica, Ciencia cotidiana o Cosmos: decide el color de la cabecera |
 | `fecha` | Año-mes-día: `2026-12-28` |

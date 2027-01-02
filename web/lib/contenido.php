@@ -64,8 +64,12 @@ function carpeta(): string {
 const CAMPOS = [
   'titulo' => 'título', 'subtitulo' => 'subtítulo', 'entradilla' => 'entradilla',
   'descripcion corta' => 'descripción corta', 'descripcion larga' => 'descripción larga',
+  'idea sin traducir' => 'idea sin traducir', 'idea fuerza de la metafora' => 'idea fuerza de la metáfora',
   'tipo' => 'tipo', 'seccion' => 'sección', 'fecha' => 'fecha', 'imagen' => 'imagen', 'video' => 'vídeo', 'borde' => 'borde', 'oscuridad' => 'oscuridad', 'estado' => 'estado',
 ];
+
+// Los dos datos del traductor de «Quién soy» (quien-soy.php)
+const IDEAS = ['idea sin traducir', 'idea fuerza de la metafora'];
 
 /* Clase del borde blanco de la miniatura, para las que no lo traen en la propia imagen */
 function borde(array $a): string {
@@ -76,7 +80,21 @@ function borde(array $a): string {
 function leer(string $nombre): ?array {
   if (!preg_match('/^[a-z0-9-]+$/D', $nombre)) return null;
   $archivo = carpeta() . "/$nombre.md";
-  return is_file($archivo) ? interpretar($nombre, file_get_contents($archivo)) : null;
+  if (!is_file($archivo)) return null;
+  $a = interpretar($nombre, file_get_contents($archivo));
+  // Los artículos guardados antes de que existieran las ideas toman las de GitHub, hasta que se guarden desde el editor
+  $previo = dirname(__DIR__) . "/articulos/$nombre.md";
+  if ($a && !$a['con ideas'] && $archivo !== $previo && is_file($previo)) {
+    $b = interpretar($nombre, file_get_contents($previo));
+    foreach (IDEAS as $i) $a[$i] = $b[$i] ?? '';
+  }
+  return $a;
+}
+
+/* Separa «Título: explicación» y pone en mayúscula la explicación, salvo si empieza con una fórmula. Sin dos puntos, todo es título */
+function partir(string $idea): array {
+  [$titulo, $resto] = array_pad(explode(': ', $idea, 2), 2, '');
+  return [trim($titulo), preg_replace_callback('/^\p{Ll}(?=\p{Ll}|\s)/u', fn($m) => mb_strtoupper($m[0]), trim($resto))];
 }
 
 function interpretar(string $nombre, string $todo): ?array {
@@ -88,6 +106,7 @@ function interpretar(string $nombre, string $todo): ?array {
     $a[sencillo($dato)] = trim($valor);
   }
   $a['nombre'] = $nombre;
+  $a['con ideas'] = (bool) preg_match('/^idea sin traducir:/m', $m[1]);
   $a['texto'] = juntar(trim($m[2] ?? ''));
   $a['borrador'] = sencillo($a['estado']) === 'borrador';
   $a['codigo'] = codigo_youtube($a['video']);

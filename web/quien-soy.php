@@ -3,19 +3,8 @@
 require __DIR__ . '/lib/contenido.php';
 header('Cache-Control: no-cache');
 
-// El traductor: la idea, cómo se dice en física y en qué la convierte Enric. La frase de debajo es la entradilla
-// del artículo donde lo cuenta, sin la exclamación final; si no está publicado, esa idea no sale
-const IDEAS = [
-  ['Regla de Hund', 'De todos los términos de una configuración electrónica, el de menor energía es el de máxima multiplicidad de espín.', 'Un viaje en autobús', 'los-electrones-tambien-van-en-autobus'],
-  ['Composición del Universo', 'Ω<sub>b</sub> ≈ 0,05; Ω<sub>c</sub> ≈ 0,27; Ω<sub>Λ</sub> ≈ 0,68', 'Un bizcocho', 'de-que-esta-hecho-el-universo-explicado-con-un-bizcocho'],
-  ['Superposición cuántica', '|ψ⟩ = α|0⟩ + β|1⟩<br>con |α|² + |β|² = 1', 'La cola de una cafetería', 'quantum-cafe-superposicion-cuantica-en-la-cola-de-una-cafeteria'],
-  ['Interacción electromagnética', 'e<sup>−</sup> + e<sup>−</sup> → e<sup>−</sup> + e<sup>−</sup><br>por intercambio de un fotón virtual', 'Una conversación a pelotazos', 'hablando-a-pelotazos-como-se-comunican-los-electrones'],
-];
-$ideas = [];
-foreach (IDEAS as [$idea, $fisica, $metafora, $nombre]) {
-  $a = leer($nombre);
-  if ($a && !$a['borrador']) $ideas[] = [$idea, $fisica, $metafora, $a];
-}
+// El traductor: las entradas que tienen «Idea sin traducir» e «Idea fuerza de la metáfora». Se escriben en /admin, en Datos
+$ideas = array_filter(lista(), fn($a) => $a[IDEAS[0]] !== '' && $a[IDEAS[1]] !== '');
 ?>
 <!doctype html>
 <html lang="es">
@@ -83,13 +72,13 @@ foreach (IDEAS as [$idea, $fisica, $metafora, $nombre]) {
           <div class="traductor" hidden>
             <h3>Ponme a prueba</h3>
             <div aria-live="polite">
-<?php foreach ($ideas as $n => [$idea, $fisica, $metafora, $a]): ?>
+<?php foreach (array_values($ideas) as $n => $a): [$idea, $fisica] = partir($a[IDEAS[0]]); [$metafora, $porque] = partir($a[IDEAS[1]]) ?>
               <div class="idea<?= $n ? '' : ' actual' ?>">
-                <p class="que-es"><?= $idea ?></p>
-                <p class="fisica"><?= $fisica ?></p>
+                <p class="que-es"><?= limpio($idea) ?></p>
+                <p class="fisica"><?= limpio($fisica) ?></p>
                 <div class="metafora">
-                  <h3><?= $metafora ?></h3>
-                  <p><?= limpio(preg_replace('/\s*¡[^¡!]*!\s*$/u', '', $a['entradilla'])) ?></p>
+                  <h3><?= limpio($metafora) ?></h3>
+                  <p><?= limpio($porque) ?></p>
                   <a href="<?= $a['enlace'] ?>"><?= $a['tipo'] === 'Vídeo' ? 'Ver el vídeo' : 'Leer el artículo' ?></a>
                 </div>
               </div>

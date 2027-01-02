@@ -67,6 +67,7 @@ button, input, select, textarea { font: inherit; }
 .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 16px; max-height: 65vh; overflow-y: auto; padding: 8px var(--margen) 22px; }
 .datos label:has([type=url]) { grid-column: span 2; }
 .datos .ancho { grid-column: 1 / -1; }
+.datos .nota { margin-top: 6px; font-size: 16px; line-height: 1.45; color: var(--gris); }
 .datos [readonly] { opacity: .65; }
 
 /* ---- Textos editables ---- */

@@ -34,8 +34,8 @@ header('Cache-Control: no-cache');
 
     <main>
       <section class="lejos">
-        <canvas aria-hidden="true"></canvas>
         <div class="agujero"></div>
+        <canvas aria-hidden="true"></canvas>
         <h1>Sobre mí</h1>
         <p class="lema">O como a mí me gusta más describirme: soy <strong>una especie de traductor</strong> que, en vez de traducir de un idioma a otro, <strong>traduce ideas científicas complejas</strong> en historias interesantes y <strong>accesibles para todo el mundo.</strong></p>
       </section>

@@ -15,7 +15,7 @@ Son archivos normales de HTML, CSS, JavaScript y un poco de PHP. No hay nada que
 | `web/pdf/` | Los PDF que se descargan desde los artículos |
 | `web/articulo.php` y `web/partes/pagina-articulo.php` | Página de artículo |
 | `web/listado.php` | Páginas de Cuántica, Ciencia cotidiana, Cosmos, Vídeos y Artículos. Se rellenan solas; sus textos están en `LISTADOS`, en `web/lib/contenido.php` |
-| `web/quien-soy.php` y `web/sobre-mi.php` | «Quién soy», la versión breve, y «Sobre mí», la larga. Sus textos están ahí mismo; los del traductor («Ponme a prueba») salen de las ideas de cada artículo. La luz de las cabeceras está en `js/agujero.js` |
+| `web/quien-soy.php` y `web/sobre-mi.php` | «Quién soy», la versión breve, y «Sobre mí», la larga. Sus textos están ahí mismo; los del traductor («Ponme a prueba») salen de las ideas de cada artículo. La lente de las cabeceras está en `js/agujero.js` |
 | `web/partes/` | Lo que se repite: barra con el menú (`barra.php`), pie y las tres secciones (`empezar.php`) |
 | `web/piezas/` | Dibujos hechos a medida para un artículo |
 | `web/css/estilo.css` | Aspecto. Los colores, las letras y los márgenes están al principio |

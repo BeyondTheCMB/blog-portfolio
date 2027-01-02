@@ -39,8 +39,8 @@ $ideas = array_filter(lista(), fn($a) => $a[IDEAS[0]] !== '' && $a[IDEAS[1]] !==
     <main>
       <!-- El agujero negro está calculado siguiendo los rayos de luz, no es una foto de archivo -->
       <section class="hola">
-        <canvas aria-hidden="true"></canvas>
         <div class="agujero"></div>
+        <canvas aria-hidden="true"></canvas>
         <div class="nombre">
           <h1><span>Enric</span> Ponce de León</h1>
           <p class="oficio">Comunicador científico</p>

@@ -69,22 +69,26 @@ $ideas = array_filter(lista(), fn($a) => $a[IDEAS[0]] !== '' && $a[IDEAS[1]] !==
           </div>
           </div>
 <?php if ($ideas): ?>
+          <!-- Cada idea tiene dos caras, una encima de otra: la de física y la metáfora, que se abre en círculo desde el botón -->
           <div class="traductor" hidden>
-            <h3>Ponme a prueba</h3>
-            <div aria-live="polite">
+            <h3 class="reto">Ponme a prueba</h3>
+            <div class="ideas" aria-live="polite">
 <?php foreach (array_values($ideas) as $n => $a): [$idea, $fisica] = partir($a[IDEAS[0]]); [$metafora, $porque] = partir($a[IDEAS[1]]) ?>
               <div class="idea<?= $n ? '' : ' actual' ?>">
-                <p class="que-es"><?= limpio($idea) ?></p>
-                <p class="fisica"><?= limpio($fisica) ?></p>
-                <div class="metafora">
-                  <h3><?= limpio($metafora) ?></h3>
+                <div class="cara">
+                  <h4><?= limpio($idea) ?></h4>
+                  <p class="fisica"><?= limpio($fisica) ?></p>
+                </div>
+                <div class="cara metafora">
+                  <p class="que-es"><?= limpio($idea) ?></p>
+                  <h4><?= limpio($metafora) ?></h4>
                   <p><?= limpio($porque) ?></p>
                   <a href="<?= $a['enlace'] ?>"><?= $a['tipo'] === 'Vídeo' ? 'Ver el vídeo' : 'Leer el artículo' ?></a>
                 </div>
               </div>
 <?php endforeach ?>
             </div>
-            <button type="button" class="boton">Tradúcelo</button>
+            <div class="pulsar"><button type="button" class="boton">Tradúcelo</button><span><?= '1 de ' . count($ideas) ?></span></div>
           </div>
 <?php endif ?>
         </div>

@@ -1,6 +1,21 @@
 <?php
 /* «Quién soy»: la presentación breve. El resto está en sobre-mi.php */
+require __DIR__ . '/lib/contenido.php';
 header('Cache-Control: no-cache');
+
+// El traductor: la idea, cómo se dice en física y en qué la convierte Enric. La frase de debajo es la entradilla
+// del artículo donde lo cuenta, sin la exclamación final; si no está publicado, esa idea no sale
+const IDEAS = [
+  ['Regla de Hund', 'De todos los términos de una configuración electrónica, el de menor energía es el de máxima multiplicidad de espín.', 'Un viaje en autobús', 'los-electrones-tambien-van-en-autobus'],
+  ['Composición del Universo', 'Ω<sub>b</sub> ≈ 0,05; Ω<sub>c</sub> ≈ 0,27; Ω<sub>Λ</sub> ≈ 0,68', 'Un bizcocho', 'de-que-esta-hecho-el-universo-explicado-con-un-bizcocho'],
+  ['Superposición cuántica', '|ψ⟩ = α|0⟩ + β|1⟩<br>con |α|² + |β|² = 1', 'La cola de una cafetería', 'quantum-cafe-superposicion-cuantica-en-la-cola-de-una-cafeteria'],
+  ['Interacción electromagnética', 'e<sup>−</sup> + e<sup>−</sup> → e<sup>−</sup> + e<sup>−</sup><br>por intercambio de un fotón virtual', 'Una conversación a pelotazos', 'hablando-a-pelotazos-como-se-comunican-los-electrones'],
+];
+$ideas = [];
+foreach (IDEAS as [$idea, $fisica, $metafora, $nombre]) {
+  $a = leer($nombre);
+  if ($a && !$a['borrador']) $ideas[] = [$idea, $fisica, $metafora, $a];
+}
 ?>
 <!doctype html>
 <html lang="es">
@@ -23,6 +38,8 @@ header('Cache-Control: no-cache');
   <link rel="preload" href="/fuentes/unbounded.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/estilo.css">
   <link rel="stylesheet" href="/css/quien-soy.css">
+  <script src="/js/agujero.js" defer></script>
+  <script src="/js/traductor.js" defer></script>
 </head>
 <body>
   <div class="pagina">
@@ -33,6 +50,8 @@ header('Cache-Control: no-cache');
     <main>
       <!-- El agujero negro está calculado siguiendo los rayos de luz, no es una foto de archivo -->
       <section class="hola">
+        <canvas aria-hidden="true"></canvas>
+        <div class="agujero"></div>
         <div class="nombre">
           <h1><span>Enric</span> Ponce de León</h1>
           <p class="oficio">Comunicador científico</p>
@@ -50,14 +69,35 @@ header('Cache-Control: no-cache');
       <section id="sobre-mi">
         <h2 class="franja">Sobre mí</h2>
         <div class="breve">
+          <div class="presentacion">
           <p>¡Hola! Soy Enric, <strong>físico y comunicador científico.</strong></p>
           <p>Me dedico a <strong>traducir ideas científicas complejas</strong> en historias que todos puedan entender y disfrutar. Desde pequeño siempre me fascinó entender cómo funciona el mundo, pero si hay algo que me fascina aún más es <strong>explicar estas cosas que tanto me asombran.</strong></p>
           <p>Sea en el formato que sea, <strong>comunicar ciencia</strong> es mi pasión, pero debo admitir que el formato vídeo es el que me ha conquistado desde siempre.</p>
           <p>Ahora, <strong>tú eliges:</strong> ¿vemos alguno de mis trabajos o te cuento más sobre mí?</p>
           <div class="botones">
             <a class="boton" href="/quien-soy/sobre-mi/">Quiero saber más sobre ti</a>
-            <a class="boton boton-negro" href="https://beyondthecmb.com/quien-soy/portfolio-esp/">Quiero ver tus trabajos</a>
+            <a class="boton boton-negro" href="https://beyondthecmb.com/quien-soy/portfolio-esp/">Quiero ver tu portfolio</a>
           </div>
+          </div>
+<?php if ($ideas): ?>
+          <div class="traductor" hidden>
+            <h3>Ponme a prueba</h3>
+            <div aria-live="polite">
+<?php foreach ($ideas as $n => [$idea, $fisica, $metafora, $a]): ?>
+              <div class="idea<?= $n ? '' : ' actual' ?>">
+                <p class="que-es"><?= $idea ?></p>
+                <p class="fisica"><?= $fisica ?></p>
+                <div class="metafora">
+                  <h3><?= $metafora ?></h3>
+                  <p><?= limpio(preg_replace('/\s*¡[^¡!]*!\s*$/u', '', $a['entradilla'])) ?></p>
+                  <a href="<?= $a['enlace'] ?>"><?= $a['tipo'] === 'Vídeo' ? 'Ver el vídeo' : 'Leer el artículo' ?></a>
+                </div>
+              </div>
+<?php endforeach ?>
+            </div>
+            <button type="button" class="boton">Tradúcelo</button>
+          </div>
+<?php endif ?>
         </div>
       </section>
     </main>

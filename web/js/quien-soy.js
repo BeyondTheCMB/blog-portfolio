@@ -1,22 +1,6 @@
-/* Página «Quién soy»: el plasma detrás de la foto, el fotón que cuenta la historia y el envío del mensaje */
+/* Página «Sobre mí»: el fotón que acompaña la historia */
 (() => {
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-
-  /* ---- Plasma del círculo: las partículas son las de la portada (plasma.js) ---- */
-  const lienzo = document.querySelector('.retrato canvas');
-  const plasma = crearPlasma(lienzo);
-  let visible = true, anterior = 0;
-  new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(lienzo);
-  new ResizeObserver(() => {
-    plasma.sembrar(lienzo.offsetWidth, lienzo.offsetHeight);
-    plasma.pintar(0);
-  }).observe(lienzo);
-  const paso = (t) => {
-    requestAnimationFrame(paso);
-    if (visible && !quieto.matches) plasma.pintar(Math.min(0.05, (t - anterior) / 1000));
-    anterior = t;
-  };
-  requestAnimationFrame(paso);
 
   /* ---- El fotón: va en línea recta de electrón a electrón y sale hacia la sección siguiente ---- */
   const camino = document.querySelector('.camino');
@@ -57,31 +41,4 @@
   };
   new ResizeObserver(medir).observe(camino);
   addEventListener('scroll', avanzar, { passive: true });
-
-  /* ---- Mensaje: se manda sin salir de la página y, si llega, la sonda despega ---- */
-  const contacto = document.querySelector('.contacto');
-  const formulario = contacto.querySelector('form');
-  const aviso = formulario.querySelector('.aviso');
-  const boton = formulario.querySelector('button');
-  formulario.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const datos = new FormData(formulario);
-    datos.append('directo', '1');
-    boton.disabled = true;
-    aviso.textContent = 'Lanzando…';
-    contacto.classList.remove('lanzada');
-    try {
-      const r = await fetch('/quien-soy/', { method: 'POST', body: datos });
-      const texto = await r.text();
-      if (!r.ok && r.status !== 422) throw new Error(r.status);
-      aviso.textContent = texto || 'Mensaje lanzado. ¡Gracias por escribirme!';
-      if (!texto) {
-        contacto.classList.add('lanzada');
-        formulario.reset();
-      }
-    } catch {
-      aviso.textContent = 'No hay conexión con la web. Tu mensaje sigue aquí: vuelve a intentarlo en un momento.';
-    }
-    boton.disabled = false;
-  });
 })();

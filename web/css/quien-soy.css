@@ -33,20 +33,30 @@
 .breve strong { font-weight: 700; color: #A896FF; }
 .breve .botones { margin-top: 10px; }
 
-/* El traductor: una idea cada vez, primero en física y luego en metáfora */
-.traductor { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; align-self: start; padding: 24px; background: #1D1738; }
-.traductor[hidden], .idea, .metafora { display: none; }
-.idea.actual { display: grid; gap: 12px; min-height: 264px; align-content: start; }
-.traducida .metafora { display: grid; gap: 10px; justify-items: start; }
-.traducida .fisica { display: none; }
-.traductor h3 { font-weight: 600; font-size: 20px; line-height: 1.15; letter-spacing: -.04em; }
-.traductor .metafora h3 { font-size: 27px; overflow-wrap: anywhere; }
-.que-es { font-size: 17px; font-weight: 600; color: var(--lila-claro); }
-.fisica { font: italic 400 23px/1.45 Literata, Georgia, serif; }
+/* El traductor. La cara de física es oscura, con las líneas del CMB; la de la metáfora, la luz del círculo de la portada */
+.traductor { --hueco: clamp(22px, 2.2cqw, 30px); --capa: rgb(29 23 56 / .74); position: relative; isolation: isolate; overflow: hidden; align-self: start; display: grid;
+  background: linear-gradient(var(--capa) 0 0), url(../img/lineas-cmb.svg) 30% 20%/1100px auto, #1D1738; }
+.traductor[hidden] { display: none; }
+.reto { position: absolute; z-index: 1; left: var(--hueco); top: var(--hueco); font-weight: 600; font-size: 18px; line-height: 1.2; letter-spacing: -.03em; color: var(--lila-claro); }
+/* Todas las ideas ocupan el mismo sitio: el recuadro mide lo que la más larga y no da saltos */
+.ideas, .idea { display: grid; }
+.idea, .cara { grid-area: 1/1; }
+.idea { visibility: hidden; }
+.idea.actual { visibility: visible; }
+.cara { display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; min-height: 390px; padding: calc(var(--hueco) + 50px) var(--hueco) calc(var(--hueco) + 80px); }
+.cara h4 { margin: 0; font: 600 clamp(25px, 2.4cqw, 32px)/1.1 var(--titulares); letter-spacing: -.05em; text-wrap: balance; }
+.fisica { font: italic 400 21px/1.45 Literata, Georgia, serif; color: var(--gris); }
+.metafora { z-index: 2; visibility: hidden; color: var(--negro); background: #FFFEF9 url(../img/niebla.webp) center/cover; clip-path: circle(0 at calc(var(--hueco) + 64px) calc(100% - var(--hueco) - 26px)); }
+.traducida .metafora { visibility: visible; clip-path: circle(150% at calc(var(--hueco) + 64px) calc(100% - var(--hueco) - 26px)); transition: clip-path .8s cubic-bezier(.4, 0, .3, 1); }
 .metafora p { font-size: 18px; line-height: 1.5; }
-.metafora a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
-.traductor button { min-height: 48px; border: 0; font-family: var(--texto); cursor: pointer; }
-.traductor button:focus-visible { outline: 3px solid var(--blanco); outline-offset: 3px; }
+.metafora .que-es { position: absolute; left: var(--hueco); top: var(--hueco); font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--lila-oscuro); }
+.metafora a { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin-top: -8px; font-size: 17px; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
+.pulsar { position: absolute; z-index: 3; left: var(--hueco); right: var(--hueco); bottom: var(--hueco); display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600; transition: color .3s; }
+.pulsar button { min-height: 52px; border: 0; font-family: var(--texto); cursor: pointer; transition: background .3s, color .3s; }
+.pulsar button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.traductor:has(.traducida) .pulsar { color: var(--negro); }
+.traductor:has(.traducida) button { background: var(--negro); color: var(--blanco); }
+.traductor:has(.traducida) button:focus-visible { outline-color: var(--negro); }
 @font-face { font-family: Literata; src: url(../fuentes/literata-cursiva.woff2) format('woff2'); font-style: italic; font-weight: 400 700; font-display: swap; }
 
 /* ---- Cabecera de la página larga ---- */
@@ -101,5 +111,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .etapa i, .enlaces a { transition: none; }
+  .etapa i, .enlaces a, .traducida .metafora, .pulsar, .pulsar button { transition: none; }
 }

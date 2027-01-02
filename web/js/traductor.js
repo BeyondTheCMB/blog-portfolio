@@ -4,6 +4,7 @@
   if (!caja) return;
   const ideas = [...caja.querySelectorAll('.idea')];
   const boton = caja.querySelector('button');
+  const cuenta = caja.querySelector('.pulsar span');
   const SIGNOS = 'ψΩλΔ∑∂ħαβγμ∫π√∞≈⟩|';
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
   let cual = 0, reloj = 0;
@@ -27,13 +28,14 @@
   boton.addEventListener('click', () => {
     if (!ideas[cual].classList.contains('traducida')) {
       ideas[cual].classList.add('traducida');
-      descifrar(ideas[cual].querySelector('h3'));
+      descifrar(ideas[cual].querySelector('.metafora h4'));
       boton.textContent = 'Otra idea';
       return;
     }
     ideas[cual].classList.remove('traducida', 'actual');
     cual = (cual + 1) % ideas.length;
     ideas[cual].classList.add('actual');
+    cuenta.textContent = `${cual + 1} de ${ideas.length}`;
     boton.textContent = 'Tradúcelo';
   });
   caja.hidden = false;

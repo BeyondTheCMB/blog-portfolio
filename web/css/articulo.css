@@ -122,15 +122,14 @@
 .leyenda .electron { width: 34px; }
 .leyenda .pisito { display: flex; justify-content: center; gap: 6px; width: 92px; padding: 9px 0; border-block: 5px solid #C8102E; background: #3A3468; }
 .leyenda .pisito i { width: 20px; height: 11px; border-radius: 3px 3px 1px 1px; background: #57D3FF; opacity: .75; }
-/* Texto y animaciones en cuadros sueltos: más aire entre bloques, y todo en una columna si no hay sitio */
+/* Texto a la izquierda y pieza a la derecha: más aire entre bloques, y la pieza acompaña al texto si cabe en la pantalla */
 .texto > .maqueta:has(.electrones) { margin-block: clamp(3em, 7cqw, 5.5em); }
 .texto > .maqueta:has(.electrones):first-child { margin-top: 0; }
+.maqueta .dentro:has(> .pieza) > .pieza { margin: 0; }
 .texto > .maqueta:has(.electrones):last-child { margin-bottom: 0; }
-.maqueta .electrones { max-width: none; }
-@container (max-width: 899.9px) {
-  .texto > .maqueta:has(.electrones) { display: block; }
-  .texto > .maqueta:has(.electrones) > .caja + .caja { margin-top: 1.3em; }
-}
+.texto > .maqueta > .caja:has(.electrones) { margin-top: 2em; }
+@container (max-width: 899.9px) { .texto > .maqueta:has(.electrones) { display: block; } }
+@container (min-width: 900px) { .texto > .maqueta > .caja:has(.electrones) { margin-top: 0; } @media (min-height: 780px) { .dentro:has(> .pieza:only-child) { position: sticky; top: 104px; } } }
 .apertura.indice .entradilla a { text-decoration: underline; text-underline-offset: .2em; }
 .interactiva { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .apertura.pantalla { background: linear-gradient(90deg, #6E2149 0%, #4D1739 45%, #280C26 100%); }

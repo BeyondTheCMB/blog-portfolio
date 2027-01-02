@@ -88,7 +88,7 @@ function interpretar(string $nombre, string $todo): ?array {
     $a[sencillo($dato)] = trim($valor);
   }
   $a['nombre'] = $nombre;
-  $a['texto'] = separar(trim($m[2] ?? ''));
+  $a['texto'] = juntar(trim($m[2] ?? ''));
   $a['borrador'] = sencillo($a['estado']) === 'borrador';
   $a['codigo'] = codigo_youtube($a['video']);
   // «Experimentos» y cualquier otro tipo antiguo cuentan como artículo
@@ -362,61 +362,31 @@ function estrenar(string $nombre): bool {
   return file_put_contents($previo, $listo) === strlen($listo) && rename($previo, $vieja);
 }
 
-// Las animaciones que llevaban dentro su título y su descripción: [título, animación, filas que ocupa a 15 columnas, descripción, sus filas]
-const JUNTAS = [
-  'leyenda-autobus' => ['Quién es quién en este autobús', 'quien-es-quien', 12, '', 0],
-  'orden-pisos' => ['La ruta de la pereza', 'ruta-pereza', 19, '[pieza: mensaje-ruta]', 4],
-  'autobus-hund' => ['', 'pasillo-hund', 15, '[Un autobús con tapicería de ALSA llenándose de electrones. Cada flecha es un viajero.]{pequeño}', 3],
-  'autobus-pauli' => ['', 'pasillo-pauli', 15, '[El mismo autobús con los últimos pasajeros en entrar. Toca apretarse.]{pequeño}', 3],
-  'sienta-electrones' => ['Sienta a los cuatro electrones', 'juego-asientos', 10, '[pieza: mensaje-asientos]', 4],
-  'autobus-atomico' => ['El autobús atómico', 'autobus-pisos', 18, '[pieza: mensaje-autobus]', 5],
+/* Las animaciones del artículo de la regla de Hund estuvieron un rato separadas de su título y su descripción (2027-01-02).
+   Si el texto se guardó así, se vuelven a juntar al leerlo, en el cuadro que tenían. Solo se quitan los títulos y los pies
+   que nadie ha cambiado. Cuando el artículo se guarde otra vez desde el editor, esto ya no hace falta */
+const SUELTAS = [
+  'quien-es-quien' => ['leyenda-autobus', '25 0 15 10', '### Quién es quién en este autobús'],
+  'ruta-pereza' => ['orden-pisos', '25 0 14 19', '### La ruta de la pereza', '[pieza: mensaje-ruta]'],
+  'pasillo-hund' => ['autobus-hund', '25 0 15 11; vertical: centro', '[Un autobús con tapicería de ALSA llenándose de electrones. Cada flecha es un viajero.]{pequeño}'],
+  'pasillo-pauli' => ['autobus-pauli', '25 0 15 10; vertical: centro', '[El mismo autobús con los últimos pasajeros en entrar. Toca apretarse.]{pequeño}'],
+  'juego-asientos' => ['sienta-electrones', '25 0 15 10; vertical: centro', '### Sienta a los cuatro electrones', '[pieza: mensaje-asientos]'],
+  'autobus-pisos' => ['autobus-atomico', '25 0 15 16', '### El autobús atómico', '[pieza: mensaje-autobus]'],
 ];
-
-/* Cambia cada animación de JUNTAS por un cuadro para el título, otro para la animación y otro para la descripción, así cada
-   uno se mueve por su cuenta en el editor. Se hace al leer: el archivo cambia cuando el artículo se guarda */
-function separar(string $t): string {
-  $cuales = implode('|', array_keys(JUNTAS));
-  if (!preg_match("/^\\[pieza: *($cuales)\\]/m", $t)) return $t;
-  $t = preg_replace_callback('/^\{maqueta\}[ \t]*\n.*?^\{fin\}[ \t]*$/msu', function ($maqueta) use ($cuales) {
-    $sola = "/^\\{caja: *(\\d+) (\\d+) (\\d+) (\\d+)([^{}]*)\\}\\s*\\[pieza: *($cuales)\\]\\s*?\\n(?=\\s*\\{)/mu";
-    if (!preg_match($sola, $maqueta[0])) return $maqueta[0];
-    // Los cuadros de texto de al lado tienen que medir lo que ocupan: si no, las filas crecen y separan los cuadros nuevos
-    $abajo = 0;
-    $nueva = preg_replace_callback('/^\{caja: *(\d+) (\d+) (\d+) (\d+)([^{}]*)\}\s*\n(.*?)(?=^\{)/msu', function ($m) use (&$abajo) {
-      [, $x, $y, $w, $h, $mas, $dentro] = $m;
-      if (str_contains($dentro, '[pieza:')) return $m[0];
-      $filas = 0;
-      foreach (preg_split('/\n\s*\n|\n(?=\d+\. |- )/', trim($dentro)) as $b) {
-        $letras = mb_strlen(preg_replace('/^#+ |\*\*/u', '', $b));
-        $filas += str_starts_with($b, '#') ? 1.4 * ceil($letras / ($w * 1.5)) + ($filas ? 2.5 : 1) : 1.24 * ceil($letras / ($w * 2.85)) + 0.95;
-      }
-      $h = max((int) $h, (int) ceil($filas));
-      $abajo = max($abajo, $y + $h);
-      return "{caja: $x $y $w $h$mas}\n$dentro";
-    }, $maqueta[0]);
-    return preg_replace_callback($sola, function ($m) use ($abajo) {
-      [, $x, $y, $w, , $mas, $cual] = $m;
-      [$titulo, $pieza, $alto, $texto, $filas] = JUNTAS[$cual];
-      if (!str_starts_with($pieza, 'pasillo') && $pieza !== 'quien-es-quien') $alto = (int) ceil($alto * $w / 15);
-      $cosas = array_filter([["### $titulo", $titulo === '' ? 0 : 2], ["[pieza: $pieza]", $alto], [$texto, $filas]], fn($c) => $c[1]);
-      // Si estaba centrado o abajo, el conjunto se queda a la misma altura que antes
-      $sobra = max(0, $abajo - $y - array_sum(array_column($cosas, 1)));
-      if (str_contains($mas, 'vertical: centro')) $y += intdiv($sobra, 2);
-      elseif (str_contains($mas, 'vertical: abajo')) $y += $sobra;
-      $mas = preg_replace('/; *vertical: *\w+/', '', $mas);
-      $salida = '';
-      foreach ($cosas as [$que, $h]) {
-        $salida .= "{caja: $x $y $w $h$mas}\n$que\n";
-        $y += $h;
-      }
-      return $salida;
-    }, $nueva);
-  }, $t);
-  // Las que no estaban solas en su cuadro se separan ahí mismo, una cosa debajo de otra
-  return preg_replace_callback("/^\\[pieza: *($cuales)\\][ \\t]*$/mu", function ($m) {
-    [$titulo, $pieza, , $texto] = JUNTAS[$m[1]];
-    return trim(($titulo === '' ? '' : "### $titulo\n\n") . "[pieza: $pieza]\n\n$texto");
-  }, $t);
+function juntar(string $t): string {
+  foreach (SUELTAS as $suelta => $datos) {
+    if (!str_contains($t, "[pieza: $suelta]")) continue;
+    [$junta, $sitio] = $datos;
+    foreach (array_slice($datos, 2) as $sobra) $t = preg_replace('/^(?:\{caja:[^{}]*\}\s*)?' . preg_quote($sobra, '/') . '[ \t]*\n+/mu', '', $t);
+    $t = preg_replace_callback('/^\{maqueta\}[ \t]*\n.*?^\{fin\}[ \t]*$/msu', function ($m) use ($suelta, $sitio) {
+      if (!str_contains($m[0], "[pieza: $suelta]")) return $m[0];
+      // El texto de al lado vuelve a crecer solo con su contenido
+      $t = preg_replace('/^\{caja: *0 0 22 \d+\}/mu', '{caja: 0 0 22 10}', $m[0]);
+      return preg_replace("/^\\{caja:[^{}]*\\}(\\s*\\[pieza: $suelta\\])/mu", "{caja: $sitio}$1", $t);
+    }, $t);
+    $t = str_replace("[pieza: $suelta]", "[pieza: $junta]", $t);
+  }
+  return $t;
 }
 
 /* Un artículo en texto corrido: un párrafo por línea, los títulos con # delante, sin pies de foto ni piezas */

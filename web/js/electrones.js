@@ -1,12 +1,8 @@
-/* Las animaciones del artículo de la regla de Hund: [pieza: ruta-pereza], [pieza: pasillo-hund], [pieza: pasillo-pauli],
-   [pieza: juego-asientos] y [pieza: autobus-pisos]. Lo que cuentan tres de ellas va aparte, en [pieza: mensaje-ruta],
-   [pieza: mensaje-asientos] y [pieza: mensaje-autobus]. El HTML está en piezas/ y el aspecto, en css/articulo.css */
+/* Las piezas del artículo de la regla de Hund: [pieza: orden-pisos], [pieza: autobus-hund], [pieza: autobus-pauli],
+   [pieza: sienta-electrones] y [pieza: autobus-atomico]. [pieza: leyenda-autobus] no necesita código. El HTML está en piezas/ y el aspecto, en css/articulo.css */
 document.querySelectorAll('[data-electrones]').forEach((juego) => {
   const tablero = juego.querySelector('.tablero');
-  // La descripción que va cambiando es otra pieza, que puede estar en cualquier sitio del artículo o no estar
-  const clase = juego.dataset.electrones;
-  const cual = [...document.querySelectorAll(`[data-electrones=${clase}]`)].indexOf(juego);
-  const salida = document.querySelectorAll(`[data-mensaje=${clase}] output`)[cual] || document.createElement('output');
+  const salida = juego.querySelector('output');
   const barra = juego.querySelector('input');
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
   const crear = (clase, dentro = '', tipo = 'div') => {

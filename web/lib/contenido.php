@@ -343,6 +343,18 @@ function texto(string $t): string {
   return $html;
 }
 
+/* Un artículo en texto corrido: un párrafo por línea, los títulos con # delante y sin pies de foto */
+function corrido(array $a): string {
+  $html = preg_replace(['~<figure.*?</figure>~s', '~<p[^>]*>(?:<\w+>)*<span class="[^"]*tam-pequeno.*?</p>~s'], '', texto($a['texto']));
+  preg_match_all('~<(p|h2|h3|li|blockquote)\b[^>]*>(.*?)</\1>~s', $html, $m, PREG_SET_ORDER);
+  $lineas = ['# ' . trim("$a[titulo] $a[subtitulo]")];
+  foreach ($m as [, $tipo, $dentro]) {
+    $t = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<br', ' <br', $dentro)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    if ($t !== '') $lineas[] = ($tipo[0] === 'h' ? '# ' : '') . $t;
+  }
+  return implode("\n", $lineas);
+}
+
 /* Tres artículos más: primero los de la misma sección y, dentro de eso, los más nuevos */
 function relacionados(array $a): array {
   $otros = array_filter(lista(), fn($o) => $o['nombre'] !== $a['nombre']);

@@ -15,8 +15,14 @@ if ($dato === 'tipo') $titulo .= 's';
 $actual = "/$cual/";
 $descripcion = limpio(preg_replace('/\[([^\]]+)\]\([^)]+\)/', '$1', $parrafos[0]));
 $publicaciones = listado($cual);
-// Las letras del fondo de /articulos/ forman las entradillas de los propios artículos
-$letras = limpio(implode(' ', array_column($publicaciones, 'entradilla')));
+// Las letras del fondo de /articulos/ forman este artículo entero (si un día no está, el más nuevo)
+const DE_FONDO = 'los-electrones-tambien-van-en-autobus';
+$letras = '';
+if ($fondo === 'letras') {
+  $a = leer(DE_FONDO);
+  if (!$a || $a['borrador'] || $a['texto'] === '') $a = $publicaciones[0] ?? null;
+  if ($a) $letras = limpio(corrido($a));
+}
 ?>
 <!doctype html>
 <html lang="es">

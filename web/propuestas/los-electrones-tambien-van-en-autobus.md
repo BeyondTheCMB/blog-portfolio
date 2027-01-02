@@ -7,6 +7,7 @@ tipo: Artículo
 sección: Cuántica
 fecha: 2025-12-22
 imagen: bus.jpg
+publicar: sí
 ---
 
 {maqueta}

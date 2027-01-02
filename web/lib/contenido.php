@@ -343,9 +343,28 @@ function texto(string $t): string {
   return $html;
 }
 
-/* Un artículo en texto corrido: un párrafo por línea, los títulos con # delante y sin pies de foto */
+/* Publica la versión de propuestas/ que lleve «publicar: sí», una sola vez: cambia el texto y deja los datos de arriba como
+   estén en el editor. La versión anterior se guarda antes en la papelera, y esa copia sirve de marca de que ya se hizo */
+function estrenar(string $nombre): bool {
+  $nueva = dirname(__DIR__) . "/propuestas/$nombre.md";
+  $vieja = DATOS . "/articulos/$nombre.md";
+  if (!is_file($nueva) || !is_file($vieja) || !is_dir(DATOS . '/papelera')) return false;
+  $propuesta = interpretar($nombre, file_get_contents($nueva));
+  if (sencillo($propuesta['publicar'] ?? '') !== 'si' || $propuesta['texto'] === '') return false;
+  $previa = DATOS . "/papelera/$nombre-antes-" . substr(hash('sha256', $propuesta['texto']), 0, 10) . '.md';
+  if (is_file($previa)) return false;
+  $antes = file_get_contents($vieja);
+  if (!preg_match('/^\s*---\s*\n.*?\n---[ \t]*(?=\n|$)/s', str_replace("\r\n", "\n", $antes), $m)) return false;
+  $f = @fopen($previa, 'x');
+  if (!$f || fwrite($f, $antes) !== strlen($antes) || !fclose($f)) return false;
+  $listo = "$m[0]\n\n$propuesta[texto]\n";
+  $previo = "$vieja." . bin2hex(random_bytes(4));
+  return file_put_contents($previo, $listo) === strlen($listo) && rename($previo, $vieja);
+}
+
+/* Un artículo en texto corrido: un párrafo por línea, los títulos con # delante, sin pies de foto ni piezas */
 function corrido(array $a): string {
-  $html = preg_replace(['~<figure.*?</figure>~s', '~<p[^>]*>(?:<\w+>)*<span class="[^"]*tam-pequeno.*?</p>~s'], '', texto($a['texto']));
+  $html = preg_replace(['~<figure.*?</figure>~s', '~<p[^>]*>(?:<\w+>)*<span class="[^"]*tam-pequeno.*?</p>~s'], '', texto(preg_replace('/^\[pieza:.*\][ \t]*$/mu', '', $a['texto'])));
   preg_match_all('~<(p|h2|h3|li|blockquote)\b[^>]*>(.*?)</\1>~s', $html, $m, PREG_SET_ORDER);
   $lineas = ['# ' . trim("$a[titulo] $a[subtitulo]")];
   foreach ($m as [, $tipo, $dentro]) {

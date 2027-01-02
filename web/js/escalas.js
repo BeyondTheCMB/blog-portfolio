@@ -459,53 +459,102 @@
     };
   };
 
-  // Letras sueltas que, cerca del cursor, vuelven a su sitio y se pueden leer: son las entradillas de los artículos.
-  // Al pulsar salen despedidas. Si nadie toca nada, la zona ordenada pasea sola
+  // Letras sueltas que, cerca del cursor, vuelven a su sitio y se pueden leer: es un artículo entero, colocado alrededor
+  // del título. Al pulsar salen despedidas y vuelven con el trozo siguiente. Si nadie toca nada, pasa solo
   const escenaLetras = (zona, lienzo) => {
     const raton = seguir(zona, lienzo);
-    const frases = [...`${lienzo.dataset.texto || 'BeyondTheCMB'} `];
-    const LETRA = '600 21px Literata, Georgia, serif';
-    let l, letras = [], t = azar(0, 20);
-    const medir = () => {
-      l = preparar(lienzo);
+    const LETRA = '600 19px Literata, Georgia, serif', TITULO = '600 17px Unbounded, sans-serif';
+    const palabras = (lienzo.dataset.texto || '# BeyondTheCMB').split('\n').flatMap((linea) => {
+      const titulo = linea.startsWith('# ');
+      return linea.replace(/^# /, '').split(' ').map((p, k) => ({ p, titulo, salto: k === 0 }));
+    });
+    let l, paginas = [], pagina = 0, letras = [], t = azar(0, 20), desde = 0, cambio = null, velo = 1;
+    // Reparte las palabras en páginas: en cada renglón, los huecos que dejan el título y la presentación
+    const repartir = () => {
+      const { g, w, h } = l;
       const textos = medirTextos(zona, lienzo);
-      letras = [];
-      l.g.font = LETRA;
-      const ancho = {};
-      for (let y = 20, n = 0; y < l.h + 10; y += 33) {
-        for (let x = 6; x < l.w - 6; n++) {
-          const c = frases[n % frases.length];
-          ancho[c] ??= l.g.measureText(c).width;
-          if (c !== ' ' && !enTexto(textos, x + ancho[c] / 2, y, 26)) letras.push({ c, x: x + ancho[c] / 2, y, dx: azar(-34, 34), dy: azar(-24, 24), giro: azar(-2.6, 2.6), fase: azar(0, VUELTA), orden: 0, golpe: 0 });
-          x += ancho[c];
+      const margen = w >= 900 ? 24 : 14, huecos = [];
+      for (let y = 26; y < h - 10; y += 30) {
+        let libres = [[margen, w - margen]];
+        for (const [tx, ty, tw, th] of textos) {
+          if (y < ty - 16 || y > ty + th + 16) continue;
+          libres = libres.flatMap(([a, b]) => [[a, Math.min(b, tx - 24)], [Math.max(a, tx + tw + 24), b]].filter(([c, d]) => d - c > 110));
         }
+        huecos.push(...libres.map(([a, b]) => [a, b, y]));
+      }
+      const medidas = {};
+      const ancho = (c, titulo) => {
+        g.font = titulo ? TITULO : LETRA;
+        return medidas[c + titulo] ??= g.measureText(c).width;
+      };
+      paginas = [[]];
+      if (!huecos.length) return;
+      let n = 0, x = huecos[0][0], vacio = true;
+      const renglon = () => {
+        if (++n === huecos.length) { n = 0; paginas.push([]); }
+        x = huecos[n][0];
+        vacio = true;
+      };
+      for (const { p, titulo, salto } of palabras) {
+        if (salto && !vacio) {
+          const y = huecos[n][2];
+          do renglon(); while (n && huecos[n][2] === y);     // los párrafos empiezan en un renglón nuevo
+        }
+        const total = [...p].reduce((s, c) => s + ancho(c, titulo), 0);
+        if (!vacio && x + total > huecos[n][1]) renglon();
+        for (const c of p) {
+          const a = ancho(c, titulo);
+          paginas.at(-1).push([c, x + a / 2, huecos[n][2], titulo]);
+          x += a;
+        }
+        x += 5.5;
+        vacio = false;
       }
     };
-    document.fonts?.load(LETRA).then(() => { if (l) { medir(); pintar(0); } });
+    const ponerPagina = () => {
+      desde = t;
+      letras = paginas[pagina].map(([c, x, y, titulo]) => ({ c, x, y, titulo, dx: azar(-30, 30), dy: azar(-22, 22), giro: azar(-2.6, 2.6), fase: azar(0, VUELTA), orden: 0, golpe: 0 }));
+    };
+    const medir = () => {
+      const antes = paginas.length;
+      l = preparar(lienzo);
+      repartir();
+      if (paginas.length !== antes) pagina = 0;
+      ponerPagina();
+    };
+    if (document.fonts) Promise.all([document.fonts.load(LETRA), document.fonts.load(TITULO)]).then(() => { if (l) { medir(); pintar(0); } });
     const pintar = (dt, real = 0) => {
       t += real;
       const { g, w, h } = l;
+      const ancha = w >= 900;
       const [fx, fy] = raton?.dentro ? [raton.x, raton.y]
-        : w >= 900 ? [w * (0.42 + 0.05 * Math.sin(t * 0.31)), h * (0.5 + 0.22 * Math.sin(t * 0.47))] : [w * (0.5 + 0.22 * Math.sin(t * 0.31)), h - 70];
-      const alcance = w >= 900 ? 165 : 105;
+        : ancha ? [w * (0.42 + 0.05 * Math.sin(t * 0.31)), h * (0.5 + 0.22 * Math.sin(t * 0.47))] : [w * (0.5 + 0.12 * Math.sin(t * 0.31)), h - 74];
       const golpes = raton ? raton.pulsados.splice(0) : [];
+      if (raton && cambio === null && (golpes.length || (!raton.dentro && t - desde > 16))) cambio = t + (golpes.length ? 0.35 : 0);
+      if (cambio !== null && t > cambio) {
+        velo = Math.max(0, velo - real * 4);
+        if (!velo) { pagina = (pagina + 1) % paginas.length; ponerPagina(); cambio = null; }
+      } else velo = Math.min(1, velo + real * 2.5);
       g.clearRect(0, 0, w, h);
-      g.font = LETRA;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillStyle = '#FFF3E4';
+      // La zona ordenada es ancha y baja, para que quepan frases enteras
+      const [rx, ry] = ancha ? [raton?.dentro ? 470 : 260, 115] : [210, 85];
+      let fuente = null;
       for (const q of letras) {
         for (const p of golpes) {
           const d = Math.hypot(q.x - p.x, q.y - p.y);
-          if (d < 260) { q.golpe = 1 - d / 260; q.gx = (q.x - p.x) / (d + 20); q.gy = (q.y - p.y) / (d + 20); }
+          if (d < 300) { q.golpe = 1 - d / 300; q.gx = (q.x - p.x) / (d + 20); q.gy = (q.y - p.y) / (d + 20); }
         }
-        const cerca = Math.max(0, Math.min(1, 1.7 * (1 - Math.hypot((q.x - fx) * 0.8, (q.y - fy) * 1.25) / alcance)));
+        const cerca = Math.max(0, Math.min(1, 2.2 * (1 - Math.hypot((q.x - fx) / rx, (q.y - fy) / ry))));
         const meta = cerca * cerca * (3 - 2 * cerca);
         q.orden += (meta - q.orden) * Math.min(1, real * (meta > q.orden ? 7 : 1.5));   // se ordenan deprisa y se desordenan despacio
         q.golpe *= Math.exp(-2 * real);
         const s = 1 - q.orden * (1 - q.golpe), e = q.golpe * 120;
         const a = s * (q.giro + 0.25 * Math.sin(t * 0.5 + q.fase)), cos = Math.cos(a) * ESCALA, sen = Math.sin(a) * ESCALA;
-        g.globalAlpha = 0.26 + 0.74 * q.orden;
+        if (fuente !== q.titulo) { fuente = q.titulo; g.font = fuente ? TITULO : LETRA; }
+        g.globalAlpha = (0.24 + 0.76 * q.orden) * velo;
         g.setTransform(cos, sen, -sen, cos, (q.x + s * (q.dx + 7 * Math.sin(t * 0.4 + q.fase)) + e * (q.gx || 0)) * ESCALA, (q.y + s * (q.dy + 7 * Math.cos(t * 0.33 + q.fase)) + e * (q.gy || 0)) * ESCALA);
         g.fillText(q.c, 0, 0);
       }

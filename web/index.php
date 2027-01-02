@@ -44,7 +44,7 @@ header('Cache-Control: no-cache');
             <p>Descubre la ciencia detrás de lo más cotidiano, lo más grande y lo más pequeño… e incluso más allá del CMB.</p>
             <div class="botones">
               <a class="boton" href="#publicaciones">¡Quiero explorarlo!</a>
-              <a class="boton boton-negro" href="https://beyondthecmb.com/quien-soy/">Vale, pero… ¿tú quién eres?</a>
+              <a class="boton boton-negro" href="/quien-soy/">Vale, pero… ¿tú quién eres?</a>
             </div>
           </div>
         </div>

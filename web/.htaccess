@@ -12,6 +12,11 @@ DirectoryIndex index.php index.html
   RewriteRule ^cosmos-es/?$ /cosmos/ [R=301,L]
   RewriteRule ^(cuantica|ciencia-cotidiana|cosmos|videos|articulos)$ /$1/ [R=301,L]
   RewriteRule ^(cuantica|ciencia-cotidiana|cosmos|videos|articulos)/$ /listado.php?l=$1 [QSA,L]
+  # «Quién soy» junta las antiguas «Quién soy», «Sobre mí» y «Contacto»
+  RewriteRule ^(quien-soy/)?sobre-mi/?$ /quien-soy/ [R=301,L]
+  RewriteRule ^contacto/?$ /quien-soy/#contacto [R=301,NE,L]
+  RewriteRule ^quien-soy$ /quien-soy/ [R=301,L]
+  RewriteRule ^quien-soy/$ /quien-soy.php [QSA,L]
   RewriteRule ^admin/(?!index\.php)[a-z]+\.php$ - [F]
   # Imágenes subidas desde el editor
   RewriteCond %{REQUEST_FILENAME} !-f

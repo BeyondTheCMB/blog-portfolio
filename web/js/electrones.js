@@ -1,5 +1,5 @@
-/* Las tres piezas del artículo de la regla de Hund: [pieza: orden-pisos], [pieza: sienta-electrones]
-   y [pieza: autobus-atomico]. El HTML está en piezas/ y el aspecto, en css/articulo.css */
+/* Las piezas del artículo de la regla de Hund: [pieza: orden-pisos], [pieza: autobus-hund], [pieza: autobus-pauli],
+   [pieza: sienta-electrones] y [pieza: autobus-atomico]. [pieza: leyenda-autobus] no necesita código. El HTML está en piezas/ y el aspecto, en css/articulo.css */
 document.querySelectorAll('[data-electrones]').forEach((juego) => {
   const tablero = juego.querySelector('.tablero');
   const salida = juego.querySelector('output');
@@ -22,59 +22,144 @@ document.querySelectorAll('[data-electrones]').forEach((juego) => {
   };
   const LETRAS = 'spdf';
 
-  /* Los pisos colocados por altura (n) y letra (l), y el camino que siguen los electrones al llenarlos */
+  /* Los pisos colocados por altura (n) y letra (l), como paradas de una línea de autobús que los recorre en orden de llenado */
   const orden = () => {
     const pisos = [];
     for (let suma = 1; suma <= 8; suma++) for (let l = 3; l >= 0; l--) if (suma - l > l && suma - l < 8) pisos.push({ n: suma - l, l, suma, nombre: suma - l + LETRAS[l] });
-    const FORMAS = [
-      '<circle cx="20" cy="20" r="11"/>',
-      '<path d="M20 20C6 12 11 2 20 2s14 10 0 18zM20 20c-14 8-9 18 0 18s14-10 0-18z"/>',
-      ...[4, 6].map((n) => Array.from({ length: n }, (_, k) => `<path transform="rotate(${45 * (n === 4) + 360 * k / n} 20 20)" d="M20 20C${n === 4 ? '9 12 13 2 20 2s11 10' : '13 12 15 2 20 2s5 10'} 0 18z"/>`).join('')),
-    ];
-    const rejilla = crear('rejilla');
-    FORMAS.forEach((f, l) => {
-      const c = crear('letra', `${LETRAS[l]}`);
-      c.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 40 40" aria-hidden="true">${f}</svg>`);
-      c.append(crear('', `l = ${l}`, 'small'));
-      c.style.gridArea = `1 / ${l + 2}`;
-      rejilla.append(c);
-    });
-    for (let n = 1; n <= 7; n++) {
-      const c = crear('altura', `n = ${n}`);
-      c.style.gridArea = `${9 - n} / 1`;
-      rejilla.append(c);
-    }
+    const X = (l) => 92 + l * 92, Y = (n) => 468 - n * 48;
+    // La línea sube en diagonal por los pisos que empatan, da la vuelta y vuelve por el hueco hasta la diagonal siguiente
+    const puntos = [];
     pisos.forEach((p, i) => {
-      p.boton = crear('piso', p.nombre, 'button');
-      p.boton.type = 'button';
-      p.boton.style.gridArea = `${9 - p.n} / ${p.l + 2}`;
-      p.boton.addEventListener('click', () => { parar(); barra.value = i + 1; ver(); });
-      rejilla.append(p.boton);
+      const antes = pisos[i - 1];
+      if (antes && antes.suma !== p.suma) {
+        const s = antes.suma, d = 0.36;
+        puntos.push([-d, s + d], [-d, s + d + 0.5], [p.l + d, s + 0.5 - p.l - d], [p.l + d, s + 1 - p.l - d]);
+      }
+      p.en = puntos.push([p.l, p.n]) - 1;
     });
-    rejilla.insertAdjacentHTML('beforeend', '<svg class="camino" aria-hidden="true"><polyline/></svg>');
-    tablero.append(rejilla);
+    const xy = puntos.map(([l, n]) => [X(l), Y(n)]);
+    const camino = (hasta) => xy.slice(0, hasta + 1).map(([x, y], k, t) => {
+      if (!k) return `M${x} ${y}`;
+      if (k === t.length - 1) return `L${x} ${y}`;
+      const hacia = ([a, b]) => { const d = Math.hypot(a - x, b - y), r = Math.min(13, d / 2); return `${x + (a - x) * r / d} ${y + (b - y) * r / d}`; };
+      return `L${hacia(t[k - 1])}Q${x} ${y} ${hacia(t[k + 1])}`;
+    }).join('');
+    // Cada orbital es una nube: los puntos caen donde es más fácil encontrar al electrón
+    let semilla = 7;
+    const azar = () => (semilla = semilla * 16807 % 2147483647) / 2147483647;
+    const nube = (l) => {
+      let t = '';
+      for (let k = 0; k < 150;) {
+        const a = azar() * 2 * Math.PI, r = l ? 4 + 23 * Math.sqrt(azar()) : 19 * azar();
+        if (l && azar() > Math.cos(l * a) ** 4 * Math.sin(Math.PI * r / 29)) continue;
+        t += `<circle cx="${(X(l) + r * Math.sin(a)).toFixed(1)}" cy="${(30 - r * Math.cos(a)).toFixed(1)}" r="${(0.6 + azar() * 0.7).toFixed(1)}"/>`;
+        k++;
+      }
+      return t;
+    };
+    tablero.innerHTML = `<svg class="ruta" viewBox="0 0 400 446" aria-hidden="true">
+      <g class="nubes">${[0, 1, 2, 3].map(nube).join('')}</g>
+      ${[1, 2, 3, 4, 5, 6, 7].map((n) => `<path class="suelo" d="M34 ${Y(n)}H400"/><text class="eje" x="0" y="${Y(n) + 5}">n = ${n}</text>`).join('')}
+      ${[0, 1, 2, 3].map((l) => `<text class="eje" x="${X(l)}" y="74" text-anchor="middle"><tspan>${LETRAS[l]}</tspan>, l = ${l}</text>`).join('')}
+      <path class="linea" d="${camino(xy.length - 1)}"/><path class="linea hecha" d="${camino(xy.length - 1)}"/>
+      ${pisos.map((p) => `<g class="parada" transform="translate(${X(p.l)} ${Y(p.n)})"><circle r="15.5"/><text y="5" text-anchor="middle">${p.nombre}</text></g>`).join('')}
+      <g class="bus"><path d="M-15-30q0-5 5-5h20q5 0 5 5v21h-30z"/><path class="vidrio" d="M-11-31h22v6h-22zM-11-20h13v6h-13zM5-20h6v11h-6z"/><circle cx="-8" cy="-8" r="3.6"/><circle cx="8" cy="-8" r="3.6"/></g>
+    </svg>`;
+    const hecha = tablero.querySelector('.hecha'), bus = tablero.querySelector('.bus'), paradas = [...tablero.querySelectorAll('.parada')];
+    const regla = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    for (const p of pisos) { regla.setAttribute('d', camino(p.en)); p.largo = regla.getTotalLength(); }
+    const total = pisos.at(-1).largo;
+    let va = 0, cuadro = 0;
+    const colocar = (largo) => {
+      va = largo;
+      const { x, y } = hecha.getPointAtLength(largo);
+      bus.setAttribute('transform', `translate(${x} ${y - 9})`);
+      hecha.style.strokeDasharray = `${largo} ${total + 1}`;
+    };
     const ver = () => {
       const i = barra.value - 1, p = pisos[i], antes = pisos[i - 1], luego = pisos[i + 1];
-      pisos.forEach((q, k) => { q.boton.classList.toggle('lleno', k < i); q.boton.classList.toggle('actual', k === i); });
-      rejilla.querySelector('polyline').setAttribute('points', pisos.slice(0, i + 1).map(({ boton: b }) => `${b.offsetLeft + b.offsetWidth / 2},${b.offsetTop + b.offsetHeight / 2}`).join(' '));
+      paradas.forEach((q, k) => { q.classList.toggle('llena', k < i); q.classList.toggle('actual', k === i); });
+      cancelAnimationFrame(cuadro);
+      if (quieto.matches) colocar(p.largo);
+      else {
+        const desde = va, t0 = performance.now(), dura = Math.min(1100, 350 + Math.abs(p.largo - desde) * 2);
+        const paso = (t) => {
+          const k = Math.max(0, Math.min(1, (t - t0) / dura));
+          colocar(desde + (p.largo - desde) * k * k * (3 - 2 * k));
+          if (k < 1) cuadro = requestAnimationFrame(paso);
+        };
+        cuadro = requestAnimationFrame(paso);
+      }
       let por = 'Es la suma más baja que queda.';
-      if (!antes) por = 'Es el piso que menos pereza da, así que se llena el primero.';
-      else if (p.nombre === '4s') por = 'Empata con el 3p, que va antes por estar más abajo. Pero gana al 3d, que suma 5.';
-      else if (antes.suma === p.suma) por = `Empata con el ${antes.nombre}, que va antes por estar más abajo.`;
+      if (!antes) por = 'El piso que menos pereza da se llena el primero.';
+      else if (p.nombre === '4s') por = 'Empata con el 3p, que está más abajo y va antes. Pero gana al 3d, que suma 5.';
+      else if (antes.suma === p.suma) por = `Empata con el ${antes.nombre}, que está más abajo y va antes.`;
       else if (luego?.suma === p.suma) por = `Empata con el ${luego.nombre}, pero va antes por estar más abajo.`;
-      decir(p.nombre, `${p.n} + ${p.l} = ${p.suma}. ${por}`);
+      decir(`${p.nombre}: ${p.n} + ${p.l} = ${p.suma}`, por);
       barra.setAttribute('aria-valuetext', `${i + 1}.º, ${p.nombre}`);
     };
-    // La primera vez que se ve, recorre el camino solo hasta que alguien toca la barra
+    // La primera vez que se ve, recorre la línea solo hasta que alguien toca la barra o una parada
     let reloj = 0;
     const parar = () => { clearInterval(reloj); reloj = -1; };
     barra.addEventListener('input', () => { parar(); ver(); });
-    new ResizeObserver(ver).observe(rejilla);
+    paradas.forEach((q, k) => q.addEventListener('click', () => { parar(); barra.value = k + 1; ver(); }));
     new IntersectionObserver(([e]) => {
       if (reloj < 0 || quieto.matches) return;
       clearInterval(reloj);
-      if (e.isIntersecting) reloj = setInterval(() => { if (barra.value >= 19) return parar(); barra.value++; ver(); }, 1500);
-    }, { threshold: 0.6 }).observe(juego);
+      if (e.isIntersecting) reloj = setInterval(() => { if (barra.value >= 19) return parar(); barra.value++; ver(); }, 1900);
+    }, { threshold: 0.6 }).observe(tablero);
+    ver();
+  };
+
+  /* El autobús visto desde arriba. Parte 1: cada viajero busca una isleta vacía. Parte 2: entran los que tienen que compartir */
+  const pasillo = () => {
+    const compartir = juego.dataset.parte === '2';
+    const isletas = Array.from({ length: 8 }, () => crear('isleta', [crear('asiento'), crear('asiento')]));
+    const puerta = crear('puerta'), suelo = crear('suelo', [...isletas, crear('volante'), puerta]);
+    tablero.append(crear('desde-arriba', suelo));
+    // Se llenan de delante (abajo) hacia atrás
+    const turno = [6, 7, 4, 5, 2, 3, 0, 1].map((k) => isletas[k]);
+    let animaciones = [];
+    const centro = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+    const poner = (isleta, abajo) => {
+      const e = electron(abajo);
+      isleta.append(e);
+      isleta.classList.toggle('compartida', abajo);
+      return e;
+    };
+    const empezar = () => {
+      animaciones.forEach((a) => a.cancel());
+      animaciones = [];
+      isletas.forEach((i) => { i.querySelectorAll('.electron').forEach((e) => e.remove()); i.classList.remove('compartida'); });
+      if (compartir) turno.forEach((i) => poner(i, false));
+      if (quieto.matches) return turno.forEach((i) => poner(i, compartir));
+      const [px, py] = centro(puerta), medio = centro(suelo)[0];
+      turno.forEach((i, k) => {
+        // Entra por la puerta, va por el pasillo hasta su fila y se sienta
+        const e = poner(i, compartir);
+        if (compartir) i.classList.remove('compartida');
+        const [x, y] = centro(e), fila = y;
+        const a = e.animate([
+          { transform: `translate(${px - x - 40}px, ${py - y}px)`, opacity: 0 },
+          { transform: `translate(${px - x}px, ${py - y}px)`, opacity: 1, offset: 0.15 },
+          { transform: `translate(${medio - x}px, ${py - y}px)`, offset: 0.4 },
+          { transform: `translate(${medio - x}px, ${fila - y}px)`, offset: 0.78 },
+          { transform: 'none' },
+        ], { duration: 1500, delay: 300 + 800 * k, fill: 'backwards', easing: 'linear' });
+        if (compartir) {
+          // El que ya estaba se aparta cuando el nuevo llega a su fila
+          const aparta = i.animate([], { duration: 1, delay: 300 + 800 * k + 1000 });
+          aparta.onfinish = () => i.classList.add('compartida');
+          animaciones.push(aparta);
+        }
+        animaciones.push(a);
+      });
+    };
+    juego.querySelector('button').addEventListener('click', empezar);
+    juego.querySelector('button').hidden = quieto.matches;
+    if (compartir) turno.forEach((i) => poner(i, false));
+    const mirar = new IntersectionObserver(([e]) => { if (e.isIntersecting) { mirar.disconnect(); empezar(); } }, { threshold: 0.6 });
+    mirar.observe(tablero);
   };
 
   /* El lector sienta a los electrones en el piso 2p y descubre las dos reglas */
@@ -177,5 +262,5 @@ document.querySelectorAll('[data-electrones]').forEach((juego) => {
     ver(false);
   };
 
-  ({ orden, sentar, autobus })[juego.dataset.electrones]();
+  ({ orden, pasillo, sentar, autobus })[juego.dataset.electrones]();
 });

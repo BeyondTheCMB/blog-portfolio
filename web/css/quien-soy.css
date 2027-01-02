@@ -8,10 +8,11 @@
 /* ---- Cabeceras: estrellas y el agujero negro (img/agujero-negro.webp), que se suma a lo que tiene detrás ---- */
 .hola, .lejos { position: relative; isolation: isolate; overflow: hidden;
   background: url(../img/estrellas.webp) center/1600px, linear-gradient(100deg, #050507 25%, #0B0820 75%, #07060F); }
-.hola .retrato::before, .lejos::before { content: ''; position: absolute; z-index: -1; aspect-ratio: 20/11; background: url(../img/agujero-negro.webp) center/100% 100%; mix-blend-mode: screen; }
+.hola > canvas, .lejos > canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+.agujero { position: absolute; z-index: -1; pointer-events: none; aspect-ratio: 20/11; background: url(../img/agujero-negro.webp) center/100% 100%; mix-blend-mode: screen; }
 
 /* ---- Saludo ---- */
-.hola { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 44px var(--margen) 0; }
+.hola { --foto: min(112cqw, 560px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 44px var(--margen) 0; }
 .nombre { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
 .nombre h1 { font-weight: 700; font-size: clamp(27px, 8cqw, 56px); line-height: 1.05; letter-spacing: -.055em; text-wrap: balance; }
 .nombre h1 span { color: #9C85FF; }
@@ -21,20 +22,38 @@
 .enlaces a { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--blanco); color: var(--negro); transition: background .25s, color .25s; }
 .enlaces a:is(:hover, :focus-visible) { background: var(--lila); color: var(--blanco); }
 .enlaces path { fill: currentColor; }
-.retrato { position: relative; justify-self: center; height: min(112cqw, 560px); aspect-ratio: 710/954; }
+.retrato { position: relative; justify-self: center; height: var(--foto); aspect-ratio: 710/954; }
 .retrato img { width: 100%; height: 100%; }
-.hola .retrato::before { left: 50%; top: 40%; width: 330%; translate: -50% -50%; }
+/* En la misma cuadrícula que la foto, para quedar siempre detrás de ella */
+.hola .agujero { left: 50%; bottom: calc(var(--foto) * .6); width: calc(var(--foto) * 2.456); translate: -50% 50%; }
 
 /* ---- Sobre mí, en breve ---- */
-.breve { display: grid; gap: 1.3em; padding: clamp(36px, 4cqw, 60px) var(--margen-secciones) clamp(48px, 5cqw, 76px); font-size: clamp(19px, 1.75cqw, 25px); line-height: 1.55; }
-.breve p { max-width: 50em; }
+.breve { display: grid; gap: 44px; padding: clamp(36px, 4cqw, 60px) var(--margen-secciones) clamp(48px, 5cqw, 76px); font-size: clamp(19px, 1.75cqw, 25px); line-height: 1.55; }
+.presentacion { display: grid; align-content: start; gap: 1.2em; max-width: 50em; }
 .breve strong { font-weight: 700; color: #A896FF; }
 .breve .botones { margin-top: 10px; }
+
+/* El traductor: una idea cada vez, primero en física y luego en metáfora */
+.traductor { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; align-self: start; padding: 24px; background: #1D1738; }
+.traductor[hidden], .idea, .metafora { display: none; }
+.idea.actual { display: grid; gap: 12px; min-height: 300px; align-content: start; }
+.traducida .metafora { display: grid; gap: 10px; justify-items: start; }
+.traducida .fisica { display: none; }
+.traductor h3 { font-weight: 600; font-size: 20px; line-height: 1.15; letter-spacing: -.04em; }
+.traductor .metafora h3 { font-size: 27px; overflow-wrap: anywhere; }
+.fisica :is(sup, sub) { font-size: .65em; line-height: 0; }
+.que-es { font-size: 17px; font-weight: 600; color: var(--lila-claro); }
+.fisica { font: italic 400 23px/1.45 Literata, Georgia, serif; }
+.metafora p { font-size: 18px; line-height: 1.5; }
+.metafora a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
+.traductor button { min-height: 48px; border: 0; font-family: var(--texto); cursor: pointer; }
+.traductor button:focus-visible { outline: 3px solid var(--blanco); outline-offset: 3px; }
+@font-face { font-family: Literata; src: url(../fuentes/literata-cursiva.woff2) format('woff2'); font-style: italic; font-weight: 400 700; font-display: swap; }
 
 /* ---- Cabecera de la página larga ---- */
 .lejos { display: grid; gap: 24px; padding: clamp(44px, 5.5cqw, 84px) var(--margen-secciones); }
 .lejos h1 { font-weight: 700; font-size: clamp(38px, 6cqw, 84px); line-height: 1; letter-spacing: -.055em; }
-.lejos::before { right: -62cqw; top: 50%; width: 190cqw; translate: 0 -50%; opacity: .22; }
+.lejos .agujero { right: -62cqw; top: 50%; width: 190cqw; translate: 0 -50%; opacity: .22; }
 
 /* ---- El camino del fotón ---- */
 .camino { position: relative; display: grid; gap: 56px; padding: clamp(56px, 7cqw, 104px) var(--margen-secciones); }
@@ -65,11 +84,12 @@
 @container (min-width: 900px) {
   .hola ~ section, .lejos, .lejos ~ section { --margen-secciones: 7cqw; }
   #sobre-mi { scroll-margin-top: 72px; }
-  .hola { --alto: clamp(440px, min(51cqw, 100svh - 72px), 840px); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3cqw; height: var(--alto); padding: 0 calc(var(--margen) * 1.5) 0 var(--margen); }
+  .hola { --alto: clamp(440px, min(51cqw, 100svh - 72px), 840px); --foto: calc(var(--alto) * .93); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3cqw; height: var(--alto); padding: 0 calc(var(--margen) * 1.5) 0 var(--margen); }
   .nombre h1 { font-size: clamp(38px, 3.9cqw, 72px); white-space: nowrap; }
-  .retrato { align-self: end; height: calc(var(--alto) * .93); }
-  .hola .retrato::before { left: 32%; top: 41%; width: 330%; }
-  .lejos::before { right: -18cqw; width: 88cqw; opacity: 1; }
+  .retrato { align-self: end; }
+  .hola .agujero { left: auto; right: calc(var(--margen) * 1.5 + var(--foto) * .506); bottom: calc(var(--foto) * .59); translate: 50% 50%; }
+  .breve { grid-template-columns: minmax(0, 1fr) 380px; gap: 5cqw; }
+  .lejos .agujero { right: -18cqw; width: 88cqw; opacity: 1; }
   .lejos .lema { max-width: 22em; }
   /* Las etapas van a un lado y a otro, y el fotón rebota por el pasillo de en medio */
   .camino { gap: 0; }

@@ -23,6 +23,7 @@ header('Cache-Control: no-cache');
   <link rel="preload" href="/fuentes/unbounded.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/estilo.css">
   <link rel="stylesheet" href="/css/quien-soy.css">
+  <script src="/js/agujero.js" defer></script>
   <script src="/js/quien-soy.js" defer></script>
 </head>
 <body>
@@ -33,6 +34,8 @@ header('Cache-Control: no-cache');
 
     <main>
       <section class="lejos">
+        <canvas aria-hidden="true"></canvas>
+        <div class="agujero"></div>
         <h1>Sobre mí</h1>
         <p class="lema">O como a mí me gusta más describirme: soy <strong>una especie de traductor</strong> que, en vez de traducir de un idioma a otro, <strong>traduce ideas científicas complejas</strong> en historias interesantes y <strong>accesibles para todo el mundo.</strong></p>
       </section>

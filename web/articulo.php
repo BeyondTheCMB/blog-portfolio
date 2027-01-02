@@ -4,6 +4,7 @@ require __DIR__ . '/lib/contenido.php';
 require __DIR__ . '/lib/sesion.php';
 
 $a = leer((string) ($_GET['a'] ?? ''));
+if ($a && estrenar($a['nombre'])) $a = leer($a['nombre']);
 // Una versión nueva todavía sin publicar se ve en /NOMBRE/?version=nueva
 $nueva = __DIR__ . '/propuestas/' . ($a['nombre'] ?? '') . '.md';
 if ($a && ($_GET['version'] ?? '') === 'nueva' && is_file($nueva)) {

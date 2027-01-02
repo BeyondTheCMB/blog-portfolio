@@ -77,7 +77,7 @@ Para el texto:
 
 Los archivos que solo tienen los datos de arriba son artículos que siguen en WordPress: salen en «Sigue explorando» y enlazan allí. Al añadirles el texto pasan a verse aquí.
 
-Una versión nueva de un artículo ya publicado se puede enseñar antes de cambiarlo: se guarda con el mismo nombre en `web/propuestas/` y se ve en `/NOMBRE/?version=nueva`. No sale en ningún listado.
+Una versión nueva de un artículo ya publicado se puede enseñar antes de cambiarlo: se guarda con el mismo nombre en `web/propuestas/` y se ve en `/NOMBRE/?version=nueva`. No sale en ningún listado. Si lleva `publicar: sí` arriba, sustituye al texto publicado la próxima vez que alguien abra el artículo, una sola vez, y la versión anterior queda en `datos-web/papelera`.
 
 ## Pruebas y producción
 
